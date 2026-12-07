@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校园循环社 · M0 收尾总览</title>
+<style>
+  :root { --grass:#7FB45A; --grass-light:#C5DCA0; --cream:#F5F3D0; --text:#4A4A4A; --sub:#8A8A8A; --line:rgba(74,74,74,.12); --warn:#E8A05C; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background:#EFEDE0; color:var(--text); font-family:"PingFang SC","Microsoft YaHei",sans-serif; padding:28px 18px 60px; }
+  .wrap { max-width:1100px; margin:0 auto; }
+  header h1 { font-size:21px; }
+  header p { margin-top:6px; font-size:12px; color:var(--sub); line-height:1.8; }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 18px; }
+  .stat { background:#fff; border-radius:10px; padding:10px 16px; box-shadow:0 2px 8px rgba(74,74,74,.07); }
+  .stat b { font-size:20px; color:var(--grass); }
+  .stat span { display:block; font-size:11px; color:var(--sub); margin-top:2px; }
+  input[type="radio"] { display:none; }
+  .tabs { display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+  .tabs label { cursor:pointer; padding:9px 16px; border-radius:20px; background:#fff; font-size:13px; box-shadow:0 2px 6px rgba(74,74,74,.06); }
+  #t1:checked ~ .tabs label[for="t1"], #t2:checked ~ .tabs label[for="t2"], #t3:checked ~ .tabs label[for="t3"], #t4:checked ~ .tabs label[for="t4"], #t5:checked ~ .tabs label[for="t5"] { background:var(--grass); color:#fff; }
+  .panels > section { display:none; }
+  #t1:checked ~ .panels #p1, #t2:checked ~ .panels #p2, #t3:checked ~ .panels #p3, #t4:checked ~ .panels #p4, #t5:checked ~ .panels #p5 { display:block; }
+  .card { background:#fff; border-radius:12px; padding:14px 16px; margin-bottom:12px; box-shadow:0 2px 10px rgba(74,74,74,.06); }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th, td { text-align:left; vertical-align:top; padding:7px 8px; border-bottom:1px solid var(--line); line-height:1.55; }
+  th { background:#F7F5E8; color:#5A5A48; font-weight:600; }
+  code { font-family:Consolas,monospace; font-size:11px; background:#F3F2E6; padding:1px 4px; border-radius:4px; word-break:break-all; }
+  .ok { color:#3F7A2A; font-weight:600; }
+  .no { color:var(--warn); font-weight:600; }
+  .note { border-left:4px solid var(--grass-light); background:#FFFDF6; padding:10px 14px; border-radius:6px; font-size:12px; line-height:1.8; margin-bottom:14px; }
+  .note b { color:#3F5B2A; }
+  .tag { font-size:10px; padding:2px 7px; border-radius:9px; background:var(--grass-light); color:#3F5B2A; }
+  footer { margin-top:26px; font-size:11px; color:var(--sub); line-height:1.9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>校园循环社 · M0 收尾总览</h1>
+    <p>M0-3 交付：安全规则 18 集合落地、两个可重复运行的自检脚本、总验收报告与上线前检查清单。纯静态、零外链，双击可看。未建库、未部署、无密钥。</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b>18</b><span>集合</span></div>
+    <div class="stat"><b>19</b><span>云函数</span></div>
+    <div class="stat"><b>50</b><span>action</span></div>
+    <div class="stat"><b>19</b><span>mock 文件</span></div>
+    <div class="stat"><b>27</b><span>页面</span></div>
+    <div class="stat"><b>797</b><span>mock 自检 PASS</span></div>
+    <div class="stat"><b>65</b><span>契约自检 PASS</span></div>
+    <div class="stat"><b>0</b><span>FAIL</span></div>
+  </div>
+
+  <input type="radio" name="tab" id="t1" checked>
+  <input type="radio" name="tab" id="t2">
+  <input type="radio" name="tab" id="t3">
+  <input type="radio" name="tab" id="t4">
+  <input type="radio" name="tab" id="t5">
+
+  <div class="tabs">
+    <label for="t1">① DoD 验收</label>
+    <label for="t2">② 安全规则</label>
+    <label for="t3">③ 云函数</label>
+    <label for="t4">④ mock</label>
+    <label for="t5">⑤ 上线前清单</label>
+  </div>
+
+  <div class="panels">
+
+    <section id="p1">
+      <div class="note"><b>结论：M0 通过。</b>除「真机自测」受环境限制（本机未检出微信开发者工具）外，9.3 DoD 全部满足；两个自检脚本实跑 797 + 65 项全 PASS，退出码 0。</div>
+      <div class="card">
+        <table>
+          <thead><tr><th>#</th><th>DoD 项</th><th>结果</th><th>证据</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>27 页路由齐全、可跳转</td><td class="ok">✅</td><td>5 主包 + 4 分包 22 页；108 个页面文件</td></tr>
+            <tr><td>2</td><td>4 分包齐全</td><td class="ok">✅</td><td>pkg-item 5 / pkg-trade 7 / pkg-note 3 / pkg-user 7</td></tr>
+            <tr><td>3</td><td>设计令牌零改写</td><td class="ok">✅</td><td>13 个变量与 4.1 原文逐字一致</td></tr>
+            <tr><td>4</td><td>18 集合字段契约</td><td class="ok">✅</td><td>6.2 原文 4 个照抄，其余 14 个标 [假设·A 裁定]</td></tr>
+            <tr><td>5</td><td>19 云函数契约与骨架</td><td class="ok">✅</td><td>38 文件，50 个 action，无数据库调用</td></tr>
+            <tr><td>6</td><td>19 份 mock</td><td class="ok">✅</td><td>18 集合 + 六态订单，797 项全 PASS</td></tr>
+            <tr><td>7</td><td>错误码一致</td><td class="ok">✅</td><td>13 错误码 + 0 成功，双侧一致</td></tr>
+            <tr><td>8</td><td>安全规则 18 集合</td><td class="ok">✅</td><td>T1×3 / T2×2 / T3×2 / T4×11，无 read+write 同 true</td></tr>
+            <tr><td>9</td><td>无 console 报错</td><td class="ok">✅</td><td>JS/HTML 中 error 级日志 0 处</td></tr>
+            <tr><td>10</td><td>无外链 / CDN</td><td class="ok">✅</td><td>0 个 http(s) 资源引用</td></tr>
+            <tr><td>11</td><td>无密钥 / 真实 AppID</td><td class="ok">✅</td><td>仍为 touristappid + 占位环境 ID</td></tr>
+            <tr><td>12</td><td>预览可用</td><td class="ok">✅</td><td>step1 / step2 / step3 三份，双击可看</td></tr>
+            <tr><td>13</td><td>两个自检脚本 PASS</td><td class="ok">✅</td><td>check_mock 797/0、check_contract 65/0，退出码 0</td></tr>
+            <tr><td>14</td><td>无臆造 API</td><td class="ok">✅</td><td>仅 wx.cloud / showLoading / hideLoading / showToast / getWXContext</td></tr>
+            <tr><td>15</td><td>真机自测</td><td class="no">⚠️</td><td>本机未检出微信开发者工具，M1 首日补做</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="p2">
+      <div class="note"><b>四套模板：</b>T1 公开只读字典、T2 本人读写、T3 UGC 公开可读/本人可写、T4 客户端全禁仅云函数可写。<b>硬规：</b>无任何集合同时 read:true 与 write:true。</div>
+      <div class="card">
+        <table>
+          <thead><tr><th>#</th><th>集合</th><th>模板</th><th>read / write</th><th>理由</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><code>campuses</code></td><td><span class="tag">T1</span></td><td>true / false</td><td>公开校区字典</td></tr>
+            <tr><td>2</td><td><code>categories</code></td><td><span class="tag">T1</span></td><td>true / false</td><td>公开分类字典（F2-02 六类）</td></tr>
+            <tr><td>3</td><td><code>activities</code></td><td><span class="tag">T1</span></td><td>true / false</td><td>公开运营位</td></tr>
+            <tr><td>4</td><td><code>users</code></td><td><span class="tag">T2</span></td><td>本人 / 本人</td><td>本人资料；creditScore 字段级越权待 M1 收口</td></tr>
+            <tr><td>5</td><td><code>wants</code></td><td><span class="tag">T2</span></td><td>本人 / 本人</td><td>个人想要清单</td></tr>
+            <tr><td>6</td><td><code>items</code></td><td><span class="tag">T3</span></td><td>在架或本人 / 本人</td><td>UGC 物品，草稿仅本人</td></tr>
+            <tr><td>7</td><td><code>notes</code></td><td><span class="tag">T3</span></td><td>public 或本人 / 本人</td><td>UGC 笔记，private 仅本人</td></tr>
+            <tr><td>8</td><td><code>wallets</code></td><td><span class="tag">T4</span></td><td>false / false</td><td>资金，仅云函数写</td></tr>
+            <tr><td>9</td><td><code>transactions</code></td><td><span class="tag">T4</span></td><td>false / false</td><td>资金流水，防伪造</td></tr>
+            <tr><td>10</td><td><code>rentals</code></td><td><span class="tag">T4</span></td><td>false / false</td><td>押金与结算状态机</td></tr>
+            <tr><td>11</td><td><code>orders</code></td><td><span class="tag">T4</span></td><td>false / false</td><td>订单金额 + 六态状态机</td></tr>
+            <tr><td>12</td><td><code>conversations</code></td><td><span class="tag">T4</span></td><td>false / false</td><td>含他人会话</td></tr>
+            <tr><td>13</td><td><code>messages</code></td><td><span class="tag">T4</span></td><td>false / false</td><td>UGC 需先过 secCheck</td></tr>
+            <tr><td>14</td><td><code>credit_records</code></td><td><span class="tag">T4</span></td><td>false / false</td><td>信用流水防刷分</td></tr>
+            <tr><td>15</td><td><code>coupons</code></td><td><span class="tag">T4</span></td><td>false / false</td><td>券属资产</td></tr>
+            <tr><td>16</td><td><code>points_records</code></td><td><span class="tag">T4</span></td><td>false / false</td><td>积分为资产</td></tr>
+            <tr><td>17</td><td><code>reports</code></td><td><span class="tag">T4</span></td><td>false / false</td><td>举报含举报人信息</td></tr>
+            <tr><td>18</td><td><code>audit_logs</code></td><td><span class="tag">T4</span></td><td>false / false</td><td>留痕不可篡改</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="p3">
+      <div class="note">19 个函数、50 个 action。每个 action 当前返回 <code>4001 未实装</code>；无数据库调用、无 config.json。</div>
+      <div class="card">
+        <table>
+          <thead><tr><th>#</th><th>函数</th><th>action 数</th><th>action</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><code>userLogin</code></td><td>1</td><td>login</td></tr>
+            <tr><td>2</td><td><code>profile</code></td><td>2</td><td>get / update</td></tr>
+            <tr><td>3</td><td><code>authCampus</code></td><td>1</td><td>submit</td></tr>
+            <tr><td>4</td><td><code>authExternal</code></td><td>1</td><td>submit</td></tr>
+            <tr><td>5</td><td><code>accountClose</code></td><td>1</td><td>close</td></tr>
+            <tr><td>6</td><td><code>itemSvc</code></td><td>7</td><td>create / update / detail / list / search / offShelf / myItems</td></tr>
+            <tr><td>7</td><td><code>categorySvc</code></td><td>1</td><td>list</td></tr>
+            <tr><td>8</td><td><code>feedSvc</code></td><td>1</td><td>list</td></tr>
+            <tr><td>9</td><td><code>orderSvc</code></td><td>4</td><td>create / list / detail / cancel</td></tr>
+            <tr><td>10</td><td><code>payCallback</code></td><td>1</td><td>notify</td></tr>
+            <tr><td>11</td><td><code>rentalSvc</code></td><td>6</td><td>detail / create / start / end / settle / dispute</td></tr>
+            <tr><td>12</td><td><code>noteSvc</code></td><td>7</td><td>save / publish / detail / list / like / comment / relay</td></tr>
+            <tr><td>13</td><td><code>secCheck</code></td><td>2</td><td>text / image</td></tr>
+            <tr><td>14</td><td><code>chatSvc</code></td><td>3</td><td>conversationList / send / messageList</td></tr>
+            <tr><td>15</td><td><code>wantSvc</code></td><td>3</td><td>add / list / remove</td></tr>
+            <tr><td>16</td><td><code>walletSvc</code></td><td>4</td><td>get / credit / debit / couponList</td></tr>
+            <tr><td>17</td><td><code>creditSvc</code></td><td>2</td><td>get / adjust</td></tr>
+            <tr><td>18</td><td><code>notifySvc</code></td><td>2</td><td>subscribe / wantNotify</td></tr>
+            <tr><td>19</td><td><code>dailyTask</code></td><td>1</td><td>tick</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="p4">
+      <div class="note">19 份 mock：18 个集合 + 六态订单。金额一律整数分，时间 ISO 字符串，字段严格等契约。</div>
+      <div class="card">
+        <table>
+          <thead><tr><th>文件</th><th>条数</th><th>覆盖</th></tr></thead>
+          <tbody>
+            <tr><td><code>campuses.json</code></td><td>3</td><td>启用 ×2 / 停用 ×1</td></tr>
+            <tr><td><code>users.json</code></td><td>3</td><td>本校绿星 / 外校实名 / 教师</td></tr>
+            <tr><td><code>items.json</code></td><td>3</td><td>在架（买+换）/ 在架（买+拼）/ 已售</td></tr>
+            <tr><td><code>rentals.json</code></td><td>3</td><td>押金冻结 / 使用中 / 已结算</td></tr>
+            <tr><td><code>notes.json</code></td><td>3</td><td>公开 / 交易后公开 / 草稿</td></tr>
+            <tr><td><code>orders.json</code></td><td>3</td><td>待付款 / 待面交 / 已完成</td></tr>
+            <tr><td><code>conversations.json</code></td><td>3</td><td>文本 / 笔记链接 / 订单卡片</td></tr>
+            <tr><td><code>messages.json</code></td><td>4</td><td>含 note-link 与 order-card</td></tr>
+            <tr><td><code>wants.json</code></td><td>3</td><td>物品 / 关键词 / 已完成</td></tr>
+            <tr><td><code>wallets.json</code></td><td>3</td><td>有余额 / 零余额 / 出租方</td></tr>
+            <tr><td><code>transactions.json</code></td><td>4</td><td>冻结 / 租金收入 / 退款 / 充值中</td></tr>
+            <tr><td><code>credit_records.json</code></td><td>3</td><td>减分 / 加分 / 爽约</td></tr>
+            <tr><td><code>coupons.json</code></td><td>3</td><td>未用 / 已用 / 过期</td></tr>
+            <tr><td><code>points_records.json</code></td><td>3</td><td>获得 / 兑换 / 点赞</td></tr>
+            <tr><td><code>reports.json</code></td><td>3</td><td>待处理 / 处理中 / 已解决</td></tr>
+            <tr><td><code>activities.json</code></td><td>3</td><td>banner / 运营位 / 日历</td></tr>
+            <tr><td><code>audit_logs.json</code></td><td>3</td><td>上下架 / 举报处理 / 实名</td></tr>
+            <tr><td><code>categories.json</code></td><td>6</td><td>教材 / 数码 / 服饰 / 乐器 / 运动 / 生活</td></tr>
+            <tr><td><code>orders-states.json</code></td><td>6</td><td>pending_pay → refunded 六态各 1 条</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="p5">
+      <div class="note">只列「必须由用户提供或拍板」的事项。未勾项不阻塞 M0，但阻塞对应里程碑。</div>
+      <div class="card">
+        <table>
+          <thead><tr><th>#</th><th>事项</th><th>最晚决策点</th><th>当前状态</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>微信开发者工具已安装</td><td>M1 前</td><td class="no">未确认（本机未检出）</td></tr>
+            <tr><td>2</td><td>小程序 AppID</td><td>M1 前</td><td class="no">占位 touristappid</td></tr>
+            <tr><td>3</td><td>云开发环境 ID</td><td>M1 前</td><td class="no">占位</td></tr>
+            <tr><td>4</td><td>最低基础库版本</td><td>M1 前</td><td>待定（建议 ≥ 2.30）</td></tr>
+            <tr><td>5</td><td>主体资质 Q1（个人 / 企业 / 学校）</td><td>M1 前</td><td>待定</td></tr>
+            <tr><td>6</td><td>试点学校名单</td><td>M1 前</td><td>待定</td></tr>
+            <tr><td>7</td><td>手绘插画 ×7</td><td>M1 前（可 emoji 占位）</td><td>缺失</td></tr>
+            <tr><td>8</td><td>tabBar 图标 ×10</td><td>M1 前</td><td>缺失</td></tr>
+            <tr><td>9</td><td>押金模式 Q2（记账式 / 托管）</td><td>M2 前</td><td>待定（默认记账式）</td></tr>
+            <tr><td>10</td><td>微信支付商户号</td><td>M2 前</td><td>未提供</td></tr>
+            <tr><td>11</td><td>分账是否启用</td><td>M2 前</td><td>待定</td></tr>
+            <tr><td>12</td><td>wx-server-sdk 版本</td><td>M2 首次部署前</td><td>[需核实]</td></tr>
+            <tr><td>13</td><td>支付回调查验签字段</td><td>M2 首次支付前</td><td>[需核实]</td></tr>
+            <tr><td>14</td><td>内容安全接口额度</td><td>M2 前</td><td>待定</td></tr>
+            <tr><td>15</td><td>腾讯云 IM 是否启用</td><td>M4 前</td><td>待定（建议 MVP 不启用）</td></tr>
+            <tr><td>16</td><td>订阅消息模板</td><td>M2 前</td><td>待定</td></tr>
+            <tr><td>17</td><td>笔记视觉资产</td><td>M3 前</td><td>缺失</td></tr>
+            <tr><td>18</td><td>分享海报底图</td><td>M3 前</td><td>缺失</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    <div>· 依据：v2.0 第 9 章 9.3 DoD ｜ TSK-M0-03@v1 ｜ 基线 IMP-M0-02@v2。</div>
+    <div>· 本页为静态预览，真实规则请以 <code>docs/安全规则.json</code> 与 <code>docs/M0-验收报告.md</code> 为准。</div>
+    <div>· 未建库、未部署、无密钥；AppID 与环境 ID 仍是占位符。</div>
+  </footer>
+</div>
+</body>
+</html>

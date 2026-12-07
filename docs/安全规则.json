@@ -1,0 +1,120 @@
+{
+  "_meta": {
+    "name": "校园循环社 M0 云开发安全规则",
+    "version": "v1",
+    "basis": "TSK-M0-03@v1 第三节（A 裁定 T1~T4 四套模板）；v2.0 第 6.4 节安全规则原则",
+    "generatedAt": "2026-12-07",
+    "usage": "按集合逐个粘贴到 云开发控制台 → 数据库 → 集合 → 权限设置 → 自定义安全规则；粘贴前请先复核 docs/安全规则.md 的上线前复核清单",
+    "note": "T2 的 users 存在字段级越权风险（本人可改 creditScore），M1 前需拆分或改由云函数写，见 docs/安全规则.md"
+  },
+  "rules": {
+    "campuses": {
+      "template": "T1",
+      "read": true,
+      "write": false,
+      "reason": "校区字典为公开基础数据，客户端只读；写入口仅后台。"
+    },
+    "categories": {
+      "template": "T1",
+      "read": true,
+      "write": false,
+      "reason": "分类字典为公开基础数据（F2-02 六个分类），客户端只读；写入口仅后台。"
+    },
+    "activities": {
+      "template": "T1",
+      "read": true,
+      "write": false,
+      "reason": "运营活动位内容公开（首页 banner / 日历），运营配置由后台维护，客户端只读。"
+    },
+    "users": {
+      "template": "T2",
+      "read": "doc._openid == auth.openid",
+      "write": "doc._openid == auth.openid",
+      "reason": "本人资料本人读写。风险：规则无法做字段级限制，creditScore / status / role 会被本人写入，M1 前需拆分或改由云函数写（[假设]）。"
+    },
+    "wants": {
+      "template": "T2",
+      "read": "doc._openid == auth.openid",
+      "write": "doc._openid == auth.openid",
+      "reason": "想要清单属个人数据，本人读写，不对外暴露（6.4 明确允许本人写 wants）。"
+    },
+    "items": {
+      "template": "T3",
+      "read": "doc.status == 'on_sale' || doc._openid == auth.openid",
+      "write": "doc._openid == auth.openid",
+      "reason": "UGC 物品：在架物品公开可读，草稿 / 下架仅本人可读；写仅本人，且必须经云函数先过 secCheck。"
+    },
+    "notes": {
+      "template": "T3",
+      "read": "(doc.visibility == 'public' || doc._openid == auth.openid)",
+      "write": "doc._openid == auth.openid",
+      "reason": "UGC 笔记：public 公开可读，private 仅本人；after_deal 由云函数按成交关系放行。写仅本人并经 secCheck。"
+    },
+    "wallets": {
+      "template": "T4",
+      "read": false,
+      "write": false,
+      "reason": "资金类集合：客户端绕过风险最大，余额 / 冻结押金只允许云函数写，页面一律经 walletSvc.get 读取（6.4）。"
+    },
+    "transactions": {
+      "template": "T4",
+      "read": false,
+      "write": false,
+      "reason": "资金流水：只允许云函数写，客户端不得直读直写，防止伪造流水（6.4）。"
+    },
+    "rentals": {
+      "template": "T4",
+      "read": false,
+      "write": false,
+      "reason": "拼货单含押金与结算字段，状态机只允许云函数推进，客户端读写全禁（6.4）。"
+    },
+    "orders": {
+      "template": "T4",
+      "read": false,
+      "write": false,
+      "reason": "订单含金额与状态机，金额必须服务端按物品价计算（F4-02），只允许云函数读写。"
+    },
+    "conversations": {
+      "template": "T4",
+      "read": false,
+      "write": false,
+      "reason": "会话含参与者与未读计数，只允许云函数按参与者身份返回，客户端不得直读他人会话。"
+    },
+    "messages": {
+      "template": "T4",
+      "read": false,
+      "write": false,
+      "reason": "消息为 UGC 且需先过 secCheck，只允许云函数写入与读取，避免绕过内容安全。"
+    },
+    "credit_records": {
+      "template": "T4",
+      "read": false,
+      "write": false,
+      "reason": "信用流水只允许系统云函数写（creditSvc.adjust），客户端读写全禁，防止刷分。"
+    },
+    "coupons": {
+      "template": "T4",
+      "read": false,
+      "write": false,
+      "reason": "优惠券涉及资产，只允许云函数发放与核销，客户端不得直写。"
+    },
+    "points_records": {
+      "template": "T4",
+      "read": false,
+      "write": false,
+      "reason": "积分流水只允许云函数写，防止自行加分。"
+    },
+    "reports": {
+      "template": "T4",
+      "read": false,
+      "write": false,
+      "reason": "举报含处理状态与举报人信息，读写统一走云函数（提交 / 后台处理），避免泄露与恶意刷举报。"
+    },
+    "audit_logs": {
+      "template": "T4",
+      "read": false,
+      "write": false,
+      "reason": "审核日志仅后台可查，客户端读写全禁，保证留痕不可被篡改。"
+    }
+  }
+}
