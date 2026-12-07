@@ -1,0 +1,71 @@
+[
+  {
+    "_id": "conv_demo_001",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-06T11:20:00.000Z",
+    "deleted": false,
+    "convId": "conv_demo_001",
+    "participants": [
+      "user_demo_001",
+      "user_demo_002"
+    ],
+    "itemRef": {
+      "itemId": "item_demo_001"
+    },
+    "lastMessage": {
+      "type": "text",
+      "content": "方便今晚面交吗？",
+      "at": "2026-12-06T11:20:00.000Z"
+    },
+    "unreadMap": {
+      "user_demo_001": 1,
+      "user_demo_002": 0
+    }
+  },
+  {
+    "_id": "conv_demo_002",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-05T09:00:00.000Z",
+    "deleted": false,
+    "convId": "conv_demo_002",
+    "participants": [
+      "user_demo_001",
+      "user_demo_003"
+    ],
+    "itemRef": {
+      "itemId": "item_demo_002"
+    },
+    "lastMessage": {
+      "type": "note-link",
+      "content": "看看这把琴的笔记",
+      "at": "2026-12-05T09:00:00.000Z"
+    },
+    "unreadMap": {
+      "user_demo_001": 0,
+      "user_demo_003": 2
+    }
+  },
+  {
+    "_id": "conv_demo_003",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-04T06:30:00.000Z",
+    "deleted": false,
+    "convId": "conv_demo_003",
+    "participants": [
+      "user_demo_002",
+      "user_demo_003"
+    ],
+    "itemRef": {
+      "itemId": "item_demo_002"
+    },
+    "lastMessage": {
+      "type": "order-card",
+      "content": "换物订单已确认",
+      "at": "2026-12-04T06:30:00.000Z"
+    },
+    "unreadMap": {
+      "user_demo_002": 0,
+      "user_demo_003": 0
+    }
+  }
+]

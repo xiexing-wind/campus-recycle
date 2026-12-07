@@ -1,0 +1,95 @@
+[
+  {
+    "_id": "item_demo_001",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "sellerId": "user_demo_001",
+    "title": "降噪头戴耳机（演示）",
+    "description": "用了两个学期，功能正常，耳罩略有使用痕迹。",
+    "categoryId": "cat_digital",
+    "images": [
+      "cloud://demo/item/1-a.png",
+      "cloud://demo/item/1-b.png"
+    ],
+    "condition": "good",
+    "tradeModes": [
+      "buy",
+      "barter"
+    ],
+    "buyPrice": 12000,
+    "barterWanted": "想换一本高数教材",
+    "rentConfig": {},
+    "campusId": "campus_demo_001",
+    "areaText": "3 号楼 · 自提",
+    "status": "on_sale",
+    "noteId": "note_demo_001",
+    "noteVisibility": "public",
+    "viewCount": 86,
+    "wantCount": 3,
+    "likeCount": 5,
+    "relayCount": 2
+  },
+  {
+    "_id": "item_demo_002",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "sellerId": "user_demo_003",
+    "title": "入门民谣吉他（演示）",
+    "description": "毕业出一把，可拼货租用。",
+    "categoryId": "cat_music",
+    "images": [
+      "cloud://demo/item/2-a.png"
+    ],
+    "condition": "fair",
+    "tradeModes": [
+      "buy",
+      "rent"
+    ],
+    "buyPrice": 8000,
+    "barterWanted": "",
+    "rentConfig": {
+      "depositAmount": 20000,
+      "pricePerUse": 500,
+      "pricePerDay": 800,
+      "autoRenew": false
+    },
+    "campusId": "campus_demo_001",
+    "areaText": "2 号楼 · 面交",
+    "status": "on_sale",
+    "noteId": "note_demo_002",
+    "noteVisibility": "after_deal",
+    "viewCount": 152,
+    "wantCount": 6,
+    "likeCount": 9,
+    "relayCount": 4
+  },
+  {
+    "_id": "item_demo_003",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "sellerId": "user_demo_001",
+    "title": "折叠人体工学椅（演示）",
+    "description": "已售出，留档。",
+    "categoryId": "cat_life",
+    "images": [],
+    "condition": "new",
+    "tradeModes": [
+      "buy"
+    ],
+    "buyPrice": 26000,
+    "barterWanted": "",
+    "rentConfig": {},
+    "campusId": "campus_demo_001",
+    "areaText": "图书馆东门",
+    "status": "sold",
+    "noteId": "",
+    "noteVisibility": "private",
+    "viewCount": 40,
+    "wantCount": 1,
+    "likeCount": 2,
+    "relayCount": 1
+  }
+]

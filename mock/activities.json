@@ -1,0 +1,44 @@
+[
+  {
+    "_id": "activity_demo_001",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "title": "毕业季 · 旧物新生",
+    "subtitle": "把故事交给下一位主人",
+    "coverFileId": "cloud://demo/activity/a1.png",
+    "position": "home_banner",
+    "startAt": "2026-12-01T00:00:00.000Z",
+    "endAt": "2027-01-15T00:00:00.000Z",
+    "link": "/pages/note-square/note-square",
+    "status": "published"
+  },
+  {
+    "_id": "activity_demo_002",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "title": "周三上新日",
+    "subtitle": "每周三 19:00 集中上新",
+    "coverFileId": "",
+    "position": "home_slot",
+    "startAt": "2026-12-02T00:00:00.000Z",
+    "endAt": "2026-12-31T00:00:00.000Z",
+    "link": "/pages/market/market",
+    "status": "published"
+  },
+  {
+    "_id": "activity_demo_003",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "title": "循环生活节（未开始）",
+    "subtitle": "线下市集 + 摊位招募",
+    "coverFileId": "",
+    "position": "calendar",
+    "startAt": "2027-04-01T00:00:00.000Z",
+    "endAt": "2027-04-03T00:00:00.000Z",
+    "link": "",
+    "status": "draft"
+  }
+]

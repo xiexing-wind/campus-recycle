@@ -1,0 +1,38 @@
+[
+  {
+    "_id": "wallet_demo_001",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-06T10:00:00.000Z",
+    "deleted": false,
+    "userId": "user_demo_001",
+    "balance": 5000,
+    "depositFrozen": 20000,
+    "rentIncome": 1600,
+    "points": 120,
+    "growth": 30
+  },
+  {
+    "_id": "wallet_demo_002",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-05T10:00:00.000Z",
+    "deleted": false,
+    "userId": "user_demo_002",
+    "balance": 0,
+    "depositFrozen": 0,
+    "rentIncome": 0,
+    "points": 40,
+    "growth": 10
+  },
+  {
+    "_id": "wallet_demo_003",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-04T10:00:00.000Z",
+    "deleted": false,
+    "userId": "user_demo_003",
+    "balance": 26000,
+    "depositFrozen": 0,
+    "rentIncome": 3200,
+    "points": 300,
+    "growth": 90
+  }
+]

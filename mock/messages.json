@@ -1,0 +1,50 @@
+[
+  {
+    "_id": "msg_demo_001",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "convId": "conv_demo_001",
+    "senderId": "user_demo_002",
+    "type": "text",
+    "content": "你好，耳机还在吗？",
+    "refId": "",
+    "secCheckPassed": true
+  },
+  {
+    "_id": "msg_demo_002",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "convId": "conv_demo_001",
+    "senderId": "user_demo_001",
+    "type": "text",
+    "content": "在的，可以今晚面交。",
+    "refId": "",
+    "secCheckPassed": true
+  },
+  {
+    "_id": "msg_demo_003",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "convId": "conv_demo_002",
+    "senderId": "user_demo_001",
+    "type": "note-link",
+    "content": "看看这把琴的笔记",
+    "refId": "note_demo_002",
+    "secCheckPassed": true
+  },
+  {
+    "_id": "msg_demo_004",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "convId": "conv_demo_003",
+    "senderId": "user_demo_003",
+    "type": "order-card",
+    "content": "换物订单已确认",
+    "refId": "order_demo_002",
+    "secCheckPassed": true
+  }
+]

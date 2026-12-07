@@ -1,0 +1,46 @@
+[
+  {
+    "_id": "report_demo_001",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "reporterId": "user_demo_001",
+    "targetType": "item",
+    "targetId": "item_demo_001",
+    "reason": "疑似虚假信息",
+    "images": [],
+    "status": "pending",
+    "handledBy": "",
+    "handledAt": ""
+  },
+  {
+    "_id": "report_demo_002",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "reporterId": "user_demo_002",
+    "targetType": "note",
+    "targetId": "note_demo_002",
+    "reason": "含联系方式",
+    "images": [
+      "cloud://demo/report/1.png"
+    ],
+    "status": "processing",
+    "handledBy": "admin_demo_001",
+    "handledAt": ""
+  },
+  {
+    "_id": "report_demo_003",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "reporterId": "user_demo_003",
+    "targetType": "message",
+    "targetId": "msg_demo_001",
+    "reason": "骚扰",
+    "images": [],
+    "status": "resolved",
+    "handledBy": "admin_demo_001",
+    "handledAt": "2026-12-03T08:00:00.000Z"
+  }
+]

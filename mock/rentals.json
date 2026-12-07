@@ -1,0 +1,71 @@
+[
+  {
+    "_id": "rental_demo_001",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "rentalNo": "R20261201001",
+    "itemId": "item_demo_002",
+    "ownerId": "user_demo_003",
+    "renterId": "user_demo_001",
+    "depositAmount": 20000,
+    "rentAmount": 500,
+    "chargeMode": "per_use",
+    "status": "deposit_frozen",
+    "usageLogs": [],
+    "handoverPhotos": [],
+    "settleDetail": {}
+  },
+  {
+    "_id": "rental_demo_002",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "rentalNo": "R20261201002",
+    "itemId": "item_demo_002",
+    "ownerId": "user_demo_003",
+    "renterId": "user_demo_001",
+    "depositAmount": 20000,
+    "rentAmount": 800,
+    "chargeMode": "per_day",
+    "status": "using",
+    "usageLogs": [
+      {
+        "startAt": "2026-12-02T10:00:00.000Z",
+        "endAt": null,
+        "amount": 0
+      }
+    ],
+    "handoverPhotos": [],
+    "settleDetail": {}
+  },
+  {
+    "_id": "rental_demo_003",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "rentalNo": "R20261128001",
+    "itemId": "item_demo_002",
+    "ownerId": "user_demo_003",
+    "renterId": "user_demo_002",
+    "depositAmount": 20000,
+    "rentAmount": 1600,
+    "chargeMode": "per_day",
+    "status": "settled",
+    "usageLogs": [
+      {
+        "startAt": "2026-11-28T03:00:00.000Z",
+        "endAt": "2026-11-29T03:00:00.000Z",
+        "amount": 1600
+      }
+    ],
+    "handoverPhotos": [
+      "cloud://demo/rental/p1.png"
+    ],
+    "settleDetail": {
+      "rentIncome": 1600,
+      "depositRefund": 20000,
+      "platformFee": 0
+    }
+  }
+]

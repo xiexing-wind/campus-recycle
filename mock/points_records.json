@@ -1,0 +1,35 @@
+[
+  {
+    "_id": "points_demo_001",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "userId": "user_demo_001",
+    "delta": 20,
+    "type": "earn",
+    "reason": "完成一次归还",
+    "refId": "rental_demo_003"
+  },
+  {
+    "_id": "points_demo_002",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "userId": "user_demo_001",
+    "delta": -50,
+    "type": "spend",
+    "reason": "兑换打印券",
+    "refId": "coupon_demo_001"
+  },
+  {
+    "_id": "points_demo_003",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "userId": "user_demo_003",
+    "delta": 10,
+    "type": "earn",
+    "reason": "笔记被点赞",
+    "refId": "note_demo_002"
+  }
+]

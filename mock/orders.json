@@ -1,0 +1,68 @@
+[
+  {
+    "_id": "order_demo_001",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "orderNo": "O20261205001",
+    "buyerId": "user_demo_002",
+    "sellerId": "user_demo_001",
+    "itemId": "item_demo_001",
+    "tradeMode": "buy",
+    "amount": 12000,
+    "status": "pending_pay",
+    "payInfo": {},
+    "meetInfo": {
+      "placeText": "3 号楼门禁",
+      "timeAt": "2026-12-06T10:00:00.000Z"
+    },
+    "refundAmount": 0,
+    "cancelReason": "",
+    "noteId": "note_demo_001"
+  },
+  {
+    "_id": "order_demo_002",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "orderNo": "O20261204002",
+    "buyerId": "user_demo_002",
+    "sellerId": "user_demo_003",
+    "itemId": "item_demo_002",
+    "tradeMode": "barter",
+    "amount": 0,
+    "status": "pending_meet",
+    "payInfo": {},
+    "meetInfo": {
+      "placeText": "图书馆东门",
+      "timeAt": "2026-12-05T07:00:00.000Z"
+    },
+    "refundAmount": 0,
+    "cancelReason": "",
+    "noteId": "note_demo_002"
+  },
+  {
+    "_id": "order_demo_003",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "orderNo": "O20261120003",
+    "buyerId": "user_demo_001",
+    "sellerId": "user_demo_003",
+    "itemId": "item_demo_003",
+    "tradeMode": "buy",
+    "amount": 26000,
+    "status": "completed",
+    "payInfo": {
+      "transactionId": "wx_txn_demo_003",
+      "paidAt": "2026-11-20T02:00:00.000Z"
+    },
+    "meetInfo": {
+      "placeText": "图书馆东门",
+      "timeAt": "2026-11-20T06:00:00.000Z"
+    },
+    "refundAmount": 0,
+    "cancelReason": "",
+    "noteId": ""
+  }
+]

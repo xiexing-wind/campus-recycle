@@ -1,0 +1,9 @@
+{
+  "name": "profile",
+  "version": "1.0.0",
+  "description": "校园循环社 M0 云函数骨架：用户资料",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

@@ -1,0 +1,68 @@
+[
+  {
+    "_id": "cat_textbook",
+    "parentId": null,
+    "name": "教材",
+    "iconMark": "📚",
+    "order": 1,
+    "status": "active",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false
+  },
+  {
+    "_id": "cat_digital",
+    "parentId": null,
+    "name": "数码",
+    "iconMark": "📷",
+    "order": 2,
+    "status": "active",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false
+  },
+  {
+    "_id": "cat_cloth",
+    "parentId": null,
+    "name": "服饰",
+    "iconMark": "👕",
+    "order": 3,
+    "status": "active",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false
+  },
+  {
+    "_id": "cat_music",
+    "parentId": null,
+    "name": "乐器",
+    "iconMark": "🎸",
+    "order": 4,
+    "status": "active",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false
+  },
+  {
+    "_id": "cat_sport",
+    "parentId": null,
+    "name": "运动",
+    "iconMark": "🏃",
+    "order": 5,
+    "status": "active",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false
+  },
+  {
+    "_id": "cat_life",
+    "parentId": null,
+    "name": "生活",
+    "iconMark": "🧺",
+    "order": 6,
+    "status": "active",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false
+  }
+]

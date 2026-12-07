@@ -1,0 +1,38 @@
+[
+  {
+    "_id": "want_demo_001",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "userId": "user_demo_002",
+    "itemId": "item_demo_001",
+    "keyword": "",
+    "categoryId": "",
+    "notified": false,
+    "status": "active"
+  },
+  {
+    "_id": "want_demo_002",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "userId": "user_demo_001",
+    "itemId": "",
+    "keyword": "高数教材",
+    "categoryId": "cat_book",
+    "notified": false,
+    "status": "active"
+  },
+  {
+    "_id": "want_demo_003",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "userId": "user_demo_003",
+    "itemId": "item_demo_001",
+    "keyword": "",
+    "categoryId": "",
+    "notified": true,
+    "status": "done"
+  }
+]

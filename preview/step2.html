@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校园循环社 · M0-2 数据与契约预览</title>
+<style>
+  :root {
+    --grass:#7FB45A; --grass-light:#C5DCA0; --cream:#F5F3D0; --text:#4A4A4A; --sub:#8A8A8A;
+    --note1:#E8D5B0; --note2:#D9BE94; --line:rgba(74,74,74,.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background:#EFEDE0; color:var(--text); font-family:"PingFang SC","Microsoft YaHei",sans-serif; padding:28px 18px 60px; }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  header h1 { font-size: 21px; letter-spacing: .5px; }
+  header p { margin-top: 6px; font-size: 12px; color: var(--sub); line-height: 1.8; }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 18px; }
+  .stat { background:#fff; border-radius:10px; padding:10px 16px; box-shadow:0 2px 8px rgba(74,74,74,.07); }
+  .stat b { font-size:20px; color:var(--grass); }
+  .stat span { display:block; font-size:11px; color:var(--sub); margin-top:2px; }
+
+  input[type="radio"] { display:none; }
+  .tabs { display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+  .tabs label { cursor:pointer; padding:9px 18px; border-radius:20px; background:#fff; font-size:13px; box-shadow:0 2px 6px rgba(74,74,74,.06); }
+  #t1:checked ~ .tabs label[for="t1"], #t2:checked ~ .tabs label[for="t2"], #t3:checked ~ .tabs label[for="t3"], #t4:checked ~ .tabs label[for="t4"] { background:var(--grass); color:#fff; }
+  .panels > section { display:none; }
+  #t1:checked ~ .panels #p1, #t2:checked ~ .panels #p2, #t3:checked ~ .panels #p3, #t4:checked ~ .panels #p4 { display:block; }
+
+  .card { background:#fff; border-radius:12px; padding:14px 16px; margin-bottom:10px; box-shadow:0 2px 10px rgba(74,74,74,.06); }
+  details > summary { cursor:pointer; font-size:13px; list-style:none; }
+  details > summary::-webkit-details-marker { display:none; }
+  details[open] > summary { margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--line); }
+  .muted { color:var(--sub); font-size:12px; }
+  .badge { font-size:10px; padding:2px 8px; border-radius:10px; background:var(--grass-light); color:#3F5B2A; margin:0 4px; }
+  .src { font-size:10px; color:#A08A5B; }
+  .rule { font-size:11px; color:var(--sub); background:#FAF8EC; border-radius:6px; padding:6px 8px; margin:6px 0 10px; }
+  table { width:100%; border-collapse:collapse; font-size:11.5px; }
+  th, td { text-align:left; vertical-align:top; padding:6px 8px; border-bottom:1px solid var(--line); line-height:1.5; }
+  th { background:#F7F5E8; color:#5A5A48; font-weight:600; position:sticky; top:0; }
+  code { font-family:Consolas,monospace; font-size:11px; background:#F3F2E6; padding:1px 4px; border-radius:4px; }
+  .idx { margin:10px 0 0 18px; font-size:11.5px; color:#5A5A48; line-height:1.8; }
+  .note { border-left:4px solid var(--note2); background:#FFFDF6; padding:10px 14px; border-radius:6px; font-size:12px; line-height:1.8; margin-bottom:14px; }
+  .note b { color:#8A6D3B; }
+  .mono { font-size:11px; line-height:1.7; }
+  footer { margin-top:26px; font-size:11px; color:var(--sub); line-height:1.9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>校园循环社 · M0-2 数据与契约预览</h1>
+    <p>依据 TSK-M0-02@v1 与 v2.0 第 6 章生成。纯静态页面，零外链零图片，双击即可查看。本步只定契约，<b>未建库、未部署云函数、未写密钥</b>。</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b>18</b><span>集合</span></div>
+    <div class="stat"><b>19</b><span>云函数</span></div>
+    <div class="stat"><b>50</b><span>action</span></div>
+    <div class="stat"><b>27</b><span>页面矩阵行</span></div>
+    <div class="stat"><b>53</b><span>mock 记录</span></div>
+    <div class="stat"><b>14</b><span>错误码</span></div>
+  </div>
+
+  <input type="radio" name="tab" id="t1" checked>
+  <input type="radio" name="tab" id="t2">
+  <input type="radio" name="tab" id="t3">
+  <input type="radio" name="tab" id="t4">
+
+  <div class="tabs">
+    <label for="t1">① 17 集合字段表</label>
+    <label for="t2">② 19 云函数契约</label>
+    <label for="t3">③ 27 页矩阵</label>
+    <label for="t4">④ 错误码</label>
+  </div>
+
+  <div class="panels">
+
+    <section id="p1">
+      <div class="note"><b>通用约定：</b>金额一律 integer 分；时间写 <code>db.serverDate()</code>；软删除 <code>deleted:false</code>；所有集合含 <code>_id/createdAt/updatedAt/deleted</code>；身份只认 <code>OPENID</code>。</div>
+<details class="card" open>
+<summary><b>1. campuses</b> <span class="muted">学校</span> <span class="badge">[假设·A 裁定]</span> <span class="muted">5 字段</span></summary>
+<p class="muted">校区字典，认证与筛选的基准</p>
+<p class="rule">读：公开（游客可读基础信息）<br>写：仅后台 / 云函数（客户端只读）</p>
+<table><thead><tr><th>字段</th><th>类型</th><th>必填</th><th>默认</th><th>枚举 / 说明</th></tr></thead><tbody><tr><td><code>name</code></td><td>string</td><td>是</td><td>—</td><td>学校名称</td></tr><tr><td><code>city</code></td><td>string</td><td>是</td><td>—</td><td>所在城市</td></tr><tr><td><code>logoFileId</code></td><td>string</td><td>否</td><td>—</td><td>云存储 fileID</td></tr><tr><td><code>emailDomains</code></td><td>array&lt;string&gt;</td><td>否</td><td>[]</td><td>校园邮箱域名白名单</td></tr><tr><td><code>status</code></td><td>enum</td><td>是</td><td>active</td><td>active / disabled</td></tr></tbody></table>
+<ul class="idx"><li><code>{ status: 1 }</code> — 校区列表 <span class="src">[假设]</span></li></ul>
+</details>
+<details class="card" open>
+<summary><b>2. users</b> <span class="muted">用户</span> <span class="badge">6.2 原文</span> <span class="muted">15 字段</span></summary>
+<p class="muted">用户资料、认证状态、信用分</p>
+<p class="rule">读：本人全量；他人仅 nickName / avatarUrl / greenStar / campusId<br>写：本人可改资料；creditScore / status / role 仅云函数</p>
+<table><thead><tr><th>字段</th><th>类型</th><th>必填</th><th>默认</th><th>枚举 / 说明</th></tr></thead><tbody><tr><td><code>_openid</code></td><td>string</td><td>是</td><td>—</td><td>微信 openid，唯一</td></tr><tr><td><code>unionid</code></td><td>string</td><td>否</td><td>—</td><td>有则填</td></tr><tr><td><code>nickName</code></td><td>string</td><td>否</td><td>—</td><td>昵称</td></tr><tr><td><code>avatarUrl</code></td><td>string</td><td>否</td><td>—</td><td>头像</td></tr><tr><td><code>phone</code></td><td>string</td><td>否</td><td>—</td><td>授权手机号</td></tr><tr><td><code>userType</code></td><td>enum</td><td>是</td><td>student</td><td>student / teacher / external</td></tr><tr><td><code>campusId</code></td><td>string</td><td>否</td><td>—</td><td>学校 ID</td></tr><tr><td><code>campusVerified</code></td><td>boolean</td><td>是</td><td>false</td><td>是否绿星认证</td></tr><tr><td><code>verifyType</code></td><td>enum</td><td>是</td><td>none</td><td>student_id / employee_id / campus_email / real_name / none</td></tr><tr><td><code>verifyToken</code></td><td>string</td><td>否</td><td>—</td><td>脱敏认证标识，不存原始学号/工号</td></tr><tr><td><code>realNameVerified</code></td><td>boolean</td><td>是</td><td>false</td><td>外校实名</td></tr><tr><td><code>greenStar</code></td><td>boolean</td><td>是</td><td>false</td><td>由 campusVerified 派生，冗余加速</td></tr><tr><td><code>creditScore</code></td><td>number</td><td>是</td><td>按 2.1 规则</td><td>信用分</td></tr><tr><td><code>status</code></td><td>enum</td><td>是</td><td>active</td><td>active / banned</td></tr><tr><td><code>role</code></td><td>enum</td><td>是</td><td>user</td><td>user / admin</td></tr></tbody></table>
+<ul class="idx"><li><code>{ _openid: 1 } 唯一</code> — 登录查找 <span class="src">6.3 原文</span></li></ul>
+</details>
+<details class="card" open>
+<summary><b>3. items</b> <span class="muted">物品</span> <span class="badge">6.2 原文</span> <span class="muted">19 字段</span></summary>
+<p class="muted">在架物品与交易模式</p>
+<p class="rule">读：在架公开；草稿/下架仅本人<br>写：仅本人经云函数，且先过 secCheck</p>
+<table><thead><tr><th>字段</th><th>类型</th><th>必填</th><th>默认</th><th>枚举 / 说明</th></tr></thead><tbody><tr><td><code>sellerId</code></td><td>string</td><td>是</td><td>—</td><td>发布者 userId</td></tr><tr><td><code>title</code></td><td>string</td><td>是</td><td>—</td><td>标题</td></tr><tr><td><code>description</code></td><td>string</td><td>否</td><td>—</td><td>描述</td></tr><tr><td><code>categoryId</code></td><td>string</td><td>是</td><td>—</td><td>分类</td></tr><tr><td><code>images</code></td><td>array&lt;string&gt;</td><td>否</td><td>[]</td><td>云存储 fileID 列表</td></tr><tr><td><code>condition</code></td><td>enum</td><td>是</td><td>good</td><td>new / good / fair / worn</td></tr><tr><td><code>tradeModes</code></td><td>array&lt;enum&gt;</td><td>是</td><td>—</td><td>buy / barter / rent（可多选）</td></tr><tr><td><code>buyPrice</code></td><td>integer</td><td>否</td><td>0</td><td>购买价（分）</td></tr><tr><td><code>barterWanted</code></td><td>string</td><td>否</td><td>—</td><td>换物期望描述</td></tr><tr><td><code>rentConfig</code></td><td>object</td><td>否</td><td>{}</td><td>{ depositAmount, pricePerUse, pricePerDay, autoRenew }</td></tr><tr><td><code>campusId</code></td><td>string</td><td>是</td><td>—</td><td>校区</td></tr><tr><td><code>areaText</code></td><td>string</td><td>否</td><td>—</td><td>宿舍区文本（替代 GPS）</td></tr><tr><td><code>status</code></td><td>enum</td><td>是</td><td>draft</td><td>draft / on_sale / renting / sold / off_sale</td></tr><tr><td><code>noteId</code></td><td>string</td><td>否</td><td>—</td><td>关联笔记 ID</td></tr><tr><td><code>noteVisibility</code></td><td>enum</td><td>是</td><td>private</td><td>private / public / after_deal</td></tr><tr><td><code>viewCount</code></td><td>number</td><td>是</td><td>0</td><td>浏览数</td></tr><tr><td><code>wantCount</code></td><td>number</td><td>是</td><td>0</td><td>想要数</td></tr><tr><td><code>likeCount</code></td><td>number</td><td>是</td><td>0</td><td>点赞数</td></tr><tr><td><code>relayCount</code></td><td>number</td><td>是</td><td>0</td><td>流转次数徽章</td></tr></tbody></table>
+<ul class="idx"><li><code>{ status: 1, createdAt: -1 }</code> — 在架流 <span class="src">6.3 原文</span></li><li><code>{ categoryId: 1, createdAt: -1 }</code> — 分类列表 <span class="src">6.3 原文</span></li><li><code>{ campusId: 1, status: 1 }</code> — 本校筛选 <span class="src">6.3 原文</span></li></ul>
+</details>
+<details class="card">
+<summary><b>4. rentals</b> <span class="muted">拼货单</span> <span class="badge">6.2 原文</span> <span class="muted">11 字段</span></summary>
+<p class="muted">押金冻结、计时、结算</p>
+<p class="rule">读：仅 ownerId / renterId 本人<br>写：仅云函数（客户端只读）</p>
+<table><thead><tr><th>字段</th><th>类型</th><th>必填</th><th>默认</th><th>枚举 / 说明</th></tr></thead><tbody><tr><td><code>rentalNo</code></td><td>string</td><td>是</td><td>—</td><td>业务单号</td></tr><tr><td><code>itemId</code></td><td>string</td><td>是</td><td>—</td><td>物品</td></tr><tr><td><code>ownerId</code></td><td>string</td><td>是</td><td>—</td><td>出租方</td></tr><tr><td><code>renterId</code></td><td>string</td><td>是</td><td>—</td><td>租用方</td></tr><tr><td><code>depositAmount</code></td><td>integer</td><td>是</td><td>0</td><td>押金（分）</td></tr><tr><td><code>rentAmount</code></td><td>integer</td><td>是</td><td>0</td><td>租金（分）</td></tr><tr><td><code>chargeMode</code></td><td>enum</td><td>是</td><td>per_use</td><td>per_use / per_day</td></tr><tr><td><code>status</code></td><td>enum</td><td>是</td><td>deposit_frozen</td><td>deposit_frozen / using / returned / inspecting / settled / disputed / cancelled</td></tr><tr><td><code>usageLogs</code></td><td>object[]</td><td>否</td><td>[]</td><td>{ startAt, endAt, amount }</td></tr><tr><td><code>handoverPhotos</code></td><td>array&lt;string&gt;</td><td>否</td><td>[]</td><td>交接入库拍照 fileID</td></tr><tr><td><code>settleDetail</code></td><td>object</td><td>否</td><td>{}</td><td>{ rentIncome, depositRefund, platformFee }</td></tr></tbody></table>
+<ul class="idx"><li><code>{ renterId: 1, status: 1 }</code> — 我的拼货 <span class="src">6.3 原文</span></li><li><code>{ itemId: 1, status: 1 }</code> — 物品当前拼货态 <span class="src">[假设]</span></li></ul>
+</details>
+<details class="card">
+<summary><b>5. notes</b> <span class="muted">物品笔记</span> <span class="badge">6.2 原文</span> <span class="muted">9 字段</span></summary>
+<p class="muted">页数组内嵌（note_pages / note_relays 非独立集合）</p>
+<p class="rule">读：按 visibility：public 公开；private 仅本人；after_deal 成交相关方<br>写：仅本人经云函数，先过 secCheck</p>
+<table><thead><tr><th>字段</th><th>类型</th><th>必填</th><th>默认</th><th>枚举 / 说明</th></tr></thead><tbody><tr><td><code>ownerId</code></td><td>string</td><td>是</td><td>—</td><td>主人</td></tr><tr><td><code>itemId</code></td><td>string</td><td>否</td><td>—</td><td>物品</td></tr><tr><td><code>cover</code></td><td>object</td><td>是</td><td>—</td><td>{ itemName, oneLiner, startDate, endDate }</td></tr><tr><td><code>pages</code></td><td>object[]</td><td>是</td><td>[]</td><td>{ type, title, text, images[], stickers[], dateStamp }；type: cover / meet / together / farewell / relay</td></tr><tr><td><code>visibility</code></td><td>enum</td><td>是</td><td>private</td><td>private / public / after_deal</td></tr><tr><td><code>relayUsers</code></td><td>array&lt;string&gt;</td><td>否</td><td>[]</td><td>接力用户 ID 列表</td></tr><tr><td><code>likeCount</code></td><td>number</td><td>是</td><td>0</td><td>点赞数</td></tr><tr><td><code>commentCount</code></td><td>number</td><td>是</td><td>0</td><td>留言数</td></tr><tr><td><code>status</code></td><td>enum</td><td>是</td><td>draft</td><td>draft / published / hidden</td></tr></tbody></table>
+<ul class="idx"><li><code>{ visibility: 1, likeCount: -1 }</code> — 笔记广场排序 <span class="src">6.3 原文</span></li><li><code>{ ownerId: 1, createdAt: -1 }</code> — 我的笔记 <span class="src">[假设]</span></li></ul>
+</details>
+<details class="card">
+<summary><b>6. orders</b> <span class="muted">订单</span> <span class="badge">[假设·A 裁定]</span> <span class="muted">12 字段</span></summary>
+<p class="muted">购买 / 换物交易单，六态状态机</p>
+<p class="rule">读：仅买卖双方本人<br>写：仅云函数（状态机 + 金额服务端计算）</p>
+<table><thead><tr><th>字段</th><th>类型</th><th>必填</th><th>默认</th><th>枚举 / 说明</th></tr></thead><tbody><tr><td><code>orderNo</code></td><td>string</td><td>是</td><td>—</td><td>业务单号，唯一</td></tr><tr><td><code>buyerId</code></td><td>string</td><td>是</td><td>—</td><td>买方</td></tr><tr><td><code>sellerId</code></td><td>string</td><td>是</td><td>—</td><td>卖方</td></tr><tr><td><code>itemId</code></td><td>string</td><td>是</td><td>—</td><td>物品</td></tr><tr><td><code>tradeMode</code></td><td>enum</td><td>是</td><td>buy</td><td>buy / barter</td></tr><tr><td><code>amount</code></td><td>integer</td><td>是</td><td>0</td><td>金额（分），换物为 0</td></tr><tr><td><code>status</code></td><td>enum</td><td>是</td><td>pending_pay</td><td>pending_pay / pending_meet / completed / cancelled / refunding / refunded [假设·M2 与云端对齐]</td></tr><tr><td><code>payInfo</code></td><td>object</td><td>否</td><td>{}</td><td>{ transactionId, paidAt }</td></tr><tr><td><code>meetInfo</code></td><td>object</td><td>否</td><td>{}</td><td>{ placeText, timeAt }</td></tr><tr><td><code>refundAmount</code></td><td>integer</td><td>否</td><td>0</td><td>退款金额（分）</td></tr><tr><td><code>cancelReason</code></td><td>string</td><td>否</td><td>—</td><td>取消原因</td></tr><tr><td><code>noteId</code></td><td>string</td><td>否</td><td>—</td><td>随单笔记</td></tr></tbody></table>
+<ul class="idx"><li><code>{ buyerId: 1, status: 1 }</code> — 我买到的 <span class="src">[假设]</span></li><li><code>{ sellerId: 1, status: 1 }</code> — 我卖出的 <span class="src">[假设]</span></li><li><code>{ orderNo: 1 } 唯一</code> — 幂等 / 回调查找 <span class="src">[假设]</span></li></ul>
+</details>
+<details class="card">
+<summary><b>7. conversations</b> <span class="muted">会话</span> <span class="badge">[假设·A 裁定]</span> <span class="muted">6 字段</span></summary>
+<p class="muted">会话列表与未读计数</p>
+<p class="rule">读：仅 participants 本人<br>写：仅云函数</p>
+<table><thead><tr><th>字段</th><th>类型</th><th>必填</th><th>默认</th><th>枚举 / 说明</th></tr></thead><tbody><tr><td><code>convId</code></td><td>string</td><td>是</td><td>—</td><td>会话 ID，唯一</td></tr><tr><td><code>participants</code></td><td>array&lt;string&gt;</td><td>是</td><td>—</td><td>参与者 userId 数组</td></tr><tr><td><code>itemRef</code></td><td>object</td><td>否</td><td>{}</td><td>{ itemId }</td></tr><tr><td><code>lastMessage</code></td><td>object</td><td>否</td><td>{}</td><td>{ type, content, at }</td></tr><tr><td><code>unreadMap</code></td><td>object</td><td>是</td><td>{}</td><td>key = userId，value = 未读数</td></tr><tr><td><code>updatedAt</code></td><td>timestamp</td><td>是</td><td>serverDate()</td><td>最后更新</td></tr></tbody></table>
+<ul class="idx"><li><code>{ participants: 1 }</code> — 我的会话 <span class="src">[假设]</span></li><li><code>{ updatedAt: -1 }</code> — 会话排序 <span class="src">[假设]</span></li></ul>
+</details>
+<details class="card">
+<summary><b>8. messages</b> <span class="muted">消息</span> <span class="badge">[假设·A 裁定]</span> <span class="muted">6 字段</span></summary>
+<p class="muted">会话内消息与内容安全标记</p>
+<p class="rule">读：仅会话参与者<br>写：仅云函数（先 secCheck）</p>
+<table><thead><tr><th>字段</th><th>类型</th><th>必填</th><th>默认</th><th>枚举 / 说明</th></tr></thead><tbody><tr><td><code>convId</code></td><td>string</td><td>是</td><td>—</td><td>所属会话</td></tr><tr><td><code>senderId</code></td><td>string</td><td>是</td><td>—</td><td>发送者</td></tr><tr><td><code>type</code></td><td>enum</td><td>是</td><td>text</td><td>text / image / order-card / note-link</td></tr><tr><td><code>content</code></td><td>string</td><td>否</td><td>—</td><td>文本内容或 fileID</td></tr><tr><td><code>refId</code></td><td>string</td><td>否</td><td>—</td><td>订单 / 笔记引用 ID</td></tr><tr><td><code>secCheckPassed</code></td><td>boolean</td><td>是</td><td>false</td><td>内容安全是否通过</td></tr></tbody></table>
+<ul class="idx"><li><code>{ convId: 1, createdAt: -1 }</code> — 会话消息 <span class="src">6.3 原文</span></li></ul>
+</details>
+<details class="card">
+<summary><b>9. wants</b> <span class="muted">想要清单</span> <span class="badge">[假设·A 裁定]</span> <span class="muted">6 字段</span></summary>
+<p class="muted">想要 / 关键词订阅</p>
+<p class="rule">读：仅本人<br>写：仅本人（6.4 允许本人写 wants）</p>
+<table><thead><tr><th>字段</th><th>类型</th><th>必填</th><th>默认</th><th>枚举 / 说明</th></tr></thead><tbody><tr><td><code>userId</code></td><td>string</td><td>是</td><td>—</td><td>用户</td></tr><tr><td><code>itemId</code></td><td>string</td><td>否</td><td>—</td><td>想要的物品</td></tr><tr><td><code>keyword</code></td><td>string</td><td>否</td><td>—</td><td>关键词订阅</td></tr><tr><td><code>categoryId</code></td><td>string</td><td>否</td><td>—</td><td>分类订阅</td></tr><tr><td><code>notified</code></td><td>boolean</td><td>是</td><td>false</td><td>是否已推送</td></tr><tr><td><code>status</code></td><td>enum</td><td>是</td><td>active</td><td>active / done</td></tr></tbody></table>
+<ul class="idx"><li><code>{ userId: 1, status: 1 }</code> — 我的想要 <span class="src">[假设]</span></li><li><code>{ categoryId: 1, status: 1 }</code> — 上新推送匹配 <span class="src">[假设]</span></li></ul>
+</details>
+<details class="card">
+<summary><b>10. wallets</b> <span class="muted">钱包</span> <span class="badge">[假设·A 裁定]</span> <span class="muted">7 字段</span></summary>
+<p class="muted">余额、冻结押金、租金收入、积分</p>
+<p class="rule">读：仅本人（客户端只读）<br>写：仅云函数（6.4：资金集合只允许云函数写）</p>
+<table><thead><tr><th>字段</th><th>类型</th><th>必填</th><th>默认</th><th>枚举 / 说明</th></tr></thead><tbody><tr><td><code>userId</code></td><td>string</td><td>是</td><td>—</td><td>用户，唯一</td></tr><tr><td><code>balance</code></td><td>integer</td><td>是</td><td>0</td><td>可用余额（分）</td></tr><tr><td><code>depositFrozen</code></td><td>integer</td><td>是</td><td>0</td><td>冻结押金（分）</td></tr><tr><td><code>rentIncome</code></td><td>integer</td><td>是</td><td>0</td><td>租金收入（分）</td></tr><tr><td><code>points</code></td><td>integer</td><td>是</td><td>0</td><td>碳积分</td></tr><tr><td><code>growth</code></td><td>integer</td><td>是</td><td>0</td><td>笔记成长值</td></tr><tr><td><code>updatedAt</code></td><td>timestamp</td><td>是</td><td>serverDate()</td><td>最后更新</td></tr></tbody></table>
+<ul class="idx"><li><code>{ userId: 1 } 唯一</code> — 按用户取钱包 <span class="src">[假设]</span></li></ul>
+</details>
+<details class="card">
+<summary><b>11. transactions</b> <span class="muted">资金流水</span> <span class="badge">[假设·A 裁定]</span> <span class="muted">9 字段</span></summary>
+<p class="muted">每笔收支可追溯</p>
+<p class="rule">读：仅本人（只读）<br>写：仅云函数</p>
+<table><thead><tr><th>字段</th><th>类型</th><th>必填</th><th>默认</th><th>枚举 / 说明</th></tr></thead><tbody><tr><td><code>txnNo</code></td><td>string</td><td>是</td><td>—</td><td>流水号，唯一</td></tr><tr><td><code>userId</code></td><td>string</td><td>是</td><td>—</td><td>用户</td></tr><tr><td><code>type</code></td><td>enum</td><td>是</td><td>—</td><td>recharge / rent_income / deposit_freeze / deposit_refund / withdraw / refund / point_exchange</td></tr><tr><td><code>direction</code></td><td>enum</td><td>是</td><td>—</td><td>income / expense</td></tr><tr><td><code>amount</code></td><td>integer</td><td>是</td><td>0</td><td>金额（分）</td></tr><tr><td><code>balanceAfter</code></td><td>integer</td><td>是</td><td>0</td><td>记账后余额（分）</td></tr><tr><td><code>refType</code></td><td>string</td><td>否</td><td>—</td><td>关联类型：order / rental / coupon</td></tr><tr><td><code>refId</code></td><td>string</td><td>否</td><td>—</td><td>关联 ID</td></tr><tr><td><code>status</code></td><td>enum</td><td>是</td><td>pending</td><td>pending / success / failed</td></tr></tbody></table>
+<ul class="idx"><li><code>{ userId: 1, createdAt: -1 }</code> — 我的流水 <span class="src">[假设]</span></li><li><code>{ txnNo: 1 } 唯一</code> — 幂等 <span class="src">[假设]</span></li></ul>
+</details>
+<details class="card">
+<summary><b>12. credit_records</b> <span class="muted">信用记录</span> <span class="badge">[假设·A 裁定]</span> <span class="muted">6 字段</span></summary>
+<p class="muted">信用分变更流水</p>
+<p class="rule">读：本人可读<br>写：仅系统云函数</p>
+<table><thead><tr><th>字段</th><th>类型</th><th>必填</th><th>默认</th><th>枚举 / 说明</th></tr></thead><tbody><tr><td><code>userId</code></td><td>string</td><td>是</td><td>—</td><td>用户</td></tr><tr><td><code>delta</code></td><td>number</td><td>是</td><td>—</td><td>分值变化，可负</td></tr><tr><td><code>reason</code></td><td>string</td><td>是</td><td>—</td><td>变更原因</td></tr><tr><td><code>refType</code></td><td>string</td><td>否</td><td>—</td><td>关联类型</td></tr><tr><td><code>refId</code></td><td>string</td><td>否</td><td>—</td><td>关联 ID</td></tr><tr><td><code>scoreAfter</code></td><td>number</td><td>是</td><td>—</td><td>变更后分值</td></tr></tbody></table>
+<ul class="idx"><li><code>{ userId: 1, createdAt: -1 }</code> — 信用明细 <span class="src">[假设]</span></li></ul>
+</details>
+<details class="card">
+<summary><b>13. coupons</b> <span class="muted">优惠券</span> <span class="badge">[假设·A 裁定]</span> <span class="muted">8 字段</span></summary>
+<p class="muted">校内权益券</p>
+<p class="rule">读：仅本人<br>写：仅云函数</p>
+<table><thead><tr><th>字段</th><th>类型</th><th>必填</th><th>默认</th><th>枚举 / 说明</th></tr></thead><tbody><tr><td><code>userId</code></td><td>string</td><td>是</td><td>—</td><td>持有人</td></tr><tr><td><code>templateId</code></td><td>string</td><td>是</td><td>—</td><td>券模板</td></tr><tr><td><code>title</code></td><td>string</td><td>是</td><td>—</td><td>标题</td></tr><tr><td><code>amount</code></td><td>integer</td><td>是</td><td>0</td><td>面额（分）</td></tr><tr><td><code>threshold</code></td><td>integer</td><td>是</td><td>0</td><td>门槛（分）</td></tr><tr><td><code>status</code></td><td>enum</td><td>是</td><td>unused</td><td>unused / used / expired</td></tr><tr><td><code>startAt</code></td><td>timestamp</td><td>否</td><td>—</td><td>生效时间</td></tr><tr><td><code>endAt</code></td><td>timestamp</td><td>否</td><td>—</td><td>失效时间</td></tr></tbody></table>
+<ul class="idx"><li><code>{ userId: 1, status: 1 }</code> — 我的券 <span class="src">[假设]</span></li></ul>
+</details>
+<details class="card">
+<summary><b>14. points_records</b> <span class="muted">积分流水</span> <span class="badge">[假设·A 裁定]</span> <span class="muted">5 字段</span></summary>
+<p class="muted">积分 / 成长值变动</p>
+<p class="rule">读：仅本人<br>写：仅云函数</p>
+<table><thead><tr><th>字段</th><th>类型</th><th>必填</th><th>默认</th><th>枚举 / 说明</th></tr></thead><tbody><tr><td><code>userId</code></td><td>string</td><td>是</td><td>—</td><td>用户</td></tr><tr><td><code>delta</code></td><td>integer</td><td>是</td><td>—</td><td>积分变化</td></tr><tr><td><code>type</code></td><td>enum</td><td>是</td><td>—</td><td>earn / spend</td></tr><tr><td><code>reason</code></td><td>string</td><td>是</td><td>—</td><td>原因</td></tr><tr><td><code>refId</code></td><td>string</td><td>否</td><td>—</td><td>关联 ID</td></tr></tbody></table>
+<ul class="idx"><li><code>{ userId: 1, createdAt: -1 }</code> — 积分明细 <span class="src">[假设]</span></li></ul>
+</details>
+<details class="card">
+<summary><b>15. reports</b> <span class="muted">举报</span> <span class="badge">[假设·A 裁定]</span> <span class="muted">8 字段</span></summary>
+<p class="muted">违规举报与处理</p>
+<p class="rule">读：举报人可读自己提交的<br>写：举报人可创建；处理仅后台</p>
+<table><thead><tr><th>字段</th><th>类型</th><th>必填</th><th>默认</th><th>枚举 / 说明</th></tr></thead><tbody><tr><td><code>reporterId</code></td><td>string</td><td>是</td><td>—</td><td>举报人</td></tr><tr><td><code>targetType</code></td><td>enum</td><td>是</td><td>—</td><td>item / note / message / user</td></tr><tr><td><code>targetId</code></td><td>string</td><td>是</td><td>—</td><td>被举报对象</td></tr><tr><td><code>reason</code></td><td>string</td><td>是</td><td>—</td><td>原因</td></tr><tr><td><code>images</code></td><td>array&lt;string&gt;</td><td>否</td><td>[]</td><td>凭证 fileID</td></tr><tr><td><code>status</code></td><td>enum</td><td>是</td><td>pending</td><td>pending / processing / resolved / rejected</td></tr><tr><td><code>handledBy</code></td><td>string</td><td>否</td><td>—</td><td>处理人</td></tr><tr><td><code>handledAt</code></td><td>timestamp</td><td>否</td><td>—</td><td>处理时间</td></tr></tbody></table>
+<ul class="idx"><li><code>{ status: 1, createdAt: -1 }</code> — 待处理队列 <span class="src">[假设]</span></li><li><code>{ targetType: 1, targetId: 1 }</code> — 对象聚合 <span class="src">[假设]</span></li></ul>
+</details>
+<details class="card">
+<summary><b>16. activities</b> <span class="muted">运营活动</span> <span class="badge">[假设·A 裁定]</span> <span class="muted">8 字段</span></summary>
+<p class="muted">首页运营位 / 日历配置</p>
+<p class="rule">读：公开<br>写：仅后台</p>
+<table><thead><tr><th>字段</th><th>类型</th><th>必填</th><th>默认</th><th>枚举 / 说明</th></tr></thead><tbody><tr><td><code>title</code></td><td>string</td><td>是</td><td>—</td><td>标题</td></tr><tr><td><code>subtitle</code></td><td>string</td><td>否</td><td>—</td><td>副标题</td></tr><tr><td><code>coverFileId</code></td><td>string</td><td>否</td><td>—</td><td>封面 fileID</td></tr><tr><td><code>position</code></td><td>enum</td><td>是</td><td>home_slot</td><td>home_banner / home_slot / calendar</td></tr><tr><td><code>startAt</code></td><td>timestamp</td><td>否</td><td>—</td><td>开始</td></tr><tr><td><code>endAt</code></td><td>timestamp</td><td>否</td><td>—</td><td>结束</td></tr><tr><td><code>link</code></td><td>string</td><td>否</td><td>—</td><td>跳转路径</td></tr><tr><td><code>status</code></td><td>enum</td><td>是</td><td>draft</td><td>draft / published / offline</td></tr></tbody></table>
+<ul class="idx"><li><code>{ position: 1, status: 1, startAt: 1 }</code> — 运营位拉取 <span class="src">[假设]</span></li></ul>
+</details>
+<details class="card">
+<summary><b>17. audit_logs</b> <span class="muted">审核日志</span> <span class="badge">[假设·A 裁定]</span> <span class="muted">7 字段</span></summary>
+<p class="muted">关键操作留痕</p>
+<p class="rule">读：仅后台<br>写：仅云函数</p>
+<table><thead><tr><th>字段</th><th>类型</th><th>必填</th><th>默认</th><th>枚举 / 说明</th></tr></thead><tbody><tr><td><code>actorId</code></td><td>string</td><td>是</td><td>—</td><td>操作者</td></tr><tr><td><code>action</code></td><td>string</td><td>是</td><td>—</td><td>动作</td></tr><tr><td><code>targetType</code></td><td>string</td><td>是</td><td>—</td><td>对象类型</td></tr><tr><td><code>targetId</code></td><td>string</td><td>否</td><td>—</td><td>对象 ID</td></tr><tr><td><code>before</code></td><td>object</td><td>否</td><td>null</td><td>变更前快照</td></tr><tr><td><code>after</code></td><td>object</td><td>否</td><td>null</td><td>变更后快照</td></tr><tr><td><code>result</code></td><td>enum</td><td>是</td><td>success</td><td>success / fail</td></tr></tbody></table>
+<ul class="idx"><li><code>{ actorId: 1, createdAt: -1 }</code> — 按操作者追溯 <span class="src">[假设]</span></li></ul>
+</details>
+    <details class="card">
+<summary><b>18. categories</b> <span class="muted">分类</span> <span class="badge">[假设·A 裁定] 字段，6.2 仅列集合名</span> <span class="muted">5 字段</span></summary>
+<p class="muted">物品分类字典，首页金刚区与分类列表页的数据源（分类名按 F2-02 原文）</p>
+<p class="rule">读：公开<br>写：仅后台 / 云函数（客户端只读）</p>
+<table><thead><tr><th>字段</th><th>类型</th><th>必填</th><th>默认</th><th>枚举 / 说明</th></tr></thead><tbody>
+<tr><td><code>parentId</code></td><td>string</td><td>否</td><td>null</td><td>父分类，空为一级分类</td></tr>
+<tr><td><code>name</code></td><td>string</td><td>是</td><td>—</td><td>分类名</td></tr>
+<tr><td><code>iconMark</code></td><td>string</td><td>否</td><td>—</td><td>图标占位（emoji 文本）</td></tr>
+<tr><td><code>order</code></td><td>number</td><td>是</td><td>0</td><td>排序，越小越前</td></tr>
+<tr><td><code>status</code></td><td>enum</td><td>是</td><td>active</td><td>active / disabled</td></tr>
+</tbody></table>
+<ul class="idx"><li><code>{ parentId: 1, order: 1 }</code> — 一级分类排序 / 子分类展开 <span class="src">[假设]</span></li><li><code>{ status: 1 }</code> — 只取启用分类 <span class="src">[假设]</span></li></ul>
+</details>
+    </section>
+
+    <section id="p2">
+      <div class="note"><b>统一响应：</b>成功 <code>{code:0,data,msg:'ok'}</code>；失败 <code>{code:非0,data:null,msg}</code>。每个 action 目前返回 <code>4001 未实装</code>（M0 骨架）。</div>
+<details class="card" open>
+<summary><b>1. userLogin</b> <span class="muted">登录 / 建用户</span> <span class="badge">1 action</span></summary>
+<p class="muted">鉴权：公开（无登录态）</p>
+<p class="muted">幂等：login 幂等：按 OPENID upsert，重复调用返回同一用户（code 0）</p>
+<table><thead><tr><th>action</th><th>入参</th><th>出参 data</th><th>调用页</th><th>集合</th><th>来源</th></tr></thead><tbody><tr><td><code>login</code></td><td><code>code:string</code></td><td><code>{ user: User, isNew: boolean }</code></td><td>app.js 启动、P-A05 我的</td><td><code>users</code></td><td><span class="src">[假设·A 裁定]</span></td></tr></tbody></table>
+</details>
+<details class="card" open>
+<summary><b>2. profile</b> <span class="muted">用户资料</span> <span class="badge">2 action</span></summary>
+<p class="muted">鉴权：登录（本人）</p>
+<p class="muted">幂等：update 幂等：同参数重复提交结果一致</p>
+<table><thead><tr><th>action</th><th>入参</th><th>出参 data</th><th>调用页</th><th>集合</th><th>来源</th></tr></thead><tbody><tr><td><code>get</code></td><td>无</td><td><code>{ user: User }</code></td><td>P-A05 我的</td><td><code>users</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>update</code></td><td><code>nickName:string</code>、<code>avatarUrl:string</code></td><td><code>{ user: User }</code></td><td>P-A05 我的、P-E06 设置与注销</td><td><code>users</code></td><td><span class="src">6.5 原文</span></td></tr></tbody></table>
+</details>
+<details class="card">
+<summary><b>3. authCampus</b> <span class="muted">本校认证</span> <span class="badge">1 action</span></summary>
+<p class="muted">鉴权：登录（本人）</p>
+<p class="muted">幂等：submit 幂等：同一凭证重复提交返回同一审核单状态</p>
+<table><thead><tr><th>action</th><th>入参</th><th>出参 data</th><th>调用页</th><th>集合</th><th>来源</th></tr></thead><tbody><tr><td><code>submit</code></td><td><code>verifyType:enum*</code>、<code>verifyToken:string*</code></td><td><code>{ status: "reviewing" | "verified" | "rejected" }</code></td><td>P-E05 身份认证</td><td><code>users</code> <code>audit_logs</code></td><td><span class="src">[假设·A 裁定]</span></td></tr></tbody></table>
+</details>
+<details class="card">
+<summary><b>4. authExternal</b> <span class="muted">外校实名</span> <span class="badge">1 action</span></summary>
+<p class="muted">鉴权：登录（本人）</p>
+<p class="muted">幂等：submit 幂等：同一实名结果重复提交不重复加分</p>
+<table><thead><tr><th>action</th><th>入参</th><th>出参 data</th><th>调用页</th><th>集合</th><th>来源</th></tr></thead><tbody><tr><td><code>submit</code></td><td><code>realName:string*</code>、<code>idToken:string*</code></td><td><code>{ realNameVerified: true }</code></td><td>P-E05 身份认证</td><td><code>users</code> <code>audit_logs</code></td><td><span class="src">[假设·A 裁定]</span></td></tr></tbody></table>
+</details>
+<details class="card">
+<summary><b>5. accountClose</b> <span class="muted">注销</span> <span class="badge">1 action</span></summary>
+<p class="muted">鉴权：登录（本人，二次确认）</p>
+<p class="muted">幂等：close 幂等：已注销再次调用返回 2003</p>
+<table><thead><tr><th>action</th><th>入参</th><th>出参 data</th><th>调用页</th><th>集合</th><th>来源</th></tr></thead><tbody><tr><td><code>close</code></td><td><code>confirm:boolean*</code>、<code>reason:string</code></td><td><code>{ closed: true }</code></td><td>P-E06 设置与注销</td><td><code>users</code> <code>audit_logs</code></td><td><span class="src">[假设·A 裁定]</span></td></tr></tbody></table>
+</details>
+<details class="card">
+<summary><b>6. itemSvc</b> <span class="muted">物品服务</span> <span class="badge">7 action</span></summary>
+<p class="muted">鉴权：读公开；写需本人</p>
+<p class="muted">幂等：create 必须幂等（clientToken）；update / offShelf 幂等</p>
+<table><thead><tr><th>action</th><th>入参</th><th>出参 data</th><th>调用页</th><th>集合</th><th>来源</th></tr></thead><tbody><tr><td><code>create</code></td><td><code>clientToken:string*</code>、<code>title:string*</code>、<code>description:string</code>、<code>categoryId:string*</code>、<code>images:array&lt;string&gt;*</code>、<code>condition:enum*</code>、<code>tradeModes:array&lt;enum&gt;*</code>、<code>buyPrice:integer</code>、<code>barterWanted:string</code>、<code>rentConfig:object</code>、<code>campusId:string*</code>、<code>areaText:string</code>、<code>noteId:string</code></td><td><code>{ itemId: string }</code></td><td>P-B02 发布物品</td><td><code>items</code> <code>users</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>update</code></td><td><code>itemId:string*</code>、<code>patch:object*</code></td><td><code>{ itemId: string }</code></td><td>P-B03 编辑物品</td><td><code>items</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>detail</code></td><td><code>itemId:string*</code></td><td><code>{ item: Item, sellerBrief: object }</code></td><td>P-B01 商品详情、P-C01 订单确认</td><td><code>items</code> <code>users</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>list</code></td><td><code>categoryId:string</code>、<code>campusId:string</code>、<code>page:number*</code>、<code>size:number*</code></td><td><code>{ list: Item[], total: number, hasMore: boolean }</code></td><td>P-B04 分类列表、P-A02 市场</td><td><code>items</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>search</code></td><td><code>keyword:string*</code>、<code>page:number*</code>、<code>size:number*</code></td><td><code>{ list: Item[], total: number }</code></td><td>P-B05 搜索</td><td><code>items</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>offShelf</code></td><td><code>itemId:string*</code>、<code>reason:string</code></td><td><code>{ status: "off_sale" }</code></td><td>P-E02 我的上架</td><td><code>items</code> <code>audit_logs</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>myItems</code></td><td><code>status:enum</code>、<code>page:number*</code>、<code>size:number*</code></td><td><code>{ list: Item[], stats: object }</code></td><td>P-E02 我的上架</td><td><code>items</code></td><td><span class="src">6.5 原文</span></td></tr></tbody></table>
+</details>
+<details class="card">
+<summary><b>7. categorySvc</b> <span class="muted">分类</span> <span class="badge">1 action</span></summary>
+<p class="muted">鉴权：公开</p>
+<p class="muted">幂等：读操作天然幂等</p>
+<table><thead><tr><th>action</th><th>入参</th><th>出参 data</th><th>调用页</th><th>集合</th><th>来源</th></tr></thead><tbody><tr><td><code>list</code></td><td><code>parentId:string</code></td><td><code>{ list: Category[] }</code></td><td>P-A02 市场、P-B04 分类列表</td><td>—</td><td><span class="src">6.5 原文</span></td></tr></tbody></table>
+</details>
+<details class="card">
+<summary><b>8. feedSvc</b> <span class="muted">业务流</span> <span class="badge">1 action</span></summary>
+<p class="muted">鉴权：公开</p>
+<p class="muted">幂等：读操作天然幂等</p>
+<table><thead><tr><th>action</th><th>入参</th><th>出参 data</th><th>调用页</th><th>集合</th><th>来源</th></tr></thead><tbody><tr><td><code>list</code></td><td><code>sort:enum*</code>、<code>categoryId:string</code>、<code>campusId:string</code>、<code>page:number*</code>、<code>size:number*</code></td><td><code>{ list: Item[], hasMore: boolean }</code></td><td>P-A01 首页、P-A02 市场</td><td><code>items</code> <code>activities</code></td><td><span class="src">6.5 原文</span></td></tr></tbody></table>
+</details>
+<details class="card">
+<summary><b>9. orderSvc</b> <span class="muted">订单</span> <span class="badge">4 action</span></summary>
+<p class="muted">鉴权：登录；读写仅买卖双方</p>
+<p class="muted">幂等：create 必须幂等（clientToken）；cancel 幂等（重复取消返回 2003）</p>
+<table><thead><tr><th>action</th><th>入参</th><th>出参 data</th><th>调用页</th><th>集合</th><th>来源</th></tr></thead><tbody><tr><td><code>create</code></td><td><code>clientToken:string*</code>、<code>itemId:string*</code>、<code>tradeMode:enum*</code>、<code>meetInfo:object</code></td><td><code>{ orderId: string, orderNo: string, payParams: object | null }</code></td><td>P-C01 订单确认</td><td><code>orders</code> <code>items</code> <code>users</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>list</code></td><td><code>status:enum</code>、<code>role:enum*</code>、<code>page:number*</code>、<code>size:number*</code></td><td><code>{ list: Order[], total: number }</code></td><td>P-C03 订单列表</td><td><code>orders</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>detail</code></td><td><code>orderId:string*</code></td><td><code>{ order: Order, item: Item }</code></td><td>P-C02 支付结果</td><td><code>orders</code> <code>items</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>cancel</code></td><td><code>orderId:string*</code>、<code>reason:string</code></td><td><code>{ status: "cancelled" }</code></td><td>P-C03 订单列表</td><td><code>orders</code> <code>audit_logs</code></td><td><span class="src">6.5 原文</span></td></tr></tbody></table>
+</details>
+<details class="card">
+<summary><b>10. payCallback</b> <span class="muted">支付回调</span> <span class="badge">1 action</span></summary>
+<p class="muted">鉴权：微信支付回调（无用户登录态，验签）</p>
+<p class="muted">幂等：必须幂等：按 orderNo + transactionId 去重，重复回调返回 2004</p>
+<table><thead><tr><th>action</th><th>入参</th><th>出参 data</th><th>调用页</th><th>集合</th><th>来源</th></tr></thead><tbody><tr><td><code>notify</code></td><td><code>orderNo:string*</code>、<code>resultCode:string*</code>、<code>transactionId:string</code>、<code>sign:string*</code></td><td><code>{ received: true }</code></td><td>（微信支付服务器回调，非页面调用）</td><td><code>orders</code> <code>transactions</code></td><td><span class="src">[假设·A 裁定]</span></td></tr></tbody></table>
+</details>
+<details class="card">
+<summary><b>11. rentalSvc</b> <span class="muted">拼货</span> <span class="badge">6 action</span></summary>
+<p class="muted">鉴权：登录；读写仅 owner / renter</p>
+<p class="muted">幂等：create / settle 必须幂等（clientToken / rentalId 状态机）；start / end 幂等</p>
+<table><thead><tr><th>action</th><th>入参</th><th>出参 data</th><th>调用页</th><th>集合</th><th>来源</th></tr></thead><tbody><tr><td><code>detail</code></td><td><code>rentalId:string</code>、<code>itemId:string</code></td><td><code>{ rental: Rental, item: Item, ownerBrief: object, note: Note | null }</code></td><td>P-C04 拼货详情</td><td><code>rentals</code> <code>items</code> <code>notes</code> <code>users</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>create</code></td><td><code>clientToken:string*</code>、<code>itemId:string*</code>、<code>chargeMode:enum*</code></td><td><code>{ rentalId: string, depositAmount: number }</code></td><td>P-C05 拼货下单</td><td><code>rentals</code> <code>wallets</code> <code>transactions</code> <code>users</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>start</code></td><td><code>rentalId:string*</code></td><td><code>{ status: "using", startAt: timestamp }</code></td><td>P-C06 使用记录</td><td><code>rentals</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>end</code></td><td><code>rentalId:string*</code></td><td><code>{ status: "returned", usageAmount: number }</code></td><td>P-C06 使用记录</td><td><code>rentals</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>settle</code></td><td><code>rentalId:string*</code>、<code>handoverPhotos:array&lt;string&gt;*</code>、<code>damageNote:string</code></td><td><code>{ status: "settled", settleDetail: object }</code></td><td>P-C07 归还结算</td><td><code>rentals</code> <code>wallets</code> <code>transactions</code> <code>audit_logs</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>dispute</code></td><td><code>rentalId:string*</code>、<code>reason:string*</code>、<code>images:array&lt;string&gt;</code></td><td><code>{ status: "disputed" }</code></td><td>P-C07 归还结算</td><td><code>rentals</code> <code>reports</code> <code>audit_logs</code></td><td><span class="src">6.5 原文</span></td></tr></tbody></table>
+</details>
+<details class="card">
+<summary><b>12. noteSvc</b> <span class="muted">笔记</span> <span class="badge">7 action</span></summary>
+<p class="muted">鉴权：读按 visibility；写需本人</p>
+<p class="muted">幂等：save 幂等（noteId 存在即更新）；like 幂等（同一用户只计一次）</p>
+<table><thead><tr><th>action</th><th>入参</th><th>出参 data</th><th>调用页</th><th>集合</th><th>来源</th></tr></thead><tbody><tr><td><code>save</code></td><td><code>noteId:string</code>、<code>cover:object*</code>、<code>pages:object[]*</code>、<code>visibility:enum*</code></td><td><code>{ noteId: string, status: "draft" }</code></td><td>P-D02 笔记编辑器</td><td><code>notes</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>publish</code></td><td><code>noteId:string*</code></td><td><code>{ status: "published" }</code></td><td>P-D02 笔记编辑器</td><td><code>notes</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>detail</code></td><td><code>noteId:string*</code></td><td><code>{ note: Note, ownerBrief: object }</code></td><td>P-D01 笔记详情、P-B01 商品详情、P-C04 拼货详情</td><td><code>notes</code> <code>users</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>list</code></td><td><code>scope:enum*</code>、<code>sort:enum</code>、<code>page:number*</code>、<code>size:number*</code></td><td><code>{ list: Note[], total: number }</code></td><td>P-A03 笔记广场、P-E03 我的笔记</td><td><code>notes</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>like</code></td><td><code>noteId:string*</code>、<code>on:boolean*</code></td><td><code>{ likeCount: number, liked: boolean }</code></td><td>P-D01 笔记详情</td><td><code>notes</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>comment</code></td><td><code>noteId:string*</code>、<code>content:string*</code></td><td><code>{ commentId: string }</code></td><td>P-D01 笔记详情</td><td><code>notes</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>relay</code></td><td><code>noteId:string*</code>、<code>page:object</code></td><td><code>{ relayUsers: string[] }</code></td><td>P-D03 接力页</td><td><code>notes</code></td><td><span class="src">6.5 原文</span></td></tr></tbody></table>
+</details>
+<details class="card">
+<summary><b>13. secCheck</b> <span class="muted">内容安全</span> <span class="badge">2 action</span></summary>
+<p class="muted">鉴权：登录</p>
+<p class="muted">幂等：幂等：同内容重复检测结果一致</p>
+<table><thead><tr><th>action</th><th>入参</th><th>出参 data</th><th>调用页</th><th>集合</th><th>来源</th></tr></thead><tbody><tr><td><code>text</code></td><td><code>content:string*</code>、<code>scene:enum</code></td><td><code>{ pass: boolean, label: string }</code></td><td>P-B02 发布物品、P-D02 笔记编辑器</td><td>—</td><td><span class="src">[假设·A 裁定]</span></td></tr><tr><td><code>image</code></td><td><code>fileID:string*</code>、<code>scene:enum</code></td><td><code>{ pass: boolean }</code></td><td>P-B02 发布物品、P-D02 笔记编辑器</td><td>—</td><td><span class="src">[假设·A 裁定]</span></td></tr></tbody></table>
+</details>
+<details class="card">
+<summary><b>14. chatSvc</b> <span class="muted">聊天</span> <span class="badge">3 action</span></summary>
+<p class="muted">鉴权：登录；仅会话参与者</p>
+<p class="muted">幂等：send 幂等（clientMsgId）</p>
+<table><thead><tr><th>action</th><th>入参</th><th>出参 data</th><th>调用页</th><th>集合</th><th>来源</th></tr></thead><tbody><tr><td><code>conversationList</code></td><td><code>page:number*</code>、<code>size:number*</code></td><td><code>{ list: Conversation[], unreadTotal: number }</code></td><td>P-A04 消息</td><td><code>conversations</code> <code>messages</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>send</code></td><td><code>clientMsgId:string*</code>、<code>convId:string</code>、<code>itemId:string</code>、<code>type:enum*</code>、<code>content:string</code>、<code>refId:string</code></td><td><code>{ messageId: string, convId: string }</code></td><td>P-B01 商品详情、P-C04 拼货详情</td><td><code>conversations</code> <code>messages</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>messageList</code></td><td><code>convId:string*</code>、<code>beforeSeq:number</code>、<code>size:number*</code></td><td><code>{ list: Message[], hasMore: boolean }</code></td><td>P-A04 消息</td><td><code>messages</code></td><td><span class="src">6.5 原文</span></td></tr></tbody></table>
+</details>
+<details class="card">
+<summary><b>15. wantSvc</b> <span class="muted">想要</span> <span class="badge">3 action</span></summary>
+<p class="muted">鉴权：登录（本人）</p>
+<p class="muted">幂等：add 幂等（同 user + item 只存一条）；remove 幂等</p>
+<table><thead><tr><th>action</th><th>入参</th><th>出参 data</th><th>调用页</th><th>集合</th><th>来源</th></tr></thead><tbody><tr><td><code>add</code></td><td><code>itemId:string</code>、<code>keyword:string</code>、<code>categoryId:string</code></td><td><code>{ wantId: string }</code></td><td>P-B01 商品详情</td><td><code>wants</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>list</code></td><td><code>status:enum</code></td><td><code>{ list: Want[] }</code></td><td>P-E07 想要清单</td><td><code>wants</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>remove</code></td><td><code>wantId:string*</code></td><td><code>{ removed: true }</code></td><td>P-E07 想要清单</td><td><code>wants</code></td><td><span class="src">6.5 原文</span></td></tr></tbody></table>
+</details>
+<details class="card">
+<summary><b>16. walletSvc</b> <span class="muted">钱包</span> <span class="badge">4 action</span></summary>
+<p class="muted">鉴权：云函数内部（禁止客户端直调）</p>
+<p class="muted">幂等：全部 action 必须幂等（idempotencyKey = txnNo / refId）</p>
+<table><thead><tr><th>action</th><th>入参</th><th>出参 data</th><th>调用页</th><th>集合</th><th>来源</th></tr></thead><tbody><tr><td><code>get</code></td><td>无</td><td><code>{ wallet: Wallet, recent: Transaction[] }</code></td><td>P-A05 我的、P-E01 钱包</td><td><code>wallets</code> <code>transactions</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>credit</code></td><td><code>userId:string*</code>、<code>amount:integer*</code>、<code>type:enum*</code>、<code>refType:string</code>、<code>refId:string</code></td><td><code>{ balance: number, txnNo: string }</code></td><td>（由 orderSvc / rentalSvc 内部调用）</td><td><code>wallets</code> <code>transactions</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>debit</code></td><td><code>userId:string*</code>、<code>amount:integer*</code>、<code>type:enum*</code>、<code>refType:string</code>、<code>refId:string</code></td><td><code>{ balance: number, txnNo: string }</code></td><td>（由 rentalSvc 内部调用）</td><td><code>wallets</code> <code>transactions</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>couponList</code></td><td><code>status:enum</code></td><td><code>{ list: Coupon[] }</code></td><td>P-E01 钱包</td><td><code>coupons</code></td><td><span class="src">6.5 原文</span></td></tr></tbody></table>
+</details>
+<details class="card">
+<summary><b>17. creditSvc</b> <span class="muted">信用分</span> <span class="badge">2 action</span></summary>
+<p class="muted">鉴权：系统 / 云函数内部（get 可本人读）</p>
+<p class="muted">幂等：adjust 必须幂等（同一 refId 只调一次）</p>
+<table><thead><tr><th>action</th><th>入参</th><th>出参 data</th><th>调用页</th><th>集合</th><th>来源</th></tr></thead><tbody><tr><td><code>get</code></td><td>无</td><td><code>{ creditScore: number, list: CreditRecord[] }</code></td><td>P-E04 信用中心</td><td><code>users</code> <code>credit_records</code></td><td><span class="src">6.5 原文</span></td></tr><tr><td><code>adjust</code></td><td><code>userId:string*</code>、<code>delta:number*</code>、<code>reason:string*</code>、<code>refType:string</code>、<code>refId:string</code></td><td><code>{ scoreAfter: number }</code></td><td>（系统）</td><td><code>users</code> <code>credit_records</code></td><td><span class="src">6.5 原文</span></td></tr></tbody></table>
+</details>
+<details class="card">
+<summary><b>18. notifySvc</b> <span class="muted">订阅消息</span> <span class="badge">2 action</span></summary>
+<p class="muted">鉴权：系统 / 云函数内部</p>
+<p class="muted">幂等：同一模板 + 同一 userId + 同一天只推一次</p>
+<table><thead><tr><th>action</th><th>入参</th><th>出参 data</th><th>调用页</th><th>集合</th><th>来源</th></tr></thead><tbody><tr><td><code>subscribe</code></td><td><code>templateId:string*</code>、<code>accept:boolean*</code></td><td><code>{ subscribed: boolean }</code></td><td>P-A01 首页、P-E06 设置与注销</td><td><code>users</code></td><td><span class="src">[假设·A 裁定]</span></td></tr><tr><td><code>wantNotify</code></td><td><code>itemId:string*</code>、<code>categoryId:string</code></td><td><code>{ pushed: number }</code></td><td>（items 上架后由 itemSvc 内部触发）</td><td><code>wants</code> <code>items</code></td><td><span class="src">[假设·A 裁定]</span></td></tr></tbody></table>
+</details>
+<details class="card">
+<summary><b>19. dailyTask</b> <span class="muted">定时任务</span> <span class="badge">1 action</span></summary>
+<p class="muted">鉴权：定时触发器（无用户身份）</p>
+<p class="muted">幂等：必须幂等：按执行日期去重（同一天只跑一次）</p>
+<table><thead><tr><th>action</th><th>入参</th><th>出参 data</th><th>调用页</th><th>集合</th><th>来源</th></tr></thead><tbody><tr><td><code>tick</code></td><td>无</td><td><code>{ handled: number }</code></td><td>（定时触发器）</td><td><code>orders</code> <code>rentals</code> <code>items</code> <code>activities</code></td><td><span class="src">[假设·A 裁定]</span></td></tr></tbody></table>
+</details>
+    </section>
+
+    <section id="p3">
+      <div class="note"><b>页面口径：</b>27 页（主包 5 + 分包 22，5.3 节原文）。M0 全部走 <code>utils/request.js</code> 的 mock 模式，不发起真实调用。</div>
+      <div class="card">
+        <table><thead><tr><th>#</th><th>编号</th><th>页面</th><th>路由</th><th>调用云函数.action</th><th>读集合</th><th>写集合</th></tr></thead>
+        <tbody><tr><td>1</td><td>P-A01</td><td>首页</td><td><code>/pages/index/index</code></td><td>feedSvc.list；notifySvc.subscribe（可选）</td><td>items, activities</td><td>—</td></tr><tr><td>2</td><td>P-A02</td><td>市场</td><td><code>/pages/market/market</code></td><td>categorySvc.list；feedSvc.list</td><td>items</td><td>—</td></tr><tr><td>3</td><td>P-A03</td><td>笔记广场</td><td><code>/pages/note-square/note-square</code></td><td>noteSvc.list（scope=square）</td><td>notes</td><td>—</td></tr><tr><td>4</td><td>P-A04</td><td>消息</td><td><code>/pages/chat/chat</code></td><td>chatSvc.conversationList；chatSvc.messageList</td><td>conversations, messages</td><td>—</td></tr><tr><td>5</td><td>P-A05</td><td>我的</td><td><code>/pages/mine/mine</code></td><td>profile.get；walletSvc.get</td><td>users, wallets, transactions</td><td>—</td></tr><tr><td>6</td><td>P-B01</td><td>商品详情</td><td><code>/pkg-item/detail/detail</code></td><td>itemSvc.detail；noteSvc.detail；wantSvc.add；chatSvc.send</td><td>items, notes, users, wants, conversations, messages</td><td>wants, conversations, messages</td></tr><tr><td>7</td><td>P-B02</td><td>发布物品</td><td><code>/pkg-item/publish/publish</code></td><td>itemSvc.create；secCheck.text；secCheck.image</td><td>items, users</td><td>items</td></tr><tr><td>8</td><td>P-B03</td><td>编辑物品</td><td><code>/pkg-item/edit/edit</code></td><td>itemSvc.update</td><td>items</td><td>items</td></tr><tr><td>9</td><td>P-B04</td><td>分类列表</td><td><code>/pkg-item/category/category</code></td><td>itemSvc.list；categorySvc.list</td><td>items</td><td>—</td></tr><tr><td>10</td><td>P-B05</td><td>搜索</td><td><code>/pkg-item/search/search</code></td><td>itemSvc.search</td><td>items</td><td>—</td></tr><tr><td>11</td><td>P-C01</td><td>订单确认</td><td><code>/pkg-trade/order-confirm/order-confirm</code></td><td>orderSvc.create；itemSvc.detail</td><td>orders, items, users</td><td>orders</td></tr><tr><td>12</td><td>P-C02</td><td>支付结果</td><td><code>/pkg-trade/pay-result/pay-result</code></td><td>orderSvc.detail（轮询）；payCallback（微信回调）</td><td>orders, transactions</td><td>orders, transactions</td></tr><tr><td>13</td><td>P-C03</td><td>订单列表</td><td><code>/pkg-trade/order-list/order-list</code></td><td>orderSvc.list；orderSvc.cancel</td><td>orders</td><td>orders</td></tr><tr><td>14</td><td>P-C04</td><td>拼货详情</td><td><code>/pkg-trade/rental-detail/rental-detail</code></td><td>rentalSvc.detail；noteSvc.detail；chatSvc.send</td><td>rentals, items, notes, users, conversations</td><td>conversations, messages</td></tr><tr><td>15</td><td>P-C05</td><td>拼货下单</td><td><code>/pkg-trade/rental-create/rental-create</code></td><td>rentalSvc.create</td><td>rentals, wallets, transactions, users</td><td>rentals, wallets, transactions</td></tr><tr><td>16</td><td>P-C06</td><td>使用记录</td><td><code>/pkg-trade/usage/usage</code></td><td>rentalSvc.start；rentalSvc.end</td><td>rentals</td><td>rentals</td></tr><tr><td>17</td><td>P-C07</td><td>归还结算</td><td><code>/pkg-trade/settle/settle</code></td><td>rentalSvc.settle；rentalSvc.dispute</td><td>rentals, wallets, transactions, reports, audit_logs</td><td>rentals, wallets, transactions, reports</td></tr><tr><td>18</td><td>P-D01</td><td>笔记详情</td><td><code>/pkg-note/note-detail/note-detail</code></td><td>noteSvc.detail；noteSvc.like；noteSvc.comment</td><td>notes, users</td><td>notes</td></tr><tr><td>19</td><td>P-D02</td><td>笔记编辑器</td><td><code>/pkg-note/note-edit/note-edit</code></td><td>noteSvc.save；noteSvc.publish；secCheck.text；secCheck.image</td><td>notes</td><td>notes</td></tr><tr><td>20</td><td>P-D03</td><td>接力页</td><td><code>/pkg-note/relay/relay</code></td><td>noteSvc.relay</td><td>notes</td><td>notes</td></tr><tr><td>21</td><td>P-E01</td><td>钱包</td><td><code>/pkg-user/wallet/wallet</code></td><td>walletSvc.get；walletSvc.couponList</td><td>wallets, transactions, coupons</td><td>—</td></tr><tr><td>22</td><td>P-E02</td><td>我的上架</td><td><code>/pkg-user/my-items/my-items</code></td><td>itemSvc.myItems；itemSvc.offShelf</td><td>items</td><td>items</td></tr><tr><td>23</td><td>P-E03</td><td>我的笔记</td><td><code>/pkg-user/my-notes/my-notes</code></td><td>noteSvc.list（scope=mine）</td><td>notes</td><td>—</td></tr><tr><td>24</td><td>P-E04</td><td>信用中心</td><td><code>/pkg-user/credit/credit</code></td><td>creditSvc.get</td><td>users, credit_records</td><td>—</td></tr><tr><td>25</td><td>P-E05</td><td>身份认证</td><td><code>/pkg-user/auth/auth</code></td><td>authCampus.submit；authExternal.submit</td><td>users, audit_logs</td><td>users, audit_logs</td></tr><tr><td>26</td><td>P-E06</td><td>设置与注销</td><td><code>/pkg-user/settings/settings</code></td><td>profile.update；accountClose.close；notifySvc.subscribe</td><td>users, audit_logs</td><td>users, audit_logs</td></tr><tr><td>27</td><td>P-E07</td><td>想要清单</td><td><code>/pkg-user/wants/wants</code></td><td>wantSvc.list；wantSvc.remove</td><td>wants</td><td>wants</td></tr></tbody></table>
+      </div>
+    </section>
+
+    <section id="p4">
+      <div class="note"><b>错误码表</b>为 <b>[假设·A 裁定]</b>：文档 9.1 引用 E-01~E-04 但未给表，M1 实装前需与云端最终确认。</div>
+      <div class="card">
+        <table><thead><tr><th>code</th><th>含义</th><th>前端处理</th></tr></thead><tbody><tr><td>0</td><td>成功</td><td>—</td></tr><tr><td>1001</td><td>未登录/登录态失效</td><td>清本地登录态，引导登录</td></tr><tr><td>1002</td><td>无权限</td><td>提示无权限</td></tr><tr><td>2001</td><td>参数校验失败</td><td>提示字段错误</td></tr><tr><td>2002</td><td>资源不存在</td><td>提示已删除/不存在</td></tr><tr><td>2003</td><td>状态不允许（已售/已下架/重复操作）</td><td>刷新并提示当前状态</td></tr><tr><td>2004</td><td>幂等命中（返回原结果）</td><td>直接使用 data，不重复提示</td></tr><tr><td>3001</td><td>内容安全未通过</td><td>提示修改文案/图片</td></tr><tr><td>3002</td><td>信用分不足</td><td>提示信用门槛</td></tr><tr><td>3003</td><td>押金或余额不足</td><td>引导充值/降档</td></tr><tr><td>3004</td><td>上传失败</td><td>重试上传</td></tr><tr><td>4001</td><td>云函数内部错误</td><td>通用失败提示</td></tr><tr><td>4002</td><td>外部依赖不可用（微信支付等）</td><td>稍后重试</td></tr><tr><td>5001</td><td>业务规则拒绝</td><td>展示 msg</td></tr></tbody></table>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    <div>· 数据来源：<code>docs/数据模型.md</code>、<code>docs/云函数契约.md</code>、<code>docs/页面-云函数-集合矩阵.md</code>。</div>
+    <div>· 口径修正（TSK-M0-02@v2）：categories 收录为第 18 集合，<code>categorySvc.list</code> 契约读 <code>categories</code>；6.1 关系图未画它属文档内部不一致，以 6.2 原文为准。</div>
+    <div>· 所有 [假设] 项在交付说明「风险项」中列明，未在文档出现的字段一律标 [假设·A 裁定]。</div>
+  </footer>
+</div>
+</body>
+</html>

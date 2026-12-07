@@ -1,0 +1,39 @@
+[
+  {
+    "_id": "campus_demo_001",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "name": "示例大学 · 主校区",
+    "city": "杭州",
+    "logoFileId": "cloud://demo/campus/logo.png",
+    "emailDomains": [
+      "stu.example.edu.cn"
+    ],
+    "status": "active"
+  },
+  {
+    "_id": "campus_demo_002",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "name": "示例大学 · 东校区",
+    "city": "杭州",
+    "logoFileId": "",
+    "emailDomains": [
+      "east.example.edu.cn"
+    ],
+    "status": "active"
+  },
+  {
+    "_id": "campus_demo_003",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "name": "演示学院（停用）",
+    "city": "宁波",
+    "logoFileId": "",
+    "emailDomains": [],
+    "status": "disabled"
+  }
+]

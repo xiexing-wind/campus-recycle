@@ -1,0 +1,53 @@
+[
+  {
+    "_id": "audit_demo_001",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "actorId": "user_demo_001",
+    "action": "item.update",
+    "targetType": "item",
+    "targetId": "item_demo_001",
+    "before": {
+      "status": "draft"
+    },
+    "after": {
+      "status": "on_sale"
+    },
+    "result": "success"
+  },
+  {
+    "_id": "audit_demo_002",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "actorId": "admin_demo_001",
+    "action": "report.resolve",
+    "targetType": "report",
+    "targetId": "report_demo_003",
+    "before": {
+      "status": "processing"
+    },
+    "after": {
+      "status": "resolved"
+    },
+    "result": "success"
+  },
+  {
+    "_id": "audit_demo_003",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "actorId": "user_demo_002",
+    "action": "authExternal.submit",
+    "targetType": "user",
+    "targetId": "user_demo_002",
+    "before": {
+      "realNameVerified": false
+    },
+    "after": {
+      "realNameVerified": true
+    },
+    "result": "success"
+  }
+]

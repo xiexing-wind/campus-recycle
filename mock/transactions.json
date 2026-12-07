@@ -1,0 +1,62 @@
+[
+  {
+    "_id": "txn_demo_001",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "txnNo": "T20261206001",
+    "userId": "user_demo_001",
+    "type": "deposit_freeze",
+    "direction": "expense",
+    "amount": 20000,
+    "balanceAfter": 5000,
+    "refType": "rental",
+    "refId": "rental_demo_002",
+    "status": "success"
+  },
+  {
+    "_id": "txn_demo_002",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "txnNo": "T20261205002",
+    "userId": "user_demo_003",
+    "type": "rent_income",
+    "direction": "income",
+    "amount": 1600,
+    "balanceAfter": 26000,
+    "refType": "rental",
+    "refId": "rental_demo_003",
+    "status": "success"
+  },
+  {
+    "_id": "txn_demo_003",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "txnNo": "T20261120003",
+    "userId": "user_demo_001",
+    "type": "refund",
+    "direction": "income",
+    "amount": 26000,
+    "balanceAfter": 25000,
+    "refType": "order",
+    "refId": "order_demo_003",
+    "status": "success"
+  },
+  {
+    "_id": "txn_demo_004",
+    "createdAt": "2026-12-07T02:00:00.000Z",
+    "updatedAt": "2026-12-07T02:00:00.000Z",
+    "deleted": false,
+    "txnNo": "T20261207004",
+    "userId": "user_demo_002",
+    "type": "recharge",
+    "direction": "income",
+    "amount": 10000,
+    "balanceAfter": 10000,
+    "refType": "",
+    "refId": "",
+    "status": "pending"
+  }
+]
