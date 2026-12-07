@@ -1,0 +1,118 @@
+/* 我的页样式：仅 M0 静态占位排版 */
+
+.profile {
+  display: flex;
+  align-items: center;
+  padding: 28rpx 24rpx;
+}
+
+.avatar {
+  width: 104rpx;
+  height: 104rpx;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: var(--c-grass-light);
+  color: #3F5B2A;
+  font-size: 36rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile-body {
+  flex: 1;
+  margin-left: 20rpx;
+  min-width: 0;
+}
+
+.star {
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+  background-color: var(--c-grass-light);
+  color: #3F5B2A;
+  font-size: 20rpx;
+}
+
+.board {
+  display: flex;
+  margin-top: 20rpx;
+  padding: 28rpx 0;
+}
+
+.board-cell {
+  flex: 1;
+  text-align: center;
+  border-right: 2rpx solid rgba(74, 74, 74, 0.08);
+}
+
+.board-cell:last-child {
+  border-right: none;
+}
+
+.board-num {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: var(--c-text);
+  margin-bottom: 8rpx;
+}
+
+.entry-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -8rpx;
+}
+
+.entry {
+  width: calc(50% - 16rpx);
+  margin: 8rpx;
+  padding: 24rpx 20rpx;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.entry-hover {
+  opacity: 0.8;
+}
+
+.entry-mark {
+  width: 68rpx;
+  height: 68rpx;
+  flex-shrink: 0;
+  border-radius: 16rpx;
+  background-color: var(--c-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+}
+
+.entry-name {
+  margin-left: 16rpx;
+  font-size: 26rpx;
+}
+
+.dev-index {
+  padding: 8rpx 24rpx;
+}
+
+.dev-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18rpx 0;
+  border-bottom: 2rpx solid rgba(74, 74, 74, 0.06);
+}
+
+.dev-link:last-child {
+  border-bottom: none;
+}
+
+.dev-hover {
+  opacity: 0.6;
+}
+
+.dev-name {
+  font-size: 26rpx;
+}

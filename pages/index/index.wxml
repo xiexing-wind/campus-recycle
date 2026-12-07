@@ -1,0 +1,58 @@
+<view class="page">
+
+  <!-- 流动大屏占位：M0 仅静态排版，M1 接 feedSvc.list -->
+  <view class="screen">
+    <view class="screen-top">
+      <text class="screen-kicker">流动大屏</text>
+      <text class="screen-live">LIVE · 占位</text>
+    </view>
+    <view class="screen-main">
+      本周校园流转 <text class="screen-num">128</text> 件
+    </view>
+    <view class="screen-note">静态占位数据，M1 接入真实业务流</view>
+  </view>
+
+  <!-- 6 个分类金刚区 -->
+  <view class="cat-grid">
+    <navigator
+      class="cat"
+      wx:for="{{categories}}"
+      wx:key="id"
+      url="/pkg-item/category/category?categoryId={{item.id}}"
+      hover-class="cat-hover"
+    >
+      <view class="cat-icon">{{item.mark}}</view>
+      <text class="cat-name">{{item.name}}</text>
+    </navigator>
+  </view>
+
+  <!-- 下拉业务流占位列表 -->
+  <view class="section-head">
+    <text class="t-title">刚刚上新</text>
+    <text class="t-sub">下拉业务流占位 · 3 条</text>
+  </view>
+
+  <navigator
+    class="card feed"
+    wx:for="{{feeds}}"
+    wx:key="id"
+    url="/pkg-item/detail/detail?id={{item.id}}"
+    hover-class="feed-hover"
+  >
+    <view class="feed-thumb">{{item.mark}}</view>
+    <view class="feed-body">
+      <view class="feed-title">{{item.title}}</view>
+      <view class="t-sub">{{item.condition}} · {{item.area}}</view>
+      <view class="feed-foot">
+        <text class="price">{{item.priceText}}</text>
+        <text class="tag">{{item.mode}}</text>
+      </view>
+    </view>
+  </navigator>
+
+  <view class="empty">
+    <text>以上为静态占位数据</text>
+    <text>M1 接入真实业务流后本区替换为真实列表</text>
+  </view>
+
+</view>

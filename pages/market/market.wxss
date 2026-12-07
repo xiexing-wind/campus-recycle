@@ -1,0 +1,57 @@
+/* 市场页样式：仅 M0 静态占位排版 */
+
+.search-bar {
+  padding-bottom: 8rpx;
+}
+
+.search-input {
+  display: flex;
+  align-items: center;
+  height: 76rpx;
+  padding: 0 28rpx;
+  border-radius: 38rpx;
+  background-color: #FFFFFF;
+  color: var(--c-text-sub);
+  font-size: 26rpx;
+  box-shadow: 0 4rpx 16rpx rgba(74, 74, 74, 0.06);
+}
+
+.search-hover {
+  opacity: 0.8;
+}
+
+.cat-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -6rpx;
+}
+
+.cat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 33.3333%;
+  padding: 16rpx 6rpx;
+  box-sizing: border-box;
+}
+
+.cat-hover {
+  opacity: 0.7;
+}
+
+.cat-icon {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  background-color: var(--c-grass-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+}
+
+.cat-name {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+}

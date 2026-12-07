@@ -1,0 +1,162 @@
+/* app.wxss — 校园循环社设计令牌
+ * 来源：v2.0 第 4.1 节（原文 213-245 行），字段名与色值逐字落地，不改写。
+ */
+
+page {
+  /* 主色板 */
+  --c-grass: #7FB45A;        /* 主色：标题/按钮/绿星/价格 */
+  --c-grass-light: #C5DCA0;  /* 辅助：背景块/分类标签/波浪 */
+  --c-baby-blue: #A9D3E6;    /* 点缀：插画物品/可拼货标签 */
+  --c-cream: #F5F3D0;        /* 背景：奶黄，配细网点纹理 */
+  --c-orange: #E8A05C;       /* 强调：活动角标/限时/提醒 */
+  --c-text: #4A4A4A;         /* 正文深灰 */
+  --c-text-sub: #8A8A8A;
+
+  /* 笔记专用棕色系（唯一区隔区域） */
+  --c-note-start: #E8D5B0;
+  --c-note-end: #D9BE94;
+
+  /* 语义色（财务场景：中国习惯 涨红跌绿，此处收益/支出同样遵循） */
+  --c-income: #E64340;       /* 收入/正向 红 */
+  --c-expense: #4CAF50;      /* 支出/负向 绿 */
+
+  /* 尺寸 */
+  --sp-base: 24rpx;
+  --radius-base: 16rpx;
+
+  font-size: 28rpx;
+  color: var(--c-text);
+  background-color: var(--c-cream);
+}
+
+/* ===== 8 个基础类（依据 TSK-M0-01@v1 第 6 条，尺寸全用 rpx） ===== */
+
+/* 页面容器：奶黄底 + 网点纹理（纯 CSS 渐变模拟，不引图片） */
+.page {
+  min-height: 100vh;
+  padding: var(--sp-base);
+  box-sizing: border-box;
+  background-color: var(--c-cream);
+  background-image: radial-gradient(rgba(122, 122, 100, 0.10) 1rpx, transparent 1rpx);
+  background-size: 18rpx 18rpx;
+}
+
+/* 卡片：白底圆角 + 轻阴影 */
+.card {
+  background-color: #FFFFFF;
+  border-radius: var(--radius-base);
+  box-shadow: 0 4rpx 16rpx rgba(74, 74, 74, 0.08);
+}
+
+/* 主按钮：绿底白字 */
+.btn-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 88rpx;
+  padding: 0 40rpx;
+  border-radius: 44rpx;
+  background-color: var(--c-grass);
+  color: #FFFFFF;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+/* 次要按钮：绿描边、透明底 */
+.btn-ghost {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 88rpx;
+  padding: 0 40rpx;
+  border: 2rpx solid var(--c-grass);
+  border-radius: 44rpx;
+  background-color: transparent;
+  color: var(--c-grass);
+  font-size: 30rpx;
+}
+
+/* 标题：32rpx 加粗 */
+.t-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--c-text);
+  line-height: 1.4;
+}
+
+/* 次要灰字：24rpx */
+.t-sub {
+  font-size: 24rpx;
+  color: var(--c-text-sub);
+  line-height: 1.5;
+}
+
+/* 笔记棕色区：唯一棕色系区域 */
+.note-area {
+  background: linear-gradient(160deg, var(--c-note-start), var(--c-note-end));
+  border-radius: var(--radius-base);
+  padding: var(--sp-base);
+  color: #5B4A32;
+}
+
+/* 空状态：居中占位 */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 96rpx 32rpx;
+  font-size: 24rpx;
+  color: var(--c-text-sub);
+  text-align: center;
+  line-height: 1.8;
+}
+
+/* ===== 版式辅助类（非文档令牌，仅服务 M0 静态占位排版） ===== */
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 32rpx 8rpx 16rpx;
+}
+
+.grid-2 {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -8rpx;
+}
+
+.grid-2 > .cell {
+  width: 50%;
+  padding: 8rpx;
+  box-sizing: border-box;
+}
+
+.grid-3 {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -6rpx;
+}
+
+.grid-3 > .cell {
+  width: 33.3333%;
+  padding: 6rpx;
+  box-sizing: border-box;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 40rpx;
+  padding: 0 16rpx;
+  border-radius: 20rpx;
+  background-color: var(--c-grass-light);
+  color: #3F5B2A;
+  font-size: 22rpx;
+}

@@ -1,0 +1,18 @@
+<view class="page">
+
+  <view class="tabs">
+    <view class="tab" wx:for="{{tabs}}" wx:key="*this">{{item}}</view>
+  </view>
+
+  <view class="note-area">
+    <view class="note-head">
+      <text class="note-kicker">物品笔记</text>
+      <text class="note-tip">唯一棕色区 · 翻页阅读占位</text>
+    </view>
+    <view class="note-empty">
+      <text>还没有公开的笔记</text>
+      <text>M3 接入 noteSvc.list 后展示翻页阅读流</text>
+    </view>
+  </view>
+
+</view>

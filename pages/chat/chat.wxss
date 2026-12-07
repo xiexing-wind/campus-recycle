@@ -1,0 +1,13 @@
+/* 消息页样式：仅 M0 静态占位排版 */
+
+.empty-mark {
+  width: 120rpx;
+  height: 120rpx;
+  margin-bottom: 24rpx;
+  border-radius: 50%;
+  background-color: var(--c-baby-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 52rpx;
+}

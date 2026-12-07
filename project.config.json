@@ -1,0 +1,18 @@
+{
+  "description": "校园循环社 - 微信小程序（M0 骨架）",
+  "miniprogramRoot": ".",
+  "compileType": "miniprogram",
+  "appid": "touristappid",
+  "projectname": "campus-recycle",
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "newFeature": true,
+    "ignoreDevUnusedFiles": true,
+    "packNpmManually": false,
+    "packNpmRelationList": []
+  }
+}

@@ -1,0 +1,13 @@
+<view class="page">
+  <view class="ph">
+    <view class="ph-stage">{{stage}}</view>
+    <view class="t-title">{{title}}</view>
+    <view class="t-sub">本页待 {{stage}} 实现</view>
+    <view class="ph-route">路由 {{route}}</view>
+  </view>
+
+  <view class="ph-actions">
+    <navigator class="btn-ghost" open-type="navigateBack" hover-class="ph-hover">返回</navigator>
+    <navigator class="btn-primary" url="/pages/index/index" open-type="switchTab">回首页</navigator>
+  </view>
+</view>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校园循环社 · M0 骨架预览</title>
+<style>
+  :root {
+
+    --c-grass: #7FB45A;
+    --c-grass-light: #C5DCA0;
+    --c-baby-blue: #A9D3E6;
+    --c-cream: #F5F3D0;
+    --c-orange: #E8A05C;
+    --c-text: #4A4A4A;
+    --c-text-sub: #8A8A8A;
+    --c-note-start: #E8D5B0;
+    --c-note-end: #D9BE94;
+    --c-income: #E64340;
+    --c-expense: #4CAF50;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #E9E6D2;
+    color: var(--c-text);
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+    padding: 32px 20px 56px;
+  }
+
+  .doc-head { max-width: 860px; margin: 0 auto 28px; }
+  .doc-head h1 { font-size: 22px; letter-spacing: 1px; }
+  .doc-head p { margin-top: 8px; font-size: 13px; color: var(--c-text-sub); line-height: 1.7; }
+
+  .stage {
+    display: flex; flex-wrap: wrap; gap: 36px;
+    justify-content: center; align-items: flex-start;
+  }
+
+  .col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .col-label { font-size: 12px; color: var(--c-text-sub); letter-spacing: 1px; }
+
+  .phone {
+    width: 375px; height: 720px; overflow: hidden;
+    border-radius: 30px; background: var(--c-cream);
+    border: 8px solid #2F2F2F;
+    box-shadow: 0 18px 40px rgba(47, 47, 47, .28);
+    display: flex; flex-direction: column;
+  }
+
+  .nav {
+    flex-shrink: 0; height: 44px; display: flex; align-items: center; justify-content: center;
+    background: var(--c-cream); border-bottom: 1px solid rgba(74,74,74,.08);
+    font-size: 16px; font-weight: 600;
+  }
+
+  .screen-body {
+    flex: 1; overflow: hidden;
+    padding: 12px;
+    background-color: var(--c-cream);
+    background-image: radial-gradient(rgba(122,122,100,.10) 1px, transparent 1px);
+    background-size: 9px 9px;
+  }
+
+  .card {
+    background: #fff; border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(74,74,74,.08);
+  }
+
+  .t-title { font-size: 16px; font-weight: 600; line-height: 1.4; }
+  .t-sub { font-size: 12px; color: var(--c-text-sub); line-height: 1.5; }
+
+  .tag {
+    display: inline-flex; align-items: center; height: 20px; padding: 0 8px;
+    border-radius: 10px; background: var(--c-grass-light); color: #3F5B2A; font-size: 11px;
+  }
+
+  /* ===== 首页 ===== */
+  .big-screen {
+    padding: 18px 12px; border-radius: 8px; color: #fff;
+    background: linear-gradient(150deg, var(--c-grass), #6DA44B);
+    box-shadow: 0 4px 12px rgba(127,180,90,.28);
+  }
+  .screen-top { display: flex; align-items: center; justify-content: space-between; }
+  .screen-kicker { font-size: 12px; letter-spacing: 2px; opacity: .9; }
+  .screen-live { font-size: 10px; padding: 2px 7px; border-radius: 10px; background: rgba(255,255,255,.22); }
+  .screen-main { margin-top: 10px; font-size: 18px; font-weight: 700; }
+  .screen-num { font-size: 28px; color: var(--c-cream); }
+  .screen-note { margin-top: 6px; font-size: 11px; opacity: .8; }
+
+  .cat-grid { display: flex; flex-wrap: wrap; margin: 12px -3px 0; }
+  .cat { width: 33.3333%; padding: 6px 3px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .cat-icon {
+    width: 48px; height: 48px; border-radius: 50%; background: var(--c-grass-light);
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+  }
+  .cat-name { font-size: 12px; }
+
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; padding: 16px 4px 8px; }
+
+  .feed { display: flex; align-items: center; padding: 10px; margin-bottom: 8px; }
+  .feed-thumb {
+    width: 70px; height: 70px; flex-shrink: 0; border-radius: 6px; background: var(--c-baby-blue);
+    display: flex; align-items: center; justify-content: center; font-size: 26px;
+  }
+  .feed-body { flex: 1; margin-left: 10px; min-width: 0; }
+  .feed-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .feed-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 7px; }
+  .price { font-size: 15px; font-weight: 700; color: var(--c-grass); }
+
+  .empty {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 30px 16px; font-size: 12px; color: var(--c-text-sub); text-align: center; line-height: 1.8;
+  }
+
+  /* ===== 我的 ===== */
+  .profile { display: flex; align-items: center; padding: 14px 12px; }
+  .avatar {
+    width: 52px; height: 52px; flex-shrink: 0; border-radius: 50%;
+    background: var(--c-grass-light); color: #3F5B2A;
+    display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 600;
+  }
+  .profile-body { flex: 1; margin-left: 10px; min-width: 0; }
+  .star { padding: 3px 8px; border-radius: 10px; background: var(--c-grass-light); color: #3F5B2A; font-size: 10px; }
+
+  .board { display: flex; margin-top: 10px; padding: 14px 0; }
+  .board-cell { flex: 1; text-align: center; border-right: 1px solid rgba(74,74,74,.08); }
+  .board-cell:last-child { border-right: none; }
+  .board-num { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+
+  .entry-grid { display: flex; flex-wrap: wrap; margin: 0 -4px; }
+  .entry {
+    width: calc(50% - 8px); margin: 4px; padding: 12px 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .entry-mark {
+    width: 34px; height: 34px; flex-shrink: 0; border-radius: 8px;
+    background: var(--c-cream); display: flex; align-items: center; justify-content: center; font-size: 16px;
+  }
+  .entry-name { font-size: 13px; }
+
+  .dev-note { margin: 14px 4px 0; font-size: 11px; color: var(--c-text-sub); line-height: 1.7; }
+
+  /* ===== 底部 tabBar 模拟 ===== */
+  .tabbar {
+    flex-shrink: 0; height: 50px; display: flex; align-items: center;
+    background: var(--c-cream); border-top: 1px solid rgba(74,74,74,.10);
+  }
+  .tabbar span { flex: 1; text-align: center; font-size: 11px; color: #999; }
+  .tabbar .on { color: var(--c-grass); font-weight: 600; }
+
+  .foot { max-width: 860px; margin: 40px auto 0; font-size: 12px; color: var(--c-text-sub); line-height: 1.9; }
+</style>
+</head>
+<body>
+
+<div class="doc-head">
+  <h1>校园循环社 · M0 骨架预览</h1>
+  <p>纯静态排版预览，对应 <code>preview/step1.html</code>，仅展示「首页」与「我的」两屏。所有数据为占位假数据；配色、圆角、间距取自 v2.0 第 4.1 节设计令牌。真实渲染以微信开发者工具为准。</p>
+</div>
+
+<div class="stage">
+
+  <!-- ============ 首页 ============ -->
+  <div class="col">
+    <div class="col-label">pages/index/index</div>
+    <div class="phone">
+      <div class="nav">首页</div>
+      <div class="screen-body">
+
+        <div class="big-screen">
+          <div class="screen-top">
+            <span class="screen-kicker">流动大屏</span>
+            <span class="screen-live">LIVE · 占位</span>
+          </div>
+          <div class="screen-main">本周校园流转 <span class="screen-num">128</span> 件</div>
+          <div class="screen-note">静态占位数据，M1 接入真实业务流</div>
+        </div>
+
+        <div class="cat-grid">
+          <div class="cat"><div class="cat-icon">📷</div><div class="cat-name">数码</div></div>
+          <div class="cat"><div class="cat-icon">📚</div><div class="cat-name">图书</div></div>
+          <div class="cat"><div class="cat-icon">👕</div><div class="cat-name">服饰</div></div>
+          <div class="cat"><div class="cat-icon">🧺</div><div class="cat-name">生活</div></div>
+          <div class="cat"><div class="cat-icon">🎸</div><div class="cat-name">文体</div></div>
+          <div class="cat"><div class="cat-icon">📦</div><div class="cat-name">其他</div></div>
+        </div>
+
+        <div class="section-head">
+          <span class="t-title">刚刚上新</span>
+          <span class="t-sub">下拉业务流占位 · 3 条</span>
+        </div>
+
+        <div class="card feed">
+          <div class="feed-thumb">🎧</div>
+          <div class="feed-body">
+            <div class="feed-title">降噪头戴耳机（占位）</div>
+            <div class="t-sub">良好 · 3 号楼 · 自提</div>
+            <div class="feed-foot"><span class="price">¥120.00</span><span class="tag">可换物</span></div>
+          </div>
+        </div>
+
+        <div class="card feed">
+          <div class="feed-thumb">🪑</div>
+          <div class="feed-body">
+            <div class="feed-title">折叠人体工学椅（占位）</div>
+            <div class="t-sub">全新 · 图书馆东门</div>
+            <div class="feed-foot"><span class="price">¥260.00</span><span class="tag">可拼货</span></div>
+          </div>
+        </div>
+
+        <div class="card feed">
+          <div class="feed-thumb">🎸</div>
+          <div class="feed-body">
+            <div class="feed-title">入门民谣吉他（占位）</div>
+            <div class="t-sub">一般 · 2 号楼 · 面交</div>
+            <div class="feed-foot"><span class="price">¥80.00</span><span class="tag">可租用</span></div>
+          </div>
+        </div>
+
+        <div class="empty">
+          <span>以上为静态占位数据</span>
+          <span>M1 接入真实业务流后本区替换为真实列表</span>
+        </div>
+
+      </div>
+      <div class="tabbar">
+        <span class="on">首页</span><span>市场</span><span>笔记广场</span><span>消息</span><span>我的</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 我的 ============ -->
+  <div class="col">
+    <div class="col-label">pages/mine/mine</div>
+    <div class="phone">
+      <div class="nav">我的</div>
+      <div class="screen-body">
+
+        <div class="card profile">
+          <div class="avatar">未</div>
+          <div class="profile-body">
+            <div class="t-title">未登录</div>
+            <div class="t-sub">登录能力待 M2 接入 userLogin</div>
+          </div>
+          <div class="star">绿星占位</div>
+        </div>
+
+        <div class="card board">
+          <div class="board-cell"><div class="board-num">¥0.00</div><div class="t-sub">余额</div></div>
+          <div class="board-cell"><div class="board-num">¥0.00</div><div class="t-sub">冻结押金</div></div>
+          <div class="board-cell"><div class="board-num">0</div><div class="t-sub">积分</div></div>
+        </div>
+
+        <div class="section-head">
+          <span class="t-title">我的功能</span>
+          <span class="t-sub">7 个入口 · 均为占位页</span>
+        </div>
+
+        <div class="entry-grid">
+          <div class="card entry"><div class="entry-mark">💰</div><div class="entry-name">钱包</div></div>
+          <div class="card entry"><div class="entry-mark">📦</div><div class="entry-name">我的上架</div></div>
+          <div class="card entry"><div class="entry-mark">📖</div><div class="entry-name">我的笔记</div></div>
+          <div class="card entry"><div class="entry-mark">⭐</div><div class="entry-name">信用中心</div></div>
+          <div class="card entry"><div class="entry-mark">🎓</div><div class="entry-name">身份认证</div></div>
+          <div class="card entry"><div class="entry-mark">⚙️</div><div class="entry-name">设置与注销</div></div>
+          <div class="card entry"><div class="entry-mark">🔖</div><div class="entry-name">想要清单</div></div>
+        </div>
+
+        <div class="dev-note">
+          开发自检 · 页面索引（22 个分包页直达入口，M0 临时，M1 移除）— 预览稿省略该列表，实际小程序页面内可见。
+        </div>
+
+      </div>
+      <div class="tabbar">
+        <span>首页</span><span>市场</span><span>笔记广场</span><span>消息</span><span class="on">我的</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="foot">
+  <div>说明：</div>
+  <div>· 本文件为纯静态 HTML，零外链、零图片、零字体 CDN，双击即可在浏览器打开。</div>
+  <div>· 750rpx 按 375px 等比换算（1rpx = 0.5px），字体与间距为等比近似值，不等同真机像素。</div>
+  <div>· 分页占位页（22 个）不在本预览内，请在微信开发者工具中通过「我的 → 开发自检 · 页面索引」逐个点开。</div>
+</div>
+
+</body>
+</html>

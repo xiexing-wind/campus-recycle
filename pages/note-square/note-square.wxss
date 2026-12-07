@@ -1,0 +1,48 @@
+/* 笔记广场样式：仅 M0 静态占位排版 */
+
+.tabs {
+  display: flex;
+  padding: 8rpx 0 24rpx;
+}
+
+.tab {
+  margin-right: 24rpx;
+  padding: 10rpx 24rpx;
+  border-radius: 28rpx;
+  font-size: 26rpx;
+  color: var(--c-text-sub);
+  background-color: rgba(255, 255, 255, 0.7);
+}
+
+.tab:first-child {
+  color: #FFFFFF;
+  background-color: var(--c-grass);
+}
+
+.note-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.note-kicker {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.note-tip {
+  font-size: 20rpx;
+  opacity: 0.7;
+}
+
+.note-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 0;
+  font-size: 24rpx;
+  line-height: 1.9;
+  text-align: center;
+  opacity: 0.75;
+}

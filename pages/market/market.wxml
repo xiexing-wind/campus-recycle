@@ -1,0 +1,34 @@
+<view class="page">
+
+  <view class="search-bar">
+    <navigator class="search-input" url="/pkg-item/search/search" hover-class="search-hover">
+      <text>搜索物品 / 笔记</text>
+    </navigator>
+  </view>
+
+  <view class="section-head">
+    <text class="t-title">全部分类</text>
+    <text class="t-sub">分类金刚区占位</text>
+  </view>
+
+  <view class="cat-grid">
+    <navigator
+      class="cat"
+      wx:for="{{categories}}"
+      wx:key="id"
+      url="/pkg-item/category/category?categoryId={{item.id}}"
+      hover-class="cat-hover"
+    >
+      <view class="cat-icon">{{item.mark}}</view>
+      <text class="cat-name">{{item.name}}</text>
+    </navigator>
+  </view>
+
+  <view class="card">
+    <view class="empty">
+      <text>暂无在架物品</text>
+      <text>M1 接入 feedSvc.list 后展示真实列表</text>
+    </view>
+  </view>
+
+</view>

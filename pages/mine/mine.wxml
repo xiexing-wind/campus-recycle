@@ -1,0 +1,59 @@
+<view class="page">
+
+  <!-- 顶部用户占位 -->
+  <view class="card profile">
+    <view class="avatar">未</view>
+    <view class="profile-body">
+      <view class="t-title">未登录</view>
+      <view class="t-sub">登录能力待 M2 接入 userLogin</view>
+    </view>
+    <view class="star">绿星占位</view>
+  </view>
+
+  <!-- 资产看板 -->
+  <view class="card board">
+    <view class="board-cell" wx:for="{{assets}}" wx:key="key">
+      <view class="board-num">{{item.value}}</view>
+      <view class="t-sub">{{item.label}}</view>
+    </view>
+  </view>
+
+  <!-- 功能入口 2 列网格 -->
+  <view class="section-head">
+    <text class="t-title">我的功能</text>
+    <text class="t-sub">7 个入口 · 均为占位页</text>
+  </view>
+
+  <view class="entry-grid">
+    <navigator
+      class="card entry"
+      wx:for="{{entries}}"
+      wx:key="id"
+      url="{{item.url}}"
+      hover-class="entry-hover"
+    >
+      <view class="entry-mark">{{item.mark}}</view>
+      <view class="entry-name">{{item.name}}</view>
+    </navigator>
+  </view>
+
+  <!-- M0 自检用：22 个分包页面直达入口，M1 移除 -->
+  <view class="section-head">
+    <text class="t-title">开发自检 · 页面索引</text>
+    <text class="t-sub">M0 临时，M1 移除</text>
+  </view>
+
+  <view class="card dev-index">
+    <navigator
+      class="dev-link"
+      wx:for="{{pages}}"
+      wx:key="route"
+      url="/{{item.route}}"
+      hover-class="dev-hover"
+    >
+      <text class="dev-name">{{item.title}}</text>
+      <text class="t-sub">{{item.route}}</text>
+    </navigator>
+  </view>
+
+</view>

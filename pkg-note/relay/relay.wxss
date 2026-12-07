@@ -1,0 +1,45 @@
+/* 占位页样式：M0 统一占位 */
+
+.ph {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 140rpx 32rpx 60rpx;
+  text-align: center;
+}
+
+.ph-stage {
+  margin-bottom: 20rpx;
+  padding: 6rpx 20rpx;
+  border-radius: 20rpx;
+  background-color: var(--c-grass-light);
+  color: #3F5B2A;
+  font-size: 22rpx;
+}
+
+.ph-route {
+  margin-top: 16rpx;
+  font-size: 22rpx;
+  color: var(--c-text-sub);
+  font-family: monospace;
+}
+
+.ph-actions {
+  display: flex;
+  justify-content: center;
+  padding: 0 32rpx;
+}
+
+.ph-actions .btn-ghost {
+  flex: 1;
+  margin-right: 20rpx;
+}
+
+.ph-actions .btn-primary {
+  flex: 1;
+}
+
+.ph-hover {
+  opacity: 0.7;
+}
