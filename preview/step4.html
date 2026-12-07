@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校园循环社 · M1 登录链路</title>
+<style>
+  :root { --grass:#7FB45A; --grass-light:#C5DCA0; --cream:#F5F3D0; --text:#4A4A4A; --sub:#8A8A8A; --ink:#2F3A33; --line:rgba(74,74,74,.12); --yellow:#F2D75C; --blue:#A9D3E6; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#EFEDE0; color:var(--text); font-family:"PingFang SC","Microsoft YaHei",sans-serif; padding:28px 18px 60px; }
+  .wrap { max-width:1060px; margin:0 auto; }
+  header h1 { font-size:21px; }
+  header p { margin-top:6px; font-size:12px; color:var(--sub); line-height:1.8; }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 20px; }
+  .stat { background:#fff; border-radius:10px; padding:10px 16px; box-shadow:0 2px 8px rgba(74,74,74,.07); }
+  .stat b { font-size:20px; color:var(--grass); }
+  .stat span { display:block; font-size:11px; color:var(--sub); margin-top:2px; }
+  .card { background:#fff; border-radius:12px; padding:18px; margin-bottom:14px; box-shadow:0 2px 10px rgba(74,74,74,.06); }
+  h2 { font-size:15px; margin-bottom:12px; }
+  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .node { border:2px solid var(--ink); border-radius:12px; padding:10px 12px; font-size:12px; background:#FBF8EC; min-width:108px; text-align:center; }
+  .node.green { border-color:var(--grass); background:#F1F7EA; }
+  .node.gray { border-color:#B9B9B9; background:#F6F6F6; color:#777; }
+  .arrow { font-size:16px; color:var(--sub); }
+  .branch { display:flex; flex-wrap:wrap; gap:12px; margin-top:12px; }
+  .branch .item { flex:1; min-width:220px; border-left:3px solid var(--grass-light); padding-left:10px; font-size:12px; line-height:1.8; color:#555; }
+  .phones { display:flex; gap:24px; flex-wrap:wrap; }
+  .phone { width:280px; border:6px solid #2F2F2F; border-radius:22px; overflow:hidden; background:var(--cream); }
+  .nav { height:36px; display:flex; align-items:center; justify-content:center; font-size:13px; background:var(--cream); border-bottom:1px solid var(--line); }
+  .screen { padding:10px; background:var(--cream); background-image:radial-gradient(rgba(122,122,100,.1) 1px,transparent 1px); background-size:8px 8px; min-height:300px; }
+  .p-card { background:#fff; border-radius:8px; padding:10px; display:flex; align-items:center; gap:8px; box-shadow:0 1px 6px rgba(74,74,74,.08); }
+  .avatar { width:40px; height:40px; border-radius:50%; background:var(--grass-light); display:flex; align-items:center; justify-content:center; font-size:14px; color:#3F5B2A; }
+  .name { font-size:13px; font-weight:600; }
+  .muted { font-size:11px; color:var(--sub); }
+  .pill { font-size:10px; padding:2px 8px; border-radius:10px; background:var(--grass-light); color:#3F5B2A; margin-left:6px; }
+  .warn { background:#FBEBD8; color:#A9662A; }
+  .btn { margin-left:auto; font-size:11px; padding:6px 12px; border-radius:14px; background:var(--grass); color:#fff; }
+  .field { margin:8px 0; font-size:11px; }
+  .input { height:30px; border-radius:6px; background:#FAF8EC; margin-top:4px; display:flex; align-items:center; padding:0 8px; color:#A9A9A9; font-size:11px; }
+  .radio { display:inline-block; margin-right:12px; font-size:11px; }
+  .big-btn { margin-top:12px; height:38px; border-radius:20px; background:var(--grass); color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; }
+  .ok-banner { margin-top:10px; border-radius:8px; background:#F1F7EA; padding:10px; font-size:11px; color:#3F5B2A; text-align:center; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#F7F5E8; color:#5A5A48; }
+  code { font-family:Consolas,monospace; font-size:11px; background:#F3F2E6; padding:1px 4px; border-radius:4px; word-break:break-all; }
+  .pass { color:#3F7A2A; font-weight:600; }
+  footer { margin-top:22px; font-size:11px; color:var(--sub); line-height:1.9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>校园循环社 · M1 登录链路</h1>
+    <p>TSK-M1-01@v1 交付：静默登录 + 校区认证。不新增路由（27 页不变），登录态落在「我的」与「身份认证」两页。云函数 4 个、页面 2 个、文档 2 份、自检 1 个。</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b>4</b><span>云函数</span></div>
+    <div class="stat"><b>2</b><span>实装页面</span></div>
+    <div class="stat"><b>18</b><span>集合（users→T4）</span></div>
+    <div class="stat"><b>9</b><span>手动部署步骤</span></div>
+    <div class="stat"><b>12</b><span>自检项全 PASS</span></div>
+    <div class="stat"><b>27</b><span>页面数不变</span></div>
+  </div>
+
+  <div class="card">
+    <h2>① 登录链路流程</h2>
+    <div class="flow">
+      <div class="node gray">启动 onLaunch</div><span class="arrow">→</span>
+      <div class="node">wx.cloud.init</div><span class="arrow">→</span>
+      <div class="node">userLogin.login</div><span class="arrow">→</span>
+      <div class="node">查 users（_openid）</div><span class="arrow">→</span>
+      <div class="node green">有：更新 lastLoginAt</div>
+    </div>
+    <div class="flow" style="margin-top:10px;">
+      <div class="node">无：建档（creditScore 80）</div><span class="arrow">→</span>
+      <div class="node">globalData + storage</div><span class="arrow">→</span>
+      <div class="node">我的页三态</div><span class="arrow">→</span>
+      <div class="node">去认证</div><span class="arrow">→</span>
+      <div class="node">authCampus.submit</div><span class="arrow">→</span>
+      <div class="node green">approved → 回首页</div>
+    </div>
+    <div class="branch">
+      <div class="item"><b>失败不阻断</b>：登录失败只 console.warn，页面仍可用；未配置环境时直接跳过，不进 mock。</div>
+      <div class="item"><b>状态机</b>：none → pending → approved / rejected。M1 提交即 approved，代码留 TODO 人工审核位。</div>
+      <div class="item"><b>审计</b>：approved 时写 audit_logs 一条（actorId=OPENID，before/after 状态）。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>② 两个页面入口示意</h2>
+    <div class="phones">
+      <div class="phone">
+        <div class="nav">我的</div>
+        <div class="screen">
+          <div class="p-card">
+            <div class="avatar">林</div>
+            <div>
+              <div class="name">林小满<span class="pill">★ 绿星</span></div>
+              <div class="muted">演示校区 · 已认证</div>
+            </div>
+            <div class="pill">已认证</div>
+          </div>
+          <div class="p-card" style="margin-top:8px;">
+            <span class="muted">手机号 · 未绑定</span>
+            <span class="btn" style="background:#C5DCA0;color:#3F5B2A;">绑定</span>
+          </div>
+          <div class="p-card" style="margin-top:8px; justify-content:space-around;">
+            <div style="text-align:center;"><div class="name">¥0.00</div><div class="muted">余额</div></div>
+            <div style="text-align:center;"><div class="name">¥0.00</div><div class="muted">冻结押金</div></div>
+            <div style="text-align:center;"><div class="name">0</div><div class="muted">积分</div></div>
+          </div>
+          <div class="muted" style="margin-top:10px;">未认证态 → 显示「未认证 + 去认证」<br>未登录态 → 显示「未登录 + 微信登录」</div>
+        </div>
+      </div>
+
+      <div class="phone">
+        <div class="nav">身份认证</div>
+        <div class="screen">
+          <div class="p-card" style="justify-content:space-between;">
+            <div class="name">演示校区认证</div>
+            <div class="pill warn">未认证</div>
+          </div>
+          <div class="field">凭证类型
+            <div style="margin-top:6px;">
+              <span class="radio">◉ 学号</span><span class="radio">○ 工号</span><span class="radio">○ 校园邮箱</span>
+            </div>
+          </div>
+          <div class="field">凭证（只保存后 4 位）
+            <div class="input">请输入学号 / 工号 / 校园邮箱</div>
+          </div>
+          <div class="big-btn">提交认证</div>
+          <div class="ok-banner">认证通过后：已认证 + ★ 绿星 + 回首页</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>③ 手动部署清单（共 9 步，详见 docs/M1-部署操作单.md）</h2>
+    <table>
+      <thead><tr><th>#</th><th>操作</th><th>成功标志</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>打开云开发控制台</td><td>看到数据库 / 云函数 / 存储</td></tr>
+        <tr><td>2</td><td>右键 initDb → 上传并部署：云端安装依赖</td><td>云函数列表出现 initDb</td></tr>
+        <tr><td>3</td><td>云端测试 <code>{"action":"ping"}</code></td><td>返回 data.openid</td></tr>
+        <tr><td>4</td><td>把 openid 填入 ADMIN_OPENIDS 并保存</td><td>文件中无占位符</td></tr>
+        <tr><td>5</td><td>重新部署 initDb → 再 ping</td><td>isAdmin: true</td></tr>
+        <tr><td>6</td><td>云端测试 <code>{"action":"init"}</code></td><td>created:18, errors:0</td></tr>
+        <tr><td>7</td><td>依次部署 userLogin / profile / authCampus</td><td>共 4 个云函数</td></tr>
+        <tr><td>8</td><td>18 集合贴权限规则 + users 唯一索引</td><td>users = read:false / write:false</td></tr>
+        <tr><td>9</td><td>编译并走「我的 → 去认证 → 回首页」</td><td>绿星出现，audit_logs 多一条</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>④ 自检结果（tools/check_m1.py，真实运行）</h2>
+    <table>
+      <thead><tr><th>检查项</th><th>结果</th></tr></thead>
+      <tbody>
+        <tr><td>initDb / userLogin / profile / authCampus 的 action 齐全</td><td class="pass">PASS</td></tr>
+        <tr><td>initDb 无删库/清空调用</td><td class="pass">PASS</td></tr>
+        <tr><td>profile 白名单恰好 {nickName, avatarUrl}</td><td class="pass">PASS</td></tr>
+        <tr><td>profile 敏感字段表覆盖 12 个禁止字段</td><td class="pass">PASS</td></tr>
+        <tr><td>两页面无 wx.cloud.callFunction 裸调用</td><td class="pass">PASS</td></tr>
+        <tr><td>全工程 error 级日志 0 个</td><td class="pass">PASS</td></tr>
+        <tr><td>18 集合三处一一对应（模型 / 规则 / 权限单）</td><td class="pass">PASS</td></tr>
+        <tr><td>users 安全规则 = T4</td><td class="pass">PASS</td></tr>
+      </tbody>
+    </table>
+    <p class="muted" style="margin-top:8px;">TOTAL 12 PASS 0 FAIL，退出码 0。负向自测：给白名单加 creditScore → 2 项 FAIL、退出码 1，改回后恢复 PASS。</p>
+  </div>
+
+  <footer>
+    <div>· 页面口径 27 页不变；未新增 login 路由，登录入口在「我的」卡片内。</div>
+    <div>· users 由 T2 收紧为 T4：客户端全禁，资料更新只走 profile 云函数（白名单 2 字段）。</div>
+    <div>· 手机号绑定仅占位（open-type=getPhoneNumber），解密需服务端，标 [需核实]，M2 实装。</div>
+  </footer>
+</div>
+</body>
+</html>

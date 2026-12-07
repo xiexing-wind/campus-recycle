@@ -1,13 +1,66 @@
 <view class="page">
-  <view class="ph">
-    <view class="ph-stage">{{stage}}</view>
-    <view class="t-title">{{title}}</view>
-    <view class="t-sub">本页待 {{stage}} 实现</view>
-    <view class="ph-route">路由 {{route}}</view>
+
+  <!-- 当前状态 -->
+  <view class="card status-card">
+    <view class="status-row">
+      <text class="t-title">{{campusName}}认证</text>
+      <text wx:if="{{status === 'approved'}}" class="tag-ok">已认证</text>
+      <text wx:elif="{{status === 'pending'}}" class="tag-warn">审核中</text>
+      <text wx:elif="{{status === 'rejected'}}" class="tag-bad">未通过</text>
+      <text wx:else class="tag-warn">未认证</text>
+    </view>
+    <view class="t-sub">认证通过后获得绿星标识，可解锁拼货与信用权益</view>
   </view>
 
-  <view class="ph-actions">
-    <navigator class="btn-ghost" open-type="navigateBack" hover-class="ph-hover">返回</navigator>
-    <navigator class="btn-primary" url="/pages/index/index" open-type="switchTab">回首页</navigator>
-  </view>
+  <!-- 已认证：只读结果 + 回首页 -->
+  <block wx:if="{{status === 'approved'}}">
+    <view class="card done">
+      <view class="done-mark">✓</view>
+      <view class="t-title">认证已完成</view>
+      <view class="t-sub">{{campusName}} · 绿星已点亮</view>
+      <button class="btn-primary done-btn" bindtap="goHome">回首页</button>
+    </view>
+  </block>
+
+  <!-- 未认证 / 审核中 / 被拒：表单 -->
+  <block wx:else>
+    <view class="card form">
+      <view class="field">
+        <text class="label">校区</text>
+        <text class="value">{{campusName}}</text>
+      </view>
+
+      <view class="field col">
+        <text class="label">凭证类型</text>
+        <radio-group class="types" bindchange="onTypeChange">
+          <label class="type" wx:for="{{verifyTypes}}" wx:key="value">
+            <radio value="{{item.value}}" checked="{{verifyType === item.value}}" color="#7FB45A" />
+            <text>{{item.label}}</text>
+          </label>
+        </radio-group>
+      </view>
+
+      <view class="field col">
+        <text class="label">凭证（只保存后 4 位，不存明文）</text>
+        <input
+          class="proof-input"
+          type="text"
+          maxlength="64"
+          placeholder="请输入学号 / 工号 / 校园邮箱"
+          value="{{proof}}"
+          bindinput="onProofInput"
+        />
+      </view>
+
+      <view class="t-sub tip">提交即表示同意平台核验你的在校身份；仅保存脱敏凭证。</view>
+
+      <button class="btn-primary submit" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting}}">
+        {{submitting ? '提交中…' : '提交认证'}}
+      </button>
+
+      <view wx:if="{{status === 'pending'}}" class="t-sub pending-tip">已提交，等待管理员审核（M1.5 接入人工审核）</view>
+      <view wx:if="{{status === 'rejected'}}" class="t-sub bad-tip">上次认证未通过，请核验信息后重新提交</view>
+    </view>
+  </block>
+
 </view>

@@ -1,8 +1,9 @@
 {
   "description": "校园循环社 - 微信小程序（M0 骨架）",
   "miniprogramRoot": ".",
+  "cloudfunctionRoot": "cloudfunctions",
   "compileType": "miniprogram",
-  "appid": "touristappid",
+  "appid": "wx445b8e54b15991c5",
   "projectname": "campus-recycle",
   "setting": {
     "urlCheck": true,
@@ -13,6 +14,35 @@
     "newFeature": true,
     "ignoreDevUnusedFiles": true,
     "packNpmManually": false,
-    "packNpmRelationList": []
-  }
+    "packNpmRelationList": [],
+    "compileWorklet": false,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "useCompilerPlugins": false,
+    "condition": false,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "simulatorPluginLibVersion": {},
+  "packOptions": {
+    "ignore": [
+      { "type": "folder", "value": "_snapshots" },
+      { "type": "folder", "value": "docs" },
+      { "type": "folder", "value": "mock" },
+      { "type": "folder", "value": "tools" },
+      { "type": "folder", "value": "preview" },
+      { "type": "folder", "value": "cloudfunctions" },
+      { "type": "suffix", "value": ".md" },
+      { "type": "file", "value": "打开预览.cmd" }
+    ],
+    "include": []
+  },
+  "editorSetting": {}
 }

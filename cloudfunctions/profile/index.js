@@ -1,58 +1,49 @@
 // cloudfunctions/profile/index.js
-// [M0 骨架] 依据 TSK-M0-02@v1 与 docs/云函数契约.md 生成：只做 action 路由 + 参数校验 + 统一响应。
-// 鉴权：登录（本人）
-// 幂等：update 幂等：同参数重复提交结果一致
-// 说明：6.5 原文 actions：get / update。
-// 禁止：不连数据库、不写业务逻辑、不输出 error 级日志。
+// [M1] 用户资料：get 返回本人资料（剔除敏感字段），update 只允许白名单字段。
+//
+// 安全红线：以下字段**禁止前端修改**，只能由云函数内部写：
+//   creditScore / status / role / greenStar / campusVerified / verifyType / verifyToken /
+//   userType / realNameVerified / _openid / verifyStatus / level
+// 任何白名单外的业务字段一律返回 code 1002 并回传被拒字段名。
 
 const cloud = require('wx-server-sdk');
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
-// action → { 参数规则, M1 实装点 }
-// 参数规则：'type' 可选，'type!' 必填；类型仅 string / number / integer / boolean / array / object
+const db = cloud.database();
+
 const ACTIONS = {
-  get: {
-    params: { },
-    todo: 'M1 实装 profile.get：无入参；访问 users'
-  },
-  update: {
-    params: { nickName: 'string', avatarUrl: 'string' },
-    todo: 'M1 实装 profile.update：nickName / avatarUrl；访问 users'
-  }
+  get: { params: {}, todo: 'M1：返回本人 user（剔除 verifyToken）' },
+  update: { params: { nickName: 'string', avatarUrl: 'string' }, todo: 'M1：仅白名单字段更新' }
 };
 
-// 统一响应（≤12 行）
+// 恰好两个字段：check_m1.py 会校验此数组
+const UPDATE_WHITELIST = ['nickName', 'avatarUrl'];
+
+const SENSITIVE_FIELDS = [
+  'creditScore', 'status', 'role', 'greenStar', 'campusVerified', 'verifyType',
+  'verifyToken', 'userType', 'realNameVerified', '_openid', 'verifyStatus', 'level'
+];
+
 function ok(data) {
   return { code: 0, data: data === undefined ? null : data, msg: 'ok' };
 }
 
-function fail(code, msg) {
-  return { code: code, data: null, msg: msg || '操作失败' };
+function fail(code, msg, extra) {
+  const out = { code: code, data: extra === undefined ? null : extra, msg: msg || '操作失败' };
+  return out;
 }
 
-// 最小参数校验：类型 + 必填，不判业务
-function validate(params, rules) {
-  const keys = Object.keys(rules);
-  for (let i = 0; i < keys.length; i += 1) {
-    const key = keys[i];
-    const rule = rules[key];
-    const required = rule.charAt(rule.length - 1) === '!';
-    const type = required ? rule.slice(0, -1) : rule;
-    const val = params[key];
-    const empty = val === undefined || val === null || val === '';
-    if (empty) {
-      if (required) return fail(2001, '缺少参数：' + key);
-      continue;
-    }
-    if (type === 'array' && !Array.isArray(val)) return fail(2001, '参数类型错误：' + key);
-    if (type === 'object' && (typeof val !== 'object' || Array.isArray(val))) return fail(2001, '参数类型错误：' + key);
-    if (type === 'string' && typeof val !== 'string') return fail(2001, '参数类型错误：' + key);
-    if (type === 'number' && typeof val !== 'number') return fail(2001, '参数类型错误：' + key);
-    if (type === 'integer' && (!Number.isInteger(val) || val < 0)) return fail(2001, '参数类型错误：' + key);
-    if (type === 'boolean' && typeof val !== 'boolean') return fail(2001, '参数类型错误：' + key);
-  }
-  return null;
+function safeUser(user) {
+  const out = Object.assign({}, user);
+  delete out.verifyToken;
+  delete out._openid;
+  return out;
+}
+
+async function getMe(openid) {
+  const res = await db.collection('users').where({ _openid: openid }).limit(1).get();
+  return res.data && res.data.length ? res.data[0] : null;
 }
 
 exports.main = async (event) => {
@@ -61,13 +52,53 @@ exports.main = async (event) => {
     return fail(2001, '不支持的 action：' + (action || '(空)'));
   }
 
-  // 鉴权占位：TODO M1 按契约校验 OPENID 与资源归属（本步只取不判）
-  const wxContext = cloud.getWXContext();
-  const openid = wxContext.OPENID;
+  const openid = cloud.getWXContext().OPENID;
+  if (!openid) {
+    return fail(1001, '请先登录');
+  }
 
-  const invalid = validate(event, ACTIONS[action].params);
-  if (invalid) return invalid;
+  try {
+    const user = await getMe(openid);
+    if (!user) {
+      return fail(2002, '用户不存在，请重新进入小程序');
+    }
 
-  // TODO M1：profile.{action} —— 见 ACTIONS[action].todo
-  return fail(4001, '[M0 骨架] profile.' + action + ' 未实装');
+    if (action === 'get') {
+      return ok({ user: safeUser(user) });
+    }
+
+    // update：先找出所有非白名单字段，一次全部拒绝
+    const keys = Object.keys(event).filter((k) => k !== 'action');
+    const rejected = keys.filter((k) => UPDATE_WHITELIST.indexOf(k) < 0);
+    if (rejected.length > 0) {
+      return fail(1002, '不允许修改字段：' + rejected.join('、'), { rejected: rejected });
+    }
+    if (keys.length === 0) {
+      return fail(2001, '没有需要更新的字段');
+    }
+
+    const patch = {};
+    if (typeof event.nickName === 'string') {
+      const nick = event.nickName.trim();
+      if (nick.length < 1 || nick.length > 20) {
+        return fail(2001, '昵称需为 1~20 个字符');
+      }
+      patch.nickName = nick;
+    }
+    if (typeof event.avatarUrl === 'string') {
+      patch.avatarUrl = event.avatarUrl;
+    }
+    if (Object.keys(patch).length === 0) {
+      return fail(2001, '没有可更新的有效字段');
+    }
+
+    patch.updatedAt = db.serverDate();
+    await db.collection('users').doc(user._id).update({ data: patch });
+
+    const latest = await getMe(openid);
+    return ok({ user: safeUser(latest || user) });
+  } catch (err) {
+    console.warn('[profile] 操作失败：', (err && err.errMsg) || err);
+    return fail(4001, '操作失败，请稍后重试');
+  }
 };

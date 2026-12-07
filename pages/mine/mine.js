@@ -1,6 +1,15 @@
+const ENV = require('../../config/env');
+const { request } = require('../../utils/request');
+
 Page({
   data: {
-    // 静态占位：M1 由 profile.get / walletSvc.get 替换
+    // 登录态三态：loading / guest / unverified / verified
+    loginState: 'loading',
+    user: null,
+    isVerified: false,
+    campusName: ENV.CAMPUS_NAME,
+    phoneBound: false,
+    loading: false,
     assets: [
       { key: 'balance', label: '余额', value: '¥0.00' },
       { key: 'frozen', label: '冻结押金', value: '¥0.00' },
@@ -15,7 +24,7 @@ Page({
       { id: 'settings', name: '设置与注销', mark: '⚙️', url: '/pkg-user/settings/settings' },
       { id: 'wants', name: '想要清单', mark: '🔖', url: '/pkg-user/wants/wants' }
     ],
-    // M0 自检用：22 个分包页面直达入口，M1 移除
+    // M0 自检用：22 个分包页面直达入口，M1 拆分页时移除
     pages: [
       { route: 'pkg-item/detail/detail', title: '商品详情' },
       { route: 'pkg-item/publish/publish', title: '发布物品' },
@@ -42,5 +51,66 @@ Page({
     ]
   },
 
-  onLoad() {}
+  onShow() {
+    this.refreshUser();
+  },
+
+  /** 先读缓存，再按需触发静默登录 */
+  refreshUser() {
+    const app = getApp();
+    let cached = null;
+    try {
+      cached = wx.getStorageSync('user') || null;
+    } catch (e) {
+      cached = null;
+    }
+    const user = (app.globalData && app.globalData.userInfo) || cached;
+    this.applyUser(user);
+    if (!user) {
+      this.login();
+    }
+  },
+
+  login() {
+    const app = getApp();
+    if (!app.silentLogin) {
+      this.setData({ loginState: 'guest' });
+      return;
+    }
+    if (this.data.loading) {
+      return;
+    }
+    this.setData({ loading: true });
+    app.silentLogin().then((user) => {
+      this.applyUser(user);
+      this.setData({ loading: false });
+    }).catch(() => {
+      this.setData({ loading: false, loginState: 'guest' });
+    });
+  },
+
+  applyUser(user) {
+    if (!user) {
+      this.setData({ user: null, isVerified: false, loginState: 'guest' });
+      return;
+    }
+    this.setData({
+      user: user,
+      isVerified: !!user.campusVerified,
+      loginState: user.campusVerified ? 'verified' : 'unverified'
+    });
+  },
+
+  onGoAuth() {
+    wx.navigateTo({ url: '/pkg-user/auth/auth' });
+  },
+
+  // TODO(M2) [需核实] getPhoneNumber 需服务端解密，本步只留入口
+  onGetPhone(e) {
+    if (e && e.detail && e.detail.errMsg && e.detail.errMsg.indexOf('ok') < 0) {
+      wx.showToast({ title: '已取消授权', icon: 'none' });
+      return;
+    }
+    wx.showToast({ title: '手机号绑定将在 M2 实装', icon: 'none' });
+  }
 });

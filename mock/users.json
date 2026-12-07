@@ -18,7 +18,10 @@
     "greenStar": true,
     "creditScore": 98,
     "status": "active",
-    "role": "user"
+    "role": "user",
+    "verifyStatus": "approved",
+    "verifySubmittedAt": "2026-12-07T02:10:00.000Z",
+    "lastLoginAt": "2026-12-07T08:00:00.000Z"
   },
   {
     "_id": "user_demo_002",
@@ -39,7 +42,10 @@
     "greenStar": false,
     "creditScore": 82,
     "status": "active",
-    "role": "user"
+    "role": "user",
+    "verifyStatus": "none",
+    "verifySubmittedAt": null,
+    "lastLoginAt": "2026-12-07T07:30:00.000Z"
   },
   {
     "_id": "user_demo_003",
@@ -60,6 +66,9 @@
     "greenStar": true,
     "creditScore": 100,
     "status": "active",
-    "role": "user"
+    "role": "user",
+    "verifyStatus": "approved",
+    "verifySubmittedAt": "2026-12-06T03:00:00.000Z",
+    "lastLoginAt": "2026-12-07T06:10:00.000Z"
   }
 ]

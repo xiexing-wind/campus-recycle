@@ -1,45 +1,128 @@
-/* 占位页样式：M0 统一占位 */
+/* 身份认证页：M1 实装 */
 
-.ph {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 140rpx 32rpx 60rpx;
-  text-align: center;
+.status-card {
+  padding: 28rpx 24rpx;
 }
 
-.ph-stage {
-  margin-bottom: 20rpx;
-  padding: 6rpx 20rpx;
+.status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10rpx;
+}
+
+.tag-ok {
+  padding: 6rpx 18rpx;
   border-radius: 20rpx;
   background-color: var(--c-grass-light);
   color: #3F5B2A;
   font-size: 22rpx;
 }
 
-.ph-route {
-  margin-top: 16rpx;
+.tag-warn {
+  padding: 6rpx 18rpx;
+  border-radius: 20rpx;
+  background-color: #FBEBD8;
+  color: #A9662A;
   font-size: 22rpx;
-  color: var(--c-text-sub);
-  font-family: monospace;
 }
 
-.ph-actions {
+.tag-bad {
+  padding: 6rpx 18rpx;
+  border-radius: 20rpx;
+  background-color: #FBE0DD;
+  color: #B0433C;
+  font-size: 22rpx;
+}
+
+.form {
+  margin-top: 20rpx;
+  padding: 12rpx 24rpx 32rpx;
+}
+
+.field {
   display: flex;
+  align-items: center;
+  padding: 24rpx 0;
+  border-bottom: 2rpx solid rgba(74, 74, 74, 0.06);
+}
+
+.field.col {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.label {
+  font-size: 26rpx;
+  color: var(--c-text-sub);
+}
+
+.value {
+  margin-left: auto;
+  font-size: 28rpx;
+}
+
+.types {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 16rpx;
+}
+
+.type {
+  display: flex;
+  align-items: center;
+  margin-right: 32rpx;
+  padding: 8rpx 0;
+  font-size: 26rpx;
+}
+
+.proof-input {
+  width: 100%;
+  height: 80rpx;
+  margin-top: 16rpx;
+  padding: 0 20rpx;
+  box-sizing: border-box;
+  border-radius: 12rpx;
+  background-color: #FAF8EC;
+  font-size: 28rpx;
+}
+
+.tip {
+  margin: 20rpx 0 0;
+}
+
+.submit {
+  margin-top: 28rpx;
+}
+
+.pending-tip,
+.bad-tip {
+  margin-top: 20rpx;
+  text-align: center;
+}
+
+.done {
+  margin-top: 20rpx;
+  padding: 64rpx 32rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.done-mark {
+  width: 120rpx;
+  height: 120rpx;
+  margin-bottom: 24rpx;
+  border-radius: 50%;
+  background-color: var(--c-grass);
+  color: #FFFFFF;
+  font-size: 60rpx;
+  display: flex;
+  align-items: center;
   justify-content: center;
-  padding: 0 32rpx;
 }
 
-.ph-actions .btn-ghost {
-  flex: 1;
-  margin-right: 20rpx;
-}
-
-.ph-actions .btn-primary {
-  flex: 1;
-}
-
-.ph-hover {
-  opacity: 0.7;
+.done-btn {
+  width: 60%;
+  margin-top: 36rpx;
 }

@@ -1,4 +1,4 @@
-/* 我的页样式：仅 M0 静态占位排版 */
+/* 我的页样式：M0 静态占位 + M1 登录态卡 */
 
 .profile {
   display: flex;
@@ -11,6 +11,7 @@
   height: 104rpx;
   flex-shrink: 0;
   border-radius: 50%;
+  overflow: hidden;
   background-color: var(--c-grass-light);
   color: #3F5B2A;
   font-size: 36rpx;
@@ -20,18 +21,84 @@
   justify-content: center;
 }
 
+.avatar-img {
+  width: 104rpx;
+  height: 104rpx;
+  border-radius: 50%;
+}
+
 .profile-body {
   flex: 1;
   margin-left: 20rpx;
   min-width: 0;
 }
 
+.name-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 6rpx;
+}
+
 .star {
-  padding: 6rpx 16rpx;
+  margin-left: 12rpx;
+  padding: 4rpx 14rpx;
+  border-radius: 20rpx;
+  background-color: var(--c-yellow, #F2D75C);
+  color: #5A4A12;
+  font-size: 20rpx;
+}
+
+.tag-warn {
+  margin-left: 12rpx;
+  padding: 4rpx 14rpx;
+  border-radius: 20rpx;
+  background-color: #FBEBD8;
+  color: #A9662A;
+  font-size: 20rpx;
+}
+
+.tag-ok {
+  padding: 8rpx 18rpx;
   border-radius: 20rpx;
   background-color: var(--c-grass-light);
   color: #3F5B2A;
-  font-size: 20rpx;
+  font-size: 22rpx;
+}
+
+.btn-login {
+  padding: 12rpx 26rpx;
+  border-radius: 30rpx;
+  background-color: var(--c-grass);
+  color: #FFFFFF;
+  font-size: 24rpx;
+}
+
+.phone-row {
+  display: flex;
+  align-items: center;
+  margin-top: 20rpx;
+  padding: 24rpx;
+}
+
+.phone-label {
+  font-size: 28rpx;
+  margin-right: 16rpx;
+}
+
+.phone-btn {
+  margin-left: auto;
+  padding: 0 26rpx;
+  height: 56rpx;
+  line-height: 56rpx;
+  border-radius: 28rpx;
+  background-color: var(--c-grass-light);
+  color: #3F5B2A;
+  font-size: 22rpx;
+  border: none;
+}
+
+.phone-btn::after {
+  border: none;
 }
 
 .board {

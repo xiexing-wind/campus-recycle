@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>校园循环社 · 视觉风格样张 v1</title>
+<style>
+  :root {
+    --c-grass:#7FB45A; --c-grass-light:#C5DCA0; --c-baby-blue:#A9D3E6;
+    --c-cream:#F5F3D0; --c-orange:#E8A05C; --c-text:#4A4A4A;
+    --c-ink:#2F3A33; --c-deep:#1F5C3F; --c-mint:#EAF4E1; --c-paper:#FBF8EC;
+    --c-pink:#EFA6C9; --c-yellow:#F2D75C; --c-violet:#8F7BC8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--c-mint); color: var(--c-text); padding: 28px 32px 60px;
+  }
+  h1 { font-size: 22px; color: var(--c-deep); letter-spacing: 1px; }
+  h1 + p { font-size: 13px; color: #7A857C; margin: 6px 0 24px; }
+  h2 { font-size: 15px; color: var(--c-deep); margin: 30px 0 12px; display: flex; align-items: center; gap: 8px; }
+  h2::before { content: ""; width: 4px; height: 16px; background: var(--c-grass); border-radius: 2px; }
+  .card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 2px 10px rgba(47,58,51,.05); }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }
+  .sw { border-radius: 12px; overflow: hidden; border: 1px solid #E6EADF; }
+  .sw .chip { height: 56px; }
+  .sw .txt { padding: 7px 9px; font-size: 11px; line-height: 1.5; }
+  .sw .txt b { display: block; font-size: 12px; color: var(--c-ink); }
+  .sw .txt span { color: #8A948C; font-family: ui-monospace, Consolas, monospace; }
+  .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 14px; }
+  .ic { text-align: center; }
+  .ic .box {
+    background: var(--c-mint); border-radius: 14px; padding: 14px; display: flex;
+    align-items: center; justify-content: center; gap: 14px; margin-bottom: 7px;
+  }
+  .ic svg { width: 58px; height: 58px; }
+  .ic .label { font-size: 12px; color: #6F7A72; }
+  .ic .label em { font-style: normal; color: #A6B0A8; font-size: 11px; }
+  .illus { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .illus figure { background: var(--c-paper); border-radius: 16px; padding: 14px; }
+  .illus svg { width: 100%; height: auto; display: block; }
+  .illus figcaption { font-size: 12px; color: #7A857C; margin-top: 8px; text-align: center; }
+  .note { font-size: 12px; color: #7A857C; margin-top: 10px; line-height: 1.7; }
+  .badge { display: flex; align-items: center; gap: 26px; }
+  .badge svg { display: block; }
+  .badge .t { font-size: 12px; color: #7A857C; }
+  .line-demo { display: flex; align-items: center; gap: 22px; font-size: 12px; color: #7A857C; }
+  .line-demo svg { display: block; }
+</style>
+</head>
+<body>
+
+<h1>校园循环社 · 视觉风格样张 v1</h1>
+<p>依你给的 7 张参考图提炼：绿色主调 · 米白留白 · 圆头描边 · 平涂色块 · 橙粉黄小面积点睛。确认这版方向后我再批量出图。</p>
+
+<h2>色板</h2>
+<div class="card"><div class="swatches" id="sw"></div></div>
+
+<h2>线条语言</h2>
+<div class="card">
+  <div class="line-demo">
+    <svg width="150" height="60" viewBox="0 0 150 60"><path d="M8 44 C 34 6, 62 6, 88 30 S 132 54, 144 18" fill="none" stroke="#2F3A33" stroke-width="4.5" stroke-linecap="round"/></svg>
+    <div>描边 <b>#2F3A33</b> 墨绿黑，不是纯黑<br>圆头 · 圆角 · 不做渐变与阴影</div>
+  </div>
+</div>
+
+<h2>tabBar 图标（5 个 × 2 态）</h2>
+<div class="card"><div class="icons" id="tabs"></div>
+<p class="note">左：未选中 #4A4A4A ｜ 右：选中 #7FB45A。实际交付为 81×81 PNG 各两套。</p></div>
+
+<h2>分类图标（6 个 · 依 F2-02 原文）</h2>
+<div class="card"><div class="icons" id="cats"></div></div>
+
+<h2>插画（先出 2 张样张，方向对了再补齐 7 张）</h2>
+<div class="illus">
+  <figure>
+    <svg viewBox="0 0 750 600" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="#2F3A33" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="none">
+        <!-- 左箱 -->
+        <path d="M120 330 h150 v170 h-150 z" fill="#C5DCA0"/>
+        <path d="M120 330 l30 -34 h150 l-30 34" fill="#EAF4E1"/>
+        <path d="M270 330 l30 -34 v170 l-30 34" fill="#A9D3E6"/>
+        <path d="M195 330 v170" />
+        <!-- 右箱 -->
+        <path d="M470 300 h150 v200 h-150 z" fill="#F5F3D0"/>
+        <path d="M470 300 l30 -34 h150 l-30 34" fill="#FBF8EC"/>
+        <path d="M620 300 l30 -34 v200 l-30 34" fill="#E8A05C"/>
+        <path d="M545 300 v200" />
+        <!-- 双向箭头 -->
+        <path d="M320 380 q 55 -40 110 0" stroke="#7FB45A" stroke-width="5"/>
+        <path d="M430 380 l -16 -13 M430 380 l -6 -20" stroke="#7FB45A" stroke-width="5"/>
+        <path d="M430 440 q -55 40 -110 0" stroke="#7FB45A" stroke-width="5"/>
+        <path d="M320 440 l 16 13 M320 440 l 6 20" stroke="#7FB45A" stroke-width="5"/>
+        <!-- 叶子 -->
+        <path d="M100 200 q 40 -60 96 -44 q -18 58 -96 44 z" fill="#7FB45A"/>
+        <path d="M100 200 q 46 -26 92 -42" stroke-width="3"/>
+        <path d="M640 180 q 34 -52 82 -38 q -15 50 -82 38 z" fill="#C5DCA0"/>
+        <!-- 星星 -->
+        <path d="M390 150 l 11 30 h32 l-26 20 10 31 -27 -20 -27 20 10 -31 -26 -20 h32 z" fill="#F2D75C"/>
+      </g>
+    </svg>
+    <figcaption>拼货成团 · 两箱互指 + 叶子 + 星</figcaption>
+  </figure>
+  <figure>
+    <svg viewBox="0 0 750 600" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="#2F3A33" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="none">
+        <!-- 笔记本 -->
+        <path d="M210 200 h330 v300 h-330 z" fill="#FBF8EC"/>
+        <path d="M210 200 q -18 150 0 300" fill="#EAF4E1"/>
+        <path d="M280 200 v300" stroke="#C5DCA0"/>
+        <path d="M250 260 h -20 M250 300 h -20 M250 340 h -20 M250 380 h -20" stroke="#7FB45A"/>
+        <path d="M320 270 h190 M320 320 h160 M320 370 h120" stroke="#A9D3E6" stroke-width="8" stroke-linecap="round"/>
+        <!-- 铅笔 -->
+        <path d="M560 150 l 60 60 -120 190 -78 22 22 -78 z" fill="#F2D75C"/>
+        <path d="M560 150 l 26 26" stroke-width="4"/>
+        <path d="M442 400 l 22 -22" stroke-width="4"/>
+        <!-- 叶子 -->
+        <path d="M120 430 q 60 -80 130 -52 q -26 78 -130 52 z" fill="#7FB45A"/>
+        <path d="M120 430 q 62 -40 126 -50" stroke-width="3"/>
+        <!-- 星星 -->
+        <path d="M600 470 l 9 26 h27 l-22 17 8 26 -22 -17 -22 17 8 -26 -22 -17 h27 z" fill="#F2D75C"/>
+      </g>
+    </svg>
+    <figcaption>校园笔记 · 便签本 + 铅笔 + 叶</figcaption>
+  </figure>
+</div>
+
+<h2>绿星徽章</h2>
+<div class="card">
+  <div class="badge">
+    <svg width="26" height="26" viewBox="0 0 81 81"><path d="M40.5 8 l 8.6 22h23.4l-19 15 7.3 23.3 -19.3-14.7 -19.3 14.7 7.3-23.3 -19-15h23.4z" fill="#F2D75C" stroke="#2F3A33" stroke-width="4" stroke-linejoin="round"/></svg>
+    <svg width="48" height="48" viewBox="0 0 81 81"><path d="M40.5 8 l 8.6 22h23.4l-19 15 7.3 23.3 -19.3-14.7 -19.3 14.7 7.3-23.3 -19-15h23.4z" fill="#F2D75C" stroke="#2F3A33" stroke-width="4" stroke-linejoin="round"/></svg>
+    <svg width="90" height="90" viewBox="0 0 81 81"><path d="M40.5 8 l 8.6 22h23.4l-19 15 7.3 23.3 -19.3-14.7 -19.3 14.7 7.3-23.3 -19-15h23.4z" fill="#F2D75C" stroke="#2F3A33" stroke-width="4" stroke-linejoin="round"/></svg>
+    <div class="t">24rpx 列表 · 48rpx 详情 · 96rpx 成就页</div>
+  </div>
+</div>
+
+<script>
+  var palette = [
+    ["主色 grass", "#7FB45A", "按钮/选中"],
+    ["浅绿 grass-light", "#C5DCA0", "底板/标签"],
+    ["辅助蓝 baby-blue", "#A9D3E6", "信息/次标签"],
+    ["奶油 cream", "#F5F3D0", "卡片/便签"],
+    ["暖橙 orange", "#E8A05C", "价格/提醒"],
+    ["正文 text", "#4A4A4A", "正文"],
+    ["描边 ink", "#2F3A33", "描边（新增）"],
+    ["墨绿 deep", "#1F5C3F", "大标题（新增）"],
+    ["浅绿底 mint", "#EAF4E1", "页面底（新增）"],
+    ["纸白 paper", "#FBF8EC", "纸感底（新增）"],
+    ["撞色粉 pink", "#EFA6C9", "点睛 ≤10%"],
+    ["撞色黄 yellow", "#F2D75C", "徽章/星"],
+    ["撞色紫 violet", "#8F7BC8", "点睛 ≤5%"]
+  ];
+  document.getElementById('sw').innerHTML = palette.map(function (p) {
+    return '<div class="sw"><div class="chip" style="background:' + p[1] + '"></div>'
+      + '<div class="txt"><b>' + p[0] + '</b><span>' + p[1] + '</span><br>' + p[2] + '</div></div>';
+  }).join('');
+
+  var S = 'stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="4.5"';
+  function ico(inner, color) {
+    return '<svg viewBox="0 0 81 81" xmlns="http://www.w3.org/2000/svg"><g stroke="' + color + '" ' + S + '>' + inner + '</g></svg>';
+  }
+  var tabs = [
+    ["首页", '<path d="M13 38 L40.5 14 L68 38"/><path d="M20 36 v27 a4 4 0 0 0 4 4 h33 a4 4 0 0 0 4 -4 v-27"/><path d="M34 67 v-16 h13 v16"/>'],
+    ["分类", '<rect x="13" y="13" width="22" height="22" rx="5"/><rect x="46" y="13" width="22" height="22" rx="5"/><rect x="13" y="46" width="22" height="22" rx="5"/><rect x="46" y="46" width="22" height="22" rx="5"/>'],
+    ["发布", '<circle cx="40.5" cy="40.5" r="27"/><path d="M40.5 29 v23 M29 40.5 h23"/>'],
+    ["消息", '<path d="M14 26 a8 8 0 0 1 8 -8 h37 a8 8 0 0 1 8 8 v22 a8 8 0 0 1 -8 8 h-22 l-14 12 v-12 h-1 a8 8 0 0 1 -8 -8 z"/>'],
+    ["我的", '<circle cx="40.5" cy="29" r="12"/><path d="M18 67 a22.5 22.5 0 0 1 45 0"/>']
+  ];
+  document.getElementById('tabs').innerHTML = tabs.map(function (t) {
+    return '<div class="ic"><div class="box">' + ico(t[1], '#4A4A4A') + ico(t[1], '#7FB45A')
+      + '</div><div class="label">' + t[0] + ' <em>未选中 / 选中</em></div></div>';
+  }).join('');
+
+  var cats = [
+    ["教材", '<path d="M40.5 22 v41"/><path d="M16 24 a5 5 0 0 1 5 -5 h19.5 v40 h-19.5 a5 5 0 0 0 -5 5 z"/><path d="M65 24 a5 5 0 0 0 -5 -5 h-19.5 v40 h19.5 a5 5 0 0 1 5 5 z"/>'],
+    ["数码", '<rect x="23" y="10" width="35" height="61" rx="8"/><path d="M34 18 h13"/><circle cx="40.5" cy="60" r="4"/>'],
+    ["服饰", '<path d="M30 14 l-16 10 8 14 8 -5 v34 h21 v-34 l8 5 8 -14 -16 -10 a13 13 0 0 1 -21 0 z"/>'],
+    ["乐器", '<circle cx="33" cy="52" r="16"/><path d="M42 40 L66 16 a6 6 0 0 1 8 8 L50 48"/><circle cx="33" cy="52" r="6"/>'],
+    ["运动", '<path d="M22 40.5 h37"/><rect x="8" y="28" width="12" height="25" rx="4"/><rect x="61" y="28" width="12" height="25" rx="4"/><path d="M20 33 v15 M61 33 v15"/>'],
+    ["生活", '<path d="M20 30 h29 v26 a10 10 0 0 1 -10 10 h-9 a10 10 0 0 1 -10 -10 z"/><path d="M49 38 h6 a8 8 0 0 1 0 16 h-6"/><path d="M28 20 q 4 -6 0 -11 M38 20 q 4 -6 0 -11"/>']
+  ];
+  document.getElementById('cats').innerHTML = cats.map(function (c) {
+    return '<div class="ic"><div class="box">' + ico(c[1], '#2F3A33')
+      + '</div><div class="label">' + c[0] + '</div></div>';
+  }).join('');
+</script>
+</body>
+</html>

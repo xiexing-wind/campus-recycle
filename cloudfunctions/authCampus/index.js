@@ -1,24 +1,24 @@
 // cloudfunctions/authCampus/index.js
-// [M0 骨架] 依据 TSK-M0-02@v1 与 docs/云函数契约.md 生成：只做 action 路由 + 参数校验 + 统一响应。
-// 鉴权：登录（本人）
-// 幂等：submit 幂等：同一凭证重复提交返回同一审核单状态
-// 说明：6.5 只写职责「本校认证」，action 名为补全；凭证只存脱敏 verifyToken。
-// 禁止：不连数据库、不写业务逻辑、不输出 error 级日志。
+// [M1] 本校认证：submit 提交校区 + 凭证（仅存脱敏 token），getStatus 查询认证状态。
+// 状态机：none → pending → approved / rejected
+//
+// 本步实现：提交后直接置 approved（不阻塞 M1 联调），但保留 verifyStatus='pending' 的完整字段与
+// TODO(M1.5)：接入人工审核，pending → approved/rejected 由后台/管理员操作，禁止前端直接改 verifyStatus。
+// 契约增量 [假设·A 裁定] M1 增量：users.verifyStatus / verifySubmittedAt / lastLoginAt
 
 const cloud = require('wx-server-sdk');
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
-// action → { 参数规则, M1 实装点 }
-// 参数规则：'type' 可选，'type!' 必填；类型仅 string / number / integer / boolean / array / object
+const db = cloud.database();
+
 const ACTIONS = {
-  submit: {
-    params: { verifyType: 'string!', verifyToken: 'string!' },
-    todo: 'M1 实装 authCampus.submit：verifyType / verifyToken；访问 users / audit_logs'
-  }
+  submit: { params: { campusId: 'string!', verifyType: 'string!', proof: 'string!' }, todo: 'M1：写认证状态 + audit_logs' },
+  getStatus: { params: {}, todo: 'M1：返回本人认证状态' }
 };
 
-// 统一响应（≤12 行）
+const VERIFY_TYPES = ['student_id', 'employee_id', 'campus_email'];
+
 function ok(data) {
   return { code: 0, data: data === undefined ? null : data, msg: 'ok' };
 }
@@ -27,28 +27,36 @@ function fail(code, msg) {
   return { code: code, data: null, msg: msg || '操作失败' };
 }
 
-// 最小参数校验：类型 + 必填，不判业务
-function validate(params, rules) {
-  const keys = Object.keys(rules);
-  for (let i = 0; i < keys.length; i += 1) {
-    const key = keys[i];
-    const rule = rules[key];
-    const required = rule.charAt(rule.length - 1) === '!';
-    const type = required ? rule.slice(0, -1) : rule;
-    const val = params[key];
-    const empty = val === undefined || val === null || val === '';
-    if (empty) {
-      if (required) return fail(2001, '缺少参数：' + key);
-      continue;
-    }
-    if (type === 'array' && !Array.isArray(val)) return fail(2001, '参数类型错误：' + key);
-    if (type === 'object' && (typeof val !== 'object' || Array.isArray(val))) return fail(2001, '参数类型错误：' + key);
-    if (type === 'string' && typeof val !== 'string') return fail(2001, '参数类型错误：' + key);
-    if (type === 'number' && typeof val !== 'number') return fail(2001, '参数类型错误：' + key);
-    if (type === 'integer' && (!Number.isInteger(val) || val < 0)) return fail(2001, '参数类型错误：' + key);
-    if (type === 'boolean' && typeof val !== 'boolean') return fail(2001, '参数类型错误：' + key);
+function safeUser(user) {
+  const out = Object.assign({}, user);
+  delete out.verifyToken;
+  delete out._openid;
+  return out;
+}
+
+/** 明文学号/工号永不落库，只保留后 4 位 */
+function maskProof(proof) {
+  const text = String(proof || '');
+  if (text.length <= 4) {
+    return '****';
   }
-  return null;
+  return '****' + text.slice(-4);
+}
+
+async function getMe(openid) {
+  const res = await db.collection('users').where({ _openid: openid }).limit(1).get();
+  return res.data && res.data.length ? res.data[0] : null;
+}
+
+function statusOf(user) {
+  return {
+    verifyStatus: user.verifyStatus || 'none',
+    campusId: user.campusId || '',
+    verifyType: user.verifyType || 'none',
+    campusVerified: !!user.campusVerified,
+    greenStar: !!user.greenStar,
+    verifySubmittedAt: user.verifySubmittedAt || null
+  };
 }
 
 exports.main = async (event) => {
@@ -57,13 +65,83 @@ exports.main = async (event) => {
     return fail(2001, '不支持的 action：' + (action || '(空)'));
   }
 
-  // 鉴权占位：TODO M1 按契约校验 OPENID 与资源归属（本步只取不判）
-  const wxContext = cloud.getWXContext();
-  const openid = wxContext.OPENID;
+  const openid = cloud.getWXContext().OPENID;
+  if (!openid) {
+    return fail(1001, '请先登录');
+  }
 
-  const invalid = validate(event, ACTIONS[action].params);
-  if (invalid) return invalid;
+  try {
+    const user = await getMe(openid);
+    if (!user) {
+      return fail(2002, '用户不存在，请重新进入小程序');
+    }
 
-  // TODO M1：authCampus.{action} —— 见 ACTIONS[action].todo
-  return fail(4001, '[M0 骨架] authCampus.' + action + ' 未实装');
+    if (action === 'getStatus') {
+      const data = statusOf(user);
+      data.user = safeUser(user);
+      return ok(data);
+    }
+
+    // submit
+    const campusId = typeof event.campusId === 'string' ? event.campusId.trim() : '';
+    const verifyType = typeof event.verifyType === 'string' ? event.verifyType : '';
+    const proof = typeof event.proof === 'string' ? event.proof.trim() : '';
+
+    if (!campusId) {
+      return fail(2001, '请选择校区');
+    }
+    if (VERIFY_TYPES.indexOf(verifyType) < 0) {
+      return fail(2001, '凭证类型不支持');
+    }
+    if (proof.length < 4 || proof.length > 64) {
+      return fail(2001, '凭证长度需为 4~64 位');
+    }
+
+    const now = db.serverDate();
+    const beforeStatus = user.verifyStatus || 'none';
+
+    // 本步直接通过；TODO(M1.5) 改为 pending，由管理员审核后置 approved/rejected
+    const patch = {
+      campusId: campusId,
+      verifyType: verifyType,
+      verifyToken: maskProof(proof), // 只存后 4 位，不存明文
+      verifyStatus: 'approved',
+      verifySubmittedAt: now,
+      campusVerified: true,
+      greenStar: true,
+      updatedAt: now
+    };
+    await db.collection('users').doc(user._id).update({ data: patch });
+
+    // 审计留痕：认证必须可追溯（失败不阻断认证结果，M1.5 改为事务）
+    let auditLogged = true;
+    try {
+      await db.collection('audit_logs').add({
+        data: {
+          actorId: openid,
+          action: 'authCampus.submit',
+          targetType: 'user',
+          targetId: user._id,
+          before: { verifyStatus: beforeStatus },
+          after: { verifyStatus: 'approved', verifyType: verifyType, campusId: campusId },
+          result: 'success',
+          createdAt: now,
+          updatedAt: now,
+          deleted: false
+        }
+      });
+    } catch (logErr) {
+      auditLogged = false;
+      console.warn('[authCampus] audit_logs 写入失败：', (logErr && logErr.errMsg) || logErr);
+    }
+
+    const latest = await getMe(openid);
+    const data = statusOf(latest || Object.assign({}, user, patch));
+    data.auditLogged = auditLogged;
+    data.user = safeUser(latest || user);
+    return ok(data);
+  } catch (err) {
+    console.warn('[authCampus] 操作失败：', (err && err.errMsg) || err);
+    return fail(4001, '认证失败，请稍后重试');
+  }
 };

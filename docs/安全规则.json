@@ -1,11 +1,11 @@
 {
   "_meta": {
     "name": "校园循环社 M0 云开发安全规则",
-    "version": "v1",
-    "basis": "TSK-M0-03@v1 第三节（A 裁定 T1~T4 四套模板）；v2.0 第 6.4 节安全规则原则",
+    "version": "v2",
+    "basis": "TSK-M0-03@v1 + TSK-M1-01@v1（A3：users 由 T2 收紧为 T4）",
     "generatedAt": "2026-12-07",
     "usage": "按集合逐个粘贴到 云开发控制台 → 数据库 → 集合 → 权限设置 → 自定义安全规则；粘贴前请先复核 docs/安全规则.md 的上线前复核清单",
-    "note": "T2 的 users 存在字段级越权风险（本人可改 creditScore），M1 前需拆分或改由云函数写，见 docs/安全规则.md"
+    "note": "M1 已把 users 收紧为 T4，字段级越权问题收口；T2 现仅用于 wants。"
   },
   "rules": {
     "campuses": {
@@ -27,10 +27,10 @@
       "reason": "运营活动位内容公开（首页 banner / 日历），运营配置由后台维护，客户端只读。"
     },
     "users": {
-      "template": "T2",
-      "read": "doc._openid == auth.openid",
-      "write": "doc._openid == auth.openid",
-      "reason": "本人资料本人读写。风险：规则无法做字段级限制，creditScore / status / role 会被本人写入，M1 前需拆分或改由云函数写（[假设]）。"
+      "template": "T4",
+      "read": false,
+      "write": false,
+      "reason": "M1 收紧：用户资料含 creditScore / role / campusVerified 等敏感字段，字段级规则无法限制，客户端全禁；资料更新走 profile.update（白名单仅 nickName / avatarUrl），认证走 authCampus.submit。"
     },
     "wants": {
       "template": "T2",

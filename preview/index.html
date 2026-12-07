@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校园循环社 · 项目预览台</title>
+<style>
+  :root {
+    --c-grass: #7FB45A;
+    --c-grass-light: #C5DCA0;
+    --c-baby-blue: #A9D3E6;
+    --c-cream: #F5F3D0;
+    --c-orange: #E8A05C;
+    --c-text: #4A4A4A;
+    --sp-base: 24rpx;
+    --radius-base: 16rpx;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #F7F6F0; color: var(--c-text);
+    height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+  header {
+    display: flex; align-items: center; gap: 16px;
+    padding: 12px 20px; background: #fff; border-bottom: 1px solid #E6E4D9;
+    flex: 0 0 auto;
+  }
+  header h1 { font-size: 15px; font-weight: 600; letter-spacing: .5px; }
+  header .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c-grass); }
+  header .meta { font-size: 12px; color: #8A8A82; margin-left: auto; }
+  main { flex: 1; display: flex; min-height: 0; }
+  nav {
+    width: 190px; flex: 0 0 190px; background: #fff;
+    border-right: 1px solid #E6E4D9; overflow-y: auto; padding: 10px 0;
+  }
+  nav button {
+    display: block; width: 100%; text-align: left; border: 0; background: none;
+    padding: 9px 18px; font-size: 13px; color: #5A5A52; cursor: pointer;
+    border-left: 3px solid transparent; font-family: inherit;
+  }
+  nav button:hover { background: #FAFAF5; }
+  nav button.active {
+    color: #3F6B2A; background: #F3F8ED; border-left-color: var(--c-grass); font-weight: 600;
+  }
+  nav .group { font-size: 11px; color: #A0A099; padding: 14px 18px 6px; letter-spacing: 1px; }
+  section { flex: 1; min-width: 0; background: #F2F1E9; position: relative; }
+  iframe { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+  .bar {
+    padding: 8px 18px; font-size: 12px; color: #8A8A82;
+    background: #fff; border-bottom: 1px solid #E6E4D9; display: flex; gap: 14px;
+  }
+  .bar a { color: #4F7B36; text-decoration: none; }
+  .bar a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<header>
+  <span class="dot"></span>
+  <h1>校园循环社 · 项目预览台</h1>
+  <span class="meta" id="stamp">M0 地基已完成 · 192 文件</span>
+</header>
+<main>
+  <nav id="nav">
+    <div class="group">M0 · 地基</div>
+    <button data-src="step1.html" class="active">步骤 1 · 骨架与设计令牌</button>
+    <button data-src="step2.html">步骤 2 · 数据模型与云函数契约</button>
+    <button data-src="step3.html">步骤 3 · M0 收尾与验收</button>
+    <div class="group">M1 · 视觉</div>
+    <button data-src="style.html">视觉风格样张 v1</button>
+  </nav>
+  <section>
+    <div class="bar">
+      <span id="cur">步骤 1 · 骨架与设计令牌</span>
+      <a id="direct" href="step1.html" target="_blank">在新标签打开</a>
+    </div>
+    <iframe id="frame" src="step1.html" title="预览"></iframe>
+  </section>
+</main>
+<script>
+  var nav = document.getElementById('nav');
+  var frame = document.getElementById('frame');
+  var cur = document.getElementById('cur');
+  var direct = document.getElementById('direct');
+  nav.addEventListener('click', function (e) {
+    var btn = e.target.closest('button');
+    if (!btn) return;
+    Array.prototype.forEach.call(nav.querySelectorAll('button'), function (b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    frame.src = btn.getAttribute('data-src');
+    cur.textContent = btn.textContent;
+    direct.href = btn.getAttribute('data-src');
+  });
+</script>
+</body>
+</html>
