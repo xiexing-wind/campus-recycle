@@ -55,7 +55,7 @@ Page({
     this.refreshUser();
   },
 
-  /** 先读缓存，再按需触发静默登录 */
+  /** 先用缓存秒出，再始终向服务端刷新一次（否则认证完回到本页仍是旧状态） */
   refreshUser() {
     const app = getApp();
     let cached = null;
@@ -65,10 +65,11 @@ Page({
       cached = null;
     }
     const user = (app.globalData && app.globalData.userInfo) || cached;
-    this.applyUser(user);
-    if (!user) {
-      this.login();
+    if (user) {
+      this.applyUser(user);
     }
+    // 无条件拉一次服务端状态：认证/资料变更后靠这一步同步
+    this.login();
   },
 
   login() {

@@ -40,12 +40,17 @@
 }
 
 .star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   margin-left: 12rpx;
-  padding: 4rpx 14rpx;
-  border-radius: 20rpx;
-  background-color: var(--c-yellow, #F2D75C);
-  color: #5A4A12;
-  font-size: 20rpx;
+  width: 40rpx;
+  height: 40rpx;
+}
+
+.star-icon {
+  width: 32rpx;
+  height: 32rpx;
 }
 
 .tag-warn {

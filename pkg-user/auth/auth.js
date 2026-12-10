@@ -71,6 +71,12 @@ Page({
         submitting: false
       });
       wx.showToast({ title: '认证已通过', icon: 'success' });
+      // 认证成功后立刻回源刷新全局登录态与本地缓存，
+      // 否则「我的」页读到的还是认证前的旧数据（M1-1 实机验收发现的缺陷）
+      const app = getApp();
+      if (app && typeof app.silentLogin === 'function') {
+        app.silentLogin();
+      }
     }).catch(() => {
       // request.js 已统一 toast，这里只恢复按钮
       this.setData({ submitting: false });

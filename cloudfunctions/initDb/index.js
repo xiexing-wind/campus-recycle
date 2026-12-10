@@ -3,8 +3,11 @@
 //
 // 如何拿到自己的 openid（首次使用前必须做一次）：
 //   方式一：云开发控制台 → 数据库 → 任一集合 → 看某条记录的 _openid 字段
-//   方式二：部署本函数后，在云开发控制台调用 initDb { action: 'ping' }，
-//           返回的 data.openid 就是你的 openid（ping 不需要白名单）
+//   方式二（推荐，本次采用）：部署本函数后，在【微信开发者工具侧 调试器 Console】执行
+//           wx.cloud.callFunction({ name:'initDb', data:{ action:'ping' } }).then(r=>console.log(JSON.stringify(r.result)))
+//           返回的 data.openid 就是你的 openid
+//   ⚠ 不要用云开发控制台的「云端测试」取 openid：那里没有小程序用户上下文，
+//     getWXContext().OPENID 恒为空字符串，且 init 会因白名单校验失败返回 1002。
 //   拿到后替换下面的 REPLACE_WITH_YOUR_OPENID，重新上传部署本函数。
 //
 // 安全：只有白名单 openid 可执行 init；只调用 db.createCollection，绝不 DROP / remove / clear。
@@ -15,7 +18,7 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
 
-const ADMIN_OPENIDS = ['REPLACE_WITH_YOUR_OPENID'];
+const ADMIN_OPENIDS = ['osjRexgIbY5aMEd2PzD9w2Wcdw7A'];
 
 // 与 docs/数据模型.md 的 18 个集合严格一致（顺序同文档）
 const COLLECTIONS = [
@@ -89,12 +92,20 @@ exports.main = async (event) => {
   const wxContext = cloud.getWXContext();
   const openid = wxContext.OPENID || '';
 
+  // openid 大小写极易抄错：白名单比对统一 trim + 转小写，避免因大小写差异被误判为无权限
+  const norm = function (v) {
+    return String(v || '').trim().toLowerCase();
+  };
+  const isAdmin = norm(openid) !== '' && ADMIN_OPENIDS.some(function (id) {
+    return norm(id) === norm(openid);
+  });
+
   if (action === 'ping') {
     // ping 不要求白名单，只返回 openid，方便配置 ADMIN_OPENIDS
-    return ok({ openid: openid, isAdmin: ADMIN_OPENIDS.indexOf(openid) >= 0, collections: COLLECTIONS.length });
+    return ok({ openid: openid, isAdmin: isAdmin, collections: COLLECTIONS.length });
   }
 
-  if (ADMIN_OPENIDS.indexOf(openid) < 0) {
+  if (!isAdmin) {
     return fail(1002, '仅管理员可执行 initDb：请先调用 ping 获取 openid，加入 ADMIN_OPENIDS 后重新部署');
   }
 

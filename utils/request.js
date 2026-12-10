@@ -27,26 +27,50 @@ const ERR_MSG = {
   5001: '业务规则不允许该操作'
 };
 
-/** mock 数据（静态 require，M0 专用；M1 接真实云函数后保留为离线调试数据） */
-const MOCK_DATA = {
-  campuses: require('../mock/campuses.json'),
-  users: require('../mock/users.json'),
-  items: require('../mock/items.json'),
-  rentals: require('../mock/rentals.json'),
-  notes: require('../mock/notes.json'),
-  orders: require('../mock/orders.json'),
-  conversations: require('../mock/conversations.json'),
-  messages: require('../mock/messages.json'),
-  wants: require('../mock/wants.json'),
-  wallets: require('../mock/wallets.json'),
-  transactions: require('../mock/transactions.json'),
-  credit_records: require('../mock/credit_records.json'),
-  coupons: require('../mock/coupons.json'),
-  points_records: require('../mock/points_records.json'),
-  reports: require('../mock/reports.json'),
-  activities: require('../mock/activities.json'),
-  audit_logs: require('../mock/audit_logs.json')
+/**
+ * mock 数据（**惰性加载**，M0 离线调试用）
+ * 必须惰性：mock/ 已在 project.config.json 的 packOptions.ignore 中被排除出小程序包，
+ * 顶层静态 require 会让启动直接抛错（App 未注册 → 页面白屏、wx.cloud 未初始化）。
+ */
+const MOCK_FILES = {
+  campuses: 'campuses.json',
+  users: 'users.json',
+  items: 'items.json',
+  rentals: 'rentals.json',
+  notes: 'notes.json',
+  orders: 'orders.json',
+  conversations: 'conversations.json',
+  messages: 'messages.json',
+  wants: 'wants.json',
+  wallets: 'wallets.json',
+  transactions: 'transactions.json',
+  credit_records: 'credit_records.json',
+  coupons: 'coupons.json',
+  points_records: 'points_records.json',
+  reports: 'reports.json',
+  activities: 'activities.json',
+  audit_logs: 'audit_logs.json'
 };
+
+let mockCache = null;
+
+function getMockData() {
+  if (mockCache) {
+    return mockCache;
+  }
+  const data = {};
+  Object.keys(MOCK_FILES).forEach(function (key) {
+    try {
+      data[key] = require('../mock/' + MOCK_FILES[key]);
+    } catch (e) {
+      // 包内无 mock 目录时静默降级为空数组，不影响真实云调用
+      data[key] = [];
+      console.warn('[request] mock 文件缺失，已降级：' + key);
+    }
+  });
+  mockCache = data;
+  return data;
+}
 
 /** 内置 mock：分类常量（categories 不在 17 集合口径内） */
 const MOCK_CATEGORIES = [
@@ -133,10 +157,11 @@ function mockCall(fn, action) {
   if (route === '#secCheck') {
     return { code: 0, data: { pass: true, label: 'ok' }, msg: 'ok (mock)' };
   }
-  if (!route || !MOCK_DATA[route]) {
+  const mockData = getMockData();
+  if (!route || !mockData[route]) {
     return { code: 2001, data: null, msg: 'mock 未覆盖：' + key };
   }
-  return { code: 0, data: clone(MOCK_DATA[route]), msg: 'ok (mock)' };
+  return { code: 0, data: clone(mockData[route]), msg: 'ok (mock)' };
 }
 
 function toast(msg) {

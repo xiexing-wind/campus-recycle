@@ -9,7 +9,9 @@
     <view class="profile-body">
       <view class="name-row">
         <text class="t-title">{{user ? user.nickName : '未登录'}}</text>
-        <text wx:if="{{isVerified}}" class="star">★ 绿星</text>
+        <view wx:if="{{isVerified}}" class="star">
+          <image class="star-icon" src="/assets/icons/badge_green_star.png" mode="aspectFit"></image>
+        </view>
         <text wx:elif="{{user}}" class="tag-warn">未认证</text>
       </view>
       <view class="t-sub" wx:if="{{loginState === 'loading'}}">正在获取登录态…</view>
