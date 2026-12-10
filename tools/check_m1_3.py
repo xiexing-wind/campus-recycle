@@ -183,11 +183,13 @@ def check_forced_fields():
 
 def check_publish():
     js = read(PUBLISH_JS)
-    if 'wx.cloud.uploadFile' in js:
-        ok('发布页使用 wx.cloud.uploadFile 上传')
+    # M2-2 起上传逻辑抽到 utils/upload.js，发布页只负责调用
+    upload_js = read(os.path.join(ROOT, 'utils', 'upload.js'))
+    if 'wx.cloud.uploadFile' in upload_js and "utils/upload" in js:
+        ok('发布页经 utils/upload.js 上传（uploadFile 在 upload.js 内）')
     else:
-        bad('发布页上传', '未找到 wx.cloud.uploadFile')
-    if "'items/' + this.data.selfOpenid" in js:
+        bad('发布页上传', '未找到 upload.js 或发布页未引用')
+    if "pathPrefix + '/' + openid" in upload_js and "pathPrefix: 'items'" in js:
         ok('上传路径含 selfOpenid（items/{openid}/...）')
     else:
         bad('上传路径', 'cloudPath 未包含 selfOpenid')
@@ -195,7 +197,7 @@ def check_publish():
         bad('发布页裸调云函数', '出现 wx.cloud.callFunction')
     else:
         ok('发布页无 wx.cloud.callFunction 裸调用')
-    if 'compressImage' in js and 'canIUse' in js:
+    if 'compressImage' in upload_js and 'canIUse' in upload_js:
         ok('发布页压缩走 compressImage + canIUse 兜底')
     else:
         bad('发布页压缩', '缺少 compressImage/canIUse 兜底')

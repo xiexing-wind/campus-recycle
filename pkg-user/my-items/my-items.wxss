@@ -1,4 +1,24 @@
-/* 我的上架：M1-3 */
+/* 我的上架 / 我的租用：M2-2 三 tab */
+
+.tabs {
+  display: flex;
+  margin-bottom: 16rpx;
+}
+
+.tab {
+  margin-right: 20rpx;
+  padding: 10rpx 22rpx;
+  border-radius: 22rpx;
+  background-color: #FFFFFF;
+  color: var(--c-text-sub);
+  font-size: 24rpx;
+}
+
+.tab-on {
+  background-color: var(--c-grass);
+  color: #FFFFFF;
+  font-weight: 600;
+}
 
 .item {
   display: flex;
@@ -49,6 +69,11 @@
   font-size: 30rpx;
   font-weight: 700;
   color: var(--c-grass);
+}
+
+.time {
+  font-size: 20rpx;
+  color: var(--c-text-sub);
 }
 
 .status {

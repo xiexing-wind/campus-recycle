@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校园循环社 · M2-2 原子性与钱包</title>
+<style>
+  :root { --grass:#7FB45A; --grass-light:#C5DCA0; --cream:#F5F3D0; --text:#4A4A4A; --sub:#8A8A8A; --ink:#2F3A33; --line:rgba(74,74,74,.12); --danger:#C0392B; --blue:#A9D3E6; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#EFEDE0; color:var(--text); font-family:"PingFang SC","Microsoft YaHei",sans-serif; padding:28px 18px 60px; }
+  .wrap { max-width:1080px; margin:0 auto; }
+  header h1 { font-size:21px; }
+  header p { margin-top:6px; font-size:12px; color:var(--sub); line-height:1.8; }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 20px; }
+  .stat { background:#fff; border-radius:10px; padding:10px 16px; box-shadow:0 2px 8px rgba(74,74,74,.07); }
+  .stat b { font-size:20px; color:var(--grass); }
+  .stat span { display:block; font-size:11px; color:var(--sub); margin-top:2px; }
+  .card { background:#fff; border-radius:12px; padding:18px; margin-bottom:14px; box-shadow:0 2px 10px rgba(74,74,74,.06); }
+  h2 { font-size:15px; margin-bottom:12px; }
+  .muted { font-size:11px; color:var(--sub); }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#F7F5E8; color:#5A5A48; }
+  code { font-family:Consolas,monospace; font-size:11px; background:#F3F2E6; padding:1px 4px; border-radius:4px; word-break:break-all; }
+  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .node { border:2px solid var(--ink); border-radius:12px; padding:9px 12px; font-size:11px; background:#FBF8EC; text-align:center; min-width:110px; }
+  .node.green { border-color:var(--grass); background:#F1F7EA; }
+  .node.blue { border-color:#6FA9C4; background:#EEF7FB; }
+  .arrow { color:var(--sub); font-size:13px; }
+  .txn-box { border:2px dashed var(--grass); border-radius:12px; padding:12px; background:#F8FBF4; }
+  .txn-box .title { font-size:12px; font-weight:600; margin-bottom:8px; color:#3F5B2A; }
+  .illegal { border:1px dashed var(--danger); color:var(--danger); border-radius:8px; padding:8px 12px; font-size:12px; margin-top:10px; }
+  .phones { display:flex; gap:20px; flex-wrap:wrap; }
+  .phone { width:250px; border:6px solid #2F2F2F; border-radius:20px; overflow:hidden; background:var(--cream); }
+  .nav { height:30px; display:flex; align-items:center; justify-content:center; font-size:11px; background:var(--cream); border-bottom:1px solid var(--line); }
+  .screen { padding:9px; min-height:280px; }
+  .pcard { background:#fff; border-radius:8px; padding:9px; margin-bottom:7px; font-size:11px; box-shadow:0 1px 6px rgba(74,74,74,.08); }
+  .row { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid var(--line); }
+  .amount { color:var(--grass); font-weight:700; }
+  .btn { margin-top:6px; text-align:center; padding:7px 0; border-radius:13px; font-size:10px; background:var(--grass); color:#fff; }
+  .tag { font-size:9px; padding:2px 7px; border-radius:8px; background:#FBEBD8; color:#A9662A; }
+  .tabs { display:flex; gap:6px; margin-bottom:6px; }
+  .tab { font-size:9px; padding:4px 8px; border-radius:9px; background:#F5F4EA; }
+  .tab.on { background:var(--grass); color:#fff; }
+  .photo { display:inline-block; width:42px; height:42px; border-radius:5px; background:linear-gradient(135deg,#E8E6D6,#D9D6C2); margin-right:4px; }
+  footer { margin-top:22px; font-size:11px; color:var(--sub); line-height:1.9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>校园循环社 · M2-2 原子性 + 验货拍照 + 我的租用 + 钱包</h1>
+    <p>rentalSvc / orderSvc / walletSvc 关键资金路径事务化；handover 拍照验货；my-items 三 tab；钱包四块 + 流水 + 模拟充值。</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b>5</b><span>事务调用</span></div>
+    <div class="stat"><b>0</b><span>事务内 where</span></div>
+    <div class="stat"><b>9</b><span>rentalSvc action</span></div>
+    <div class="stat"><b>6</b><span>walletSvc action</span></div>
+    <div class="stat"><b>14</b><span>自检项全 PASS</span></div>
+  </div>
+
+  <div class="card">
+    <h2>① 事务边界（云开发限制：事务内只 doc 级）</h2>
+    <div class="flow">
+      <div class="node gray">事务外：where 查 walletId / rentalId / orderId</div>
+      <span class="arrow">→</span>
+      <div class="txn-box">
+        <div class="title">db.runTransaction（禁止 where）</div>
+        <div class="flow">
+          <div class="node">doc(walletId).get()<br><span class="muted">二次校验余额</span></div>
+          <span class="arrow">→</span>
+          <div class="node">doc(walletId).update()</div>
+          <span class="arrow">→</span>
+          <div class="node">doc(单据).set/update()</div>
+          <span class="arrow">→</span>
+          <div class="node green">doc(txnId).set()<br><span class="muted">幂等 ID</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="illegal">任一失败整笔回滚：不会出现「已扣款未建单」「已建单未冻结」「已结算未退款」；事务内出现 where 直接运行时错误。</div>
+    <p class="muted" style="margin-top:8px;">落地：rentalSvc.create / settle / cancel、orderSvc 模拟支付、walletSvc.recharge，共 5 处。</p>
+  </div>
+
+  <div class="card">
+    <h2>② 验货拍照 handover</h2>
+    <div class="flow">
+      <div class="node">returned<br><span class="muted">已归还</span></div>
+      <span class="arrow">→ owner 上传 1~3 张</span>
+      <div class="node blue">handover</div>
+      <span class="arrow">→</span>
+      <div class="node">inspecting<br><span class="muted">验货中</span></div>
+      <span class="arrow">→ owner settle</span>
+      <div class="node green">settled</div>
+    </div>
+    <p class="muted" style="margin-top:8px;">照片须为 cloud:// 且路径含 owner 本人 openid（防引用他人文件）；写入 handoverPhotos[] 后自动转 inspecting；settle 页双方可预览。</p>
+  </div>
+
+  <div class="card">
+    <h2>③ 钱包四块 + 流水类型</h2>
+    <table>
+      <thead><tr><th>区域</th><th>来源</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>余额</td><td>walletSvc.get</td><td>可用余额（分）</td></tr>
+        <tr><td>冻结押金</td><td>walletSvc.get</td><td>租用中押金（depositFrozen）</td></tr>
+        <tr><td>租金收益</td><td>walletSvc.get</td><td>出租方累计租金</td></tr>
+        <tr><td>积分</td><td>walletSvc.get</td><td>碳积分</td></tr>
+        <tr><td>流水</td><td>walletSvc.transactions</td><td>充值 / 订单支付 / 订单收入 / 退款 / 押金冻结 / 押金退回 / 租金结算</td></tr>
+        <tr><td>模拟充值</td><td>walletSvc.recharge</td><td>1~100000 分/次，requestId 幂等；页面标注未接微信支付</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>④ 页面示意</h2>
+    <div class="phones">
+      <div class="phone">
+        <div class="nav">钱包</div>
+        <div class="screen">
+          <div class="pcard"><div class="row"><span>余额</span><span class="amount">¥100.00</span></div><div class="row"><span>冻结押金</span><span>¥200.00</span></div><div class="row"><span>租金收益</span><span>¥8.00</span></div><div class="row"><span>积分</span><span>120</span></div></div>
+          <div class="pcard"><div class="row"><span>模拟充值</span><span class="tag">未接微信支付</span></div><div class="btn">充值 10 元</div></div>
+          <div class="pcard"><div class="row"><span>充值</span><span class="amount">+¥10.00</span></div><div class="row"><span>押金冻结</span><span>-¥200.00</span></div></div>
+        </div>
+      </div>
+
+      <div class="phone">
+        <div class="nav">我的上架</div>
+        <div class="screen">
+          <div class="tabs"><span class="tab on">我发布的</span><span class="tab">我租的</span><span class="tab">我租出的</span></div>
+          <div class="pcard"><div class="row"><span>入门民谣吉他</span><span>押金冻结</span></div><div class="muted">押金 ¥200.00 · 租金 ¥8.00</div></div>
+          <div class="pcard"><div class="row"><span>降噪耳机</span><span>已结算</span></div><div class="muted">押金 ¥200.00 · 租金 ¥5.00</div></div>
+        </div>
+      </div>
+
+      <div class="phone">
+        <div class="nav">归还结算</div>
+        <div class="screen">
+          <div class="pcard"><div class="row"><span>租金</span><span>¥8.00</span></div><div class="row"><span>预计退还</span><span class="amount">¥192.00</span></div></div>
+          <div class="pcard"><b>验货照片</b><div style="margin-top:5px;"><span class="photo"></span><span class="photo"></span><span class="photo"></span></div></div>
+          <div class="btn">拍照验货（1~3 张）</div>
+          <div class="btn">确认结算</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>⑤ 用户部署（3 个函数）</h2>
+    <table>
+      <thead><tr><th>#</th><th>操作</th><th>成功标志</th></tr></thead>
+      <tbody>
+        <tr><td>25</td><td>重新部署 rentalSvc / walletSvc / orderSvc</td><td>三个函数更新时间均为刚才</td></tr>
+        <tr><td>26</td><td>钱包「模拟充值」10 元</td><td>余额 +10，流水出现「充值」</td></tr>
+        <tr><td>27</td><td>租用 → 归还 → 拍照验货 → 结算</td><td>状态变验货中，照片可预览</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>
+    <div>· 依据 TSK-M2-02@v1；A1 我的租用并入 my-items 三 tab（不改路由）；A2 walletSvc 6 个 action；A3 事务只用 doc 级。</div>
+    <div>· 不接真实支付；recharge 为开发期模拟，M5 前替换。</div>
+  </footer>
+</div>
+</body>
+</html>

@@ -60,6 +60,37 @@
   font-size: 26rpx;
 }
 
+.photos-card {
+  margin-top: 20rpx;
+  padding: 24rpx;
+}
+
+.tips-title {
+  font-size: 28rpx;
+  margin-bottom: 14rpx;
+}
+
+.photo-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -6rpx;
+}
+
+.photo {
+  width: 200rpx;
+  height: 200rpx;
+  margin: 6rpx;
+  border-radius: 10rpx;
+  background-color: #F5F4EA;
+}
+
+.handover-btn {
+  width: 100%;
+  height: 76rpx;
+  margin-top: 18rpx;
+  font-size: 26rpx;
+}
+
 .photo-tip .t-sub {
   margin-top: 6rpx;
   display: block;

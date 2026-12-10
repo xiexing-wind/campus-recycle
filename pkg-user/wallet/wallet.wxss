@@ -1,45 +1,137 @@
-/* 占位页样式：M0 统一占位 */
+/* 钱包：M2-2 */
 
-.ph {
+.board {
   display: flex;
-  flex-direction: column;
+  padding: 30rpx 0;
+}
+
+.board-cell {
+  flex: 1;
+  text-align: center;
+  border-right: 2rpx solid rgba(74, 74, 74, 0.08);
+}
+
+.board-cell:last-child {
+  border-right: none;
+}
+
+.board-num {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--c-text);
+  margin-bottom: 8rpx;
+}
+
+.recharge {
+  margin-top: 20rpx;
+  padding: 24rpx;
+}
+
+.recharge-head {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 140rpx 32rpx 60rpx;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.mock-tag {
+  padding: 4rpx 14rpx;
+  border-radius: 16rpx;
+  background-color: #FBEBD8;
+  color: #A9662A;
+  font-size: 20rpx;
+}
+
+.recharge-row {
+  display: flex;
+  align-items: center;
+}
+
+.recharge-input {
+  flex: 1;
+  height: 76rpx;
+  padding: 0 20rpx;
+  box-sizing: border-box;
+  border-radius: 12rpx;
+  background-color: #FAF8EC;
+  font-size: 28rpx;
+}
+
+.recharge-btn {
+  width: 160rpx;
+  height: 76rpx;
+  margin-left: 16rpx;
+  font-size: 26rpx;
+}
+
+.tip {
+  margin-top: 14rpx;
+}
+
+.txn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22rpx 24rpx;
+  margin-bottom: 12rpx;
+}
+
+.txn-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.txn-type {
+  font-size: 28rpx;
+  font-weight: 600;
+  margin-bottom: 6rpx;
+}
+
+.txn-amount {
+  font-size: 30rpx;
+  font-weight: 700;
+  margin-left: 16rpx;
+}
+
+.txn-amount.income {
+  color: var(--c-income, #E64340);
+}
+
+.txn-amount.expense {
+  color: var(--c-expense, #4CAF50);
+}
+
+.load-more {
+  padding: 24rpx 0 40rpx;
   text-align: center;
 }
 
-.ph-stage {
+.empty-mark {
+  width: 110rpx;
+  height: 110rpx;
   margin-bottom: 20rpx;
-  padding: 6rpx 20rpx;
-  border-radius: 20rpx;
-  background-color: var(--c-grass-light);
-  color: #3F5B2A;
-  font-size: 22rpx;
-}
-
-.ph-route {
-  margin-top: 16rpx;
-  font-size: 22rpx;
-  color: var(--c-text-sub);
-  font-family: monospace;
-}
-
-.ph-actions {
+  border-radius: 50%;
+  background-color: var(--c-cream);
   display: flex;
+  align-items: center;
   justify-content: center;
-  padding: 0 32rpx;
+  font-size: 48rpx;
 }
 
-.ph-actions .btn-ghost {
-  flex: 1;
-  margin-right: 20rpx;
+.retry-btn {
+  width: 60%;
+  margin-top: 28rpx;
+  font-size: 26rpx;
 }
 
-.ph-actions .btn-primary {
-  flex: 1;
+.skel-line {
+  height: 26rpx;
+  border-radius: 13rpx;
+  background-color: rgba(74, 74, 74, 0.08);
+  margin-bottom: 14rpx;
 }
 
-.ph-hover {
-  opacity: 0.7;
+.skel-line.short {
+  width: 50%;
+  margin-bottom: 0;
 }

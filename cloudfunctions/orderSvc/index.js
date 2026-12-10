@@ -266,12 +266,12 @@ async function transitionOrder(orderId, to, openid, reason) {
 
   const amount = Number(order.amount) || 0;
 
-  if (to === 'pending_meet') {
-    const err = await debitBuyer(order.buyerId, amount, orderId);
-    if (err) {
-      return err;
-    }
-  } else if (to === 'completed') {
+  // 支付分支：扣款 + 改状态 + 写流水放在同一事务（事务内只做 doc 级操作）
+  if (from === 'pending_pay' && to === 'pending_meet') {
+    return await payPendingOrder(order, openid, amount);
+  }
+
+  if (to === 'completed') {
     await creditSeller(order.sellerId, amount, orderId);
   } else if (to === 'cancelled' && from === 'pending_meet') {
     await refundBuyer(order.buyerId, amount, orderId);
@@ -293,6 +293,72 @@ async function transitionOrder(orderId, to, openid, reason) {
   }
 
   await writeAudit(openid, orderId, from, to);
+  return null;
+}
+
+/**
+ * 模拟支付：扣款 + 订单状态 + 流水 同事务（A3：事务内不 where，只 doc 级操作）
+ * @returns {Promise<object|null>} 失败返回 fail()，成功返回 null
+ */
+async function payPendingOrder(order, openid, amount) {
+  const orderId = order._id;
+  const wallet = amount > 0 ? await getWallet(order.buyerId) : null;
+  if (amount > 0 && (!wallet || (Number(wallet.balance) || 0) < amount)) {
+    return fail(3003, '余额不足，请先在钱包充值');
+  }
+  const now = db.serverDate();
+  const txnId = 't_' + orderId + '_order_pay';
+  try {
+    await db.runTransaction(async function (transaction) {
+      const oRes = await transaction.collection('orders').doc(orderId).get();
+      const current = oRes && oRes.data;
+      if (!current || current.status !== 'pending_pay') {
+        throw { code: 2004, msg: '订单状态已变化，请刷新后重试' };
+      }
+      if (amount > 0) {
+        const wRes = await transaction.collection('wallets').doc(wallet._id).get();
+        const w = wRes && wRes.data;
+        const balance = Number(w && w.balance) || 0;
+        if (!w || balance < amount) {
+          throw { code: 3003, msg: '余额不足，请先在钱包充值' };
+        }
+        await transaction.collection('wallets').doc(wallet._id).update({
+          data: { balance: balance - amount, updatedAt: now }
+        });
+      }
+      const baseTimeline = Array.isArray(current.timeline) ? current.timeline : [];
+      await transaction.collection('orders').doc(orderId).update({
+        data: {
+          status: 'pending_meet',
+          updatedAt: now,
+          timeline: baseTimeline.concat([{ status: 'pending_meet', at: new Date() }])
+        }
+      });
+      await transaction.collection('transactions').doc(txnId).set({
+        data: {
+          txnNo: genTxnNo(),
+          userId: order.buyerId,
+          type: 'order_pay',
+          direction: 'expense',
+          amount: amount,
+          balanceAfter: amount > 0 ? (Number(wallet.balance) || 0) - amount : 0,
+          refType: 'order',
+          refId: orderId,
+          status: 'success',
+          createdAt: now,
+          updatedAt: now,
+          deleted: false
+        }
+      });
+    });
+  } catch (err) {
+    if (err && err.code) {
+      return fail(err.code, err.msg || '支付失败');
+    }
+    console.warn('[orderSvc.pay] 事务失败：', (err && err.errMsg) || err);
+    return fail(4001, '支付失败，请稍后重试');
+  }
+  await writeAudit(openid, orderId, 'pending_pay', 'pending_meet');
   return null;
 }
 

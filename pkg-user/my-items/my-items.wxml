@@ -1,5 +1,16 @@
 <view class="page">
 
+  <!-- 三个 tab：我发布的 / 我租的 / 我租出的（不新增页面） -->
+  <view class="tabs">
+    <view
+      class="tab {{activeTab === item.key ? 'tab-on' : ''}}"
+      wx:for="{{tabs}}"
+      wx:key="key"
+      data-key="{{item.key}}"
+      bindtap="onTabTap"
+    >{{item.label}}</view>
+  </view>
+
   <block wx:if="{{state === 'loading'}}">
     <view class="card item" wx:for="{{[1,2,3]}}" wx:key="*this">
       <view class="thumb skel-thumb"></view>
@@ -23,29 +34,52 @@
   <block wx:elif="{{state === 'empty'}}">
     <view class="card">
       <view class="empty">
-        <view class="empty-mark">📦</view>
-        <text>还没有发布物品</text>
-        <text class="t-sub">把闲置挂出来，让它继续流转</text>
-        <button class="btn-primary empty-btn" bindtap="goPublish">去发布</button>
+        <view class="empty-mark">{{activeTab === 'mine' ? '📦' : '🧾'}}</view>
+        <text wx:if="{{activeTab === 'mine'}}">还没有发布物品</text>
+        <text wx:elif="{{activeTab === 'renter'}}">还没有租用记录</text>
+        <text wx:else>还没有出租记录</text>
+        <text class="t-sub">{{activeTab === 'mine' ? '把闲置挂出来，让它继续流转' : '去商品详情点「按次租」试试'}}</text>
+        <button wx:if="{{activeTab === 'mine'}}" class="btn-primary empty-btn" bindtap="goPublish">去发布</button>
       </view>
     </view>
   </block>
 
   <block wx:else>
-    <view class="card item" wx:for="{{items}}" wx:key="_id" data-id="{{item._id}}" bindtap="goDetail">
-      <view class="thumb">
-        <image wx:if="{{item.cover}}" class="cover" src="{{item.cover}}" mode="aspectFill"></image>
-        <text wx:else>{{item.coverMark}}</text>
-      </view>
-      <view class="body">
-        <view class="title">{{item.title}}</view>
-        <view class="t-sub">{{item.conditionText}}</view>
-        <view class="foot">
-          <text class="price">{{item.priceText}}</text>
-          <text class="status {{item.offShelf ? 'status-off' : ''}}">{{item.statusText}}</text>
+    <!-- 我发布的 -->
+    <block wx:if="{{activeTab === 'mine'}}">
+      <view class="card item" wx:for="{{items}}" wx:key="_id" data-id="{{item._id}}" bindtap="goDetail">
+        <view class="thumb">
+          <image wx:if="{{item.cover}}" class="cover" src="{{item.cover}}" mode="aspectFill"></image>
+          <text wx:else>{{item.coverMark}}</text>
+        </view>
+        <view class="body">
+          <view class="title">{{item.title}}</view>
+          <view class="t-sub">{{item.conditionText}}</view>
+          <view class="foot">
+            <text class="price">{{item.priceText}}</text>
+            <text class="status {{item.offShelf ? 'status-off' : ''}}">{{item.statusText}}</text>
+          </view>
         </view>
       </view>
-    </view>
+    </block>
+
+    <!-- 我租的 / 我租出的 -->
+    <block wx:else>
+      <view class="card item" wx:for="{{rentals}}" wx:key="_id" data-id="{{item._id}}" bindtap="goDetail">
+        <view class="thumb">
+          <image wx:if="{{item.cover}}" class="cover" src="{{item.cover}}" mode="aspectFill"></image>
+          <text wx:else>{{item.coverMark}}</text>
+        </view>
+        <view class="body">
+          <view class="title">{{item.title}}</view>
+          <view class="t-sub">押金 {{item.depositText}} · 租金 {{item.rentText}}</view>
+          <view class="foot">
+            <text class="time">{{item.timeText}}</text>
+            <text class="status {{item.done ? 'status-off' : ''}}">{{item.statusText}}</text>
+          </view>
+        </view>
+      </view>
+    </block>
 
     <view class="load-more t-sub">
       {{loadingMore ? '加载中…' : (hasMore ? '上拉加载更多' : '没有更多了')}}

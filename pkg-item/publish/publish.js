@@ -1,6 +1,7 @@
 const ENV = require('../../config/env');
 const { request } = require('../../utils/request');
 const { yuanToFen } = require('../../utils/format');
+const upload = require('../../utils/upload');
 
 let uidSeed = 0;
 
@@ -14,26 +15,6 @@ function parseYuan(text) {
     return null;
   }
   return yuanToFen(n);
-}
-
-// [需核实] compressImage 在部分基础库不可用，用 canIUse 兜底为原图
-function compressImage(src) {
-  return new Promise(function (resolve) {
-    if (!wx.canIUse || !wx.canIUse('compressImage')) {
-      resolve(src);
-      return;
-    }
-    wx.compressImage({
-      src: src,
-      quality: 80,
-      success: function (res) {
-        resolve(res.tempFilePath || src);
-      },
-      fail: function () {
-        resolve(src);
-      }
-    });
-  });
 }
 
 Page({
@@ -204,36 +185,25 @@ Page({
   },
 
   chooseImages(remain) {
-    wx.chooseMedia({
-      count: remain,
-      mediaType: ['image'],
-      sizeType: ['original'],
-      success: (res) => {
-        const files = res.tempFiles || [];
-        for (let i = 0; i < files.length; i += 1) {
-          const file = files[i];
-          if ((file.size || 0) > 5 * 1024 * 1024) {
-            wx.showToast({ title: '单张请小于 5MB', icon: 'none' });
-            continue;
-          }
-          uidSeed += 1;
-          const uid = 'img_' + uidSeed;
-          const seq = this.data.images.length + 1;
-          const images = this.data.images.concat([{
-            uid: uid,
-            seq: seq,
-            tempPath: file.tempFilePath,
-            fileID: '',
-            progress: 0,
-            status: 'pending'
-          }]);
-          this.setData({ images: images });
-          this.uploadByUid(uid);
-        }
-      },
-      fail: () => {
-        // 用户取消不提示
+    upload.chooseImages(remain).then((files) => {
+      for (let i = 0; i < files.length; i += 1) {
+        const file = files[i];
+        uidSeed += 1;
+        const uid = 'img_' + uidSeed;
+        const seq = this.data.images.length + 1;
+        const images = this.data.images.concat([{
+          uid: uid,
+          seq: seq,
+          tempPath: file.tempFilePath,
+          fileID: '',
+          progress: 0,
+          status: 'pending'
+        }]);
+        this.setData({ images: images });
+        this.uploadByUid(uid);
       }
+    }).catch(() => {
+      // 用户取消不提示
     });
   },
 
@@ -259,25 +229,19 @@ Page({
     }
     this.patchImage(uid, { status: 'uploading', progress: 0 });
 
-    compressImage(img.tempPath).then((filePath) => {
-      const cloudPath = 'items/' + this.data.selfOpenid + '/' + Date.now() + '_' + img.seq + '.jpg';
-      const task = wx.cloud.uploadFile({
-        cloudPath: cloudPath,
-        filePath: filePath
-      });
-      // [需核实] onProgressUpdate 在低版本基础库可能不存在，用 canIUse 兜底
-      if (task && task.onProgressUpdate && wx.canIUse && wx.canIUse('cloud.uploadFile')) {
-        task.onProgressUpdate((res) => {
-          this.patchImage(uid, { progress: res.progress || 0 });
-        });
+    upload.uploadOne({
+      filePath: img.tempPath,
+      pathPrefix: 'items',
+      index: img.seq,
+      onProgress: (percent) => {
+        this.patchImage(uid, { progress: percent });
       }
-      task.then((res) => {
-        this.patchImage(uid, { fileID: res.fileID, status: 'done', progress: 100 });
-      }).catch((err) => {
-        console.warn('[publish] 图片上传失败：', (err && err.errMsg) || err);
-        this.patchImage(uid, { status: 'fail', progress: 0 });
-        wx.showToast({ title: '上传失败，可点重试', icon: 'none' });
-      });
+    }).then((res) => {
+      this.patchImage(uid, { fileID: res.fileID, status: 'done', progress: 100 });
+    }).catch((err) => {
+      console.warn('[publish] 图片上传失败：', (err && err.msg) || err);
+      this.patchImage(uid, { status: 'fail', progress: 0 });
+      wx.showToast({ title: '上传失败，可点重试', icon: 'none' });
     });
   },
 

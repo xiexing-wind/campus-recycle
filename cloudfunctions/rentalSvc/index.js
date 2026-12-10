@@ -1,9 +1,9 @@
 // cloudfunctions/rentalSvc/index.js
-// [M2-1] 租用 / 拼货闭环：detail / create / start / end / settle / cancel / dispute（7 个 action）。
-// 字段严格照 6.2 rentals：rentalNo/itemId/ownerId/renterId/depositAmount/rentAmount/chargeMode/
-// status/usageLogs/handoverPhotos/settleDetail + 通用字段，不自创字段。
-// 押金记账：wallets.depositFrozen 冻结/解冻，资金写入口只在本函数内（幂等键 rentalId+type）。
-// 计费规则 [假设·A 裁定]：per_use = pricePerUse；per_day = ceil(小时/24) * pricePerDay，不足 1 天按 1 天。
+// [M2-2] 租用 / 拼货闭环：9 个 action（detail/create/start/end/settle/cancel/dispute/handover/list）。
+// 字段严格照 6.2 rentals，不自创字段。
+// 事务约束（云开发）：db.runTransaction 内只做 doc 级 get/update/set，禁止 where 查询。
+// 押金：wallets.depositFrozen 冻结/解冻，资金仅本函数写；幂等键 rentalId+type。
+// 计费 [假设·A 裁定]：per_use = pricePerUse；per_day = ceil(小时/24) × pricePerDay，不足 1 天按 1 天。
 // 信用门槛 [假设·A 裁定]：users.creditScore >= 60。
 
 const cloud = require('wx-server-sdk');
@@ -15,15 +15,17 @@ const _ = db.command;
 
 const ACTIONS = {
   detail: { params: { rentalId: 'string', itemId: 'string' }, todo: 'M2-1 已实装：单据/物品可租聚合' },
-  create: { params: { itemId: 'string!', chargeMode: 'string!' }, todo: 'M2-1 已实装：冻结押金 + 生成单据' },
+  create: { params: { itemId: 'string!', chargeMode: 'string!' }, todo: 'M2-2 事务化：冻结押金 + 写单据同生共死' },
   start: { params: { rentalId: 'string!' }, todo: 'M2-1 已实装：开始使用' },
   end: { params: { rentalId: 'string!' }, todo: 'M2-1 已实装：结束使用并计费' },
-  settle: { params: { rentalId: 'string!' }, todo: 'M2-1 已实装：验货 + 结算' },
-  cancel: { params: { rentalId: 'string!' }, todo: 'M2-1 新增：未取用取消，押金退回' },
-  dispute: { params: { rentalId: 'string!', reason: 'string' }, todo: 'M2-1 已实装：申请平台介入' }
+  settle: { params: { rentalId: 'string!' }, todo: 'M2-2 事务化：验货结算 + 押金解冻' },
+  cancel: { params: { rentalId: 'string!' }, todo: 'M2-2 事务化：未取用取消，押金全额退回' },
+  dispute: { params: { rentalId: 'string!', reason: 'string' }, todo: 'M2-1 已实装：申请平台介入' },
+  handover: { params: { rentalId: 'string!', photos: 'array!' }, todo: 'M2-2 新增：归还验货拍照，自动转 inspecting' },
+  list: { params: { role: 'string!', status: 'string', page: 'number', pageSize: 'number' }, todo: 'M2-2 新增：我的租用/租出列表' }
 };
 
-// 7 条合法流转（其余一律 2003；已达 settled/cancelled → 2004）
+// 7 条合法流转（其余 2003；终态 2004）
 const TRANSITIONS = [
   { from: 'deposit_frozen', to: 'using', role: 'renter' },
   { from: 'using', to: 'returned', role: 'renter' },
@@ -37,7 +39,7 @@ const TRANSITIONS = [
 const RENTAL_STATUS = ['deposit_frozen', 'using', 'returned', 'inspecting', 'settled', 'disputed', 'cancelled'];
 const CHARGE_MODES = ['per_use', 'per_day'];
 const CREDIT_MIN = 60;
-const DAY_MS = 24 * 60 * 60 * 1000;
+const ACTIVE_STATUSES = ['deposit_frozen', 'using', 'returned', 'inspecting', 'disputed'];
 
 // 单据返回字段白名单（不含 ownerId/renterId 与任何 openid）
 const RENTAL_FIELDS = [
@@ -66,7 +68,9 @@ function validate(params, rules) {
       if (required) return fail(2001, '缺少参数：' + key);
       continue;
     }
+    if (type === 'array' && !Array.isArray(val)) return fail(2001, '参数类型错误：' + key);
     if (type === 'string' && typeof val !== 'string') return fail(2001, '参数类型错误：' + key);
+    if (type === 'number' && typeof val !== 'number') return fail(2001, '参数类型错误：' + key);
   }
   return null;
 }
@@ -81,8 +85,8 @@ function genRentalNo() {
   return 'RNT' + stamp + ('000' + Math.floor(Math.random() * 10000)).slice(-4);
 }
 
-function genTxnNo() {
-  return 'TXN' + Date.now() + ('00' + Math.floor(Math.random() * 100)).slice(-2);
+function genId(prefix) {
+  return prefix + '_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
 }
 
 function toIso(value) {
@@ -106,6 +110,7 @@ function pickRental(rental) {
   out.usageLogs = logs.map(function (log) {
     return { startAt: toIso(log.startAt), endAt: toIso(log.endAt), amount: Number(log.amount) || 0 };
   });
+  out.handoverPhotos = Array.isArray(rental.handoverPhotos) ? rental.handoverPhotos.slice(0, 3) : [];
   out.settleDetail = rental.settleDetail || null;
   return out;
 }
@@ -131,7 +136,6 @@ async function getCredit(openid) {
   return user ? Number(user.creditScore) || 0 : 0;
 }
 
-/** 用户短名（只给首字，不返回 id） */
 async function shortName(openid) {
   if (!openid) {
     return '友';
@@ -139,37 +143,42 @@ async function shortName(openid) {
   try {
     const res = await db.collection('users').where({ _openid: openid }).limit(1).get();
     const user = res.data && res.data[0];
-    if (!user) {
-      return '友';
-    }
-    return String(user.nickName || '微').charAt(0);
+    return user ? String(user.nickName || '微').charAt(0) : '友';
   } catch (err) {
     return '友';
   }
 }
 
-async function writeTxn(userId, type, direction, amount, balanceAfter, rentalId) {
+/**
+ * 流水：事务内用 transaction 的 doc.set（幂等文档 ID = t_{rentalId}_{type}）；
+ * 事务外保留查重写入口（历史路径）。
+ */
+async function writeTxn(userId, type, direction, amount, balanceAfter, rentalId, transaction) {
+  const now = db.serverDate();
+  const data = {
+    txnNo: 'TXN' + Date.now() + ('00' + Math.floor(Math.random() * 100)).slice(-2),
+    userId: userId,
+    type: type,
+    direction: direction,
+    amount: amount,
+    balanceAfter: balanceAfter,
+    refType: 'rental',
+    refId: rentalId,
+    status: 'success',
+    createdAt: now,
+    updatedAt: now,
+    deleted: false
+  };
+  if (transaction) {
+    // 幂等：同一单据同一类型只有一条流水
+    await transaction.collection('transactions').doc('t_' + rentalId + '_' + type).set({ data: data });
+    return;
+  }
   const exists = await db.collection('transactions').where({ refId: rentalId, type: type }).limit(1).get();
   if (exists.data && exists.data.length > 0) {
     return;
   }
-  const now = db.serverDate();
-  await db.collection('transactions').add({
-    data: {
-      txnNo: genTxnNo(),
-      userId: userId,
-      type: type,
-      direction: direction,
-      amount: amount,
-      balanceAfter: balanceAfter,
-      refType: 'rental',
-      refId: rentalId,
-      status: 'success',
-      createdAt: now,
-      updatedAt: now,
-      deleted: false
-    }
-  });
+  await db.collection('transactions').add({ data: data });
 }
 
 async function writeAudit(openid, rentalId, before, after) {
@@ -194,7 +203,6 @@ async function writeAudit(openid, rentalId, before, after) {
   }
 }
 
-/** 计费：per_use 固定；per_day 不足 1 天按 1 天（[假设·A 裁定]） */
 function calcRent(logs, rentConfig, chargeMode) {
   const cfg = rentConfig || {};
   if (chargeMode === 'per_use') {
@@ -215,20 +223,15 @@ function calcRent(logs, rentConfig, chargeMode) {
   return total;
 }
 
-/**
- * 状态流转唯一入口：白名单外 2003；已达终态 2004
- * @returns {Promise<object|null>} 失败返回 fail()，成功返回 null
- */
+/** 状态流转唯一入口（事务外使用；事务场景由事务内条件更新兜底） */
 async function transitionRental(rental, to, openid) {
   const from = rental.status;
   if (from === to) {
     return fail(2004, '单据已是该状态');
   }
-  const terminal = ['settled', 'cancelled'];
-  if (terminal.indexOf(from) >= 0) {
+  if (['settled', 'cancelled'].indexOf(from) >= 0) {
     return fail(2004, '单据已结束');
   }
-
   let rule = null;
   for (let i = 0; i < TRANSITIONS.length; i += 1) {
     if (TRANSITIONS[i].from === from && TRANSITIONS[i].to === to) {
@@ -248,7 +251,6 @@ async function transitionRental(rental, to, openid) {
   if (rule.role === 'both' && openid !== rental.ownerId && openid !== rental.renterId) {
     return fail(1002, '无权操作该单据');
   }
-
   const now = db.serverDate();
   const updated = await db.collection('rentals').where({ _id: rental._id, status: from }).update({
     data: { status: to, updatedAt: now }
@@ -299,7 +301,7 @@ async function detailRental(event, openid) {
   const images = Array.isArray(item.images) ? item.images : [];
   const active = await db.collection('rentals').where({
     itemId: item._id,
-    status: _.in(['deposit_frozen', 'using', 'returned', 'inspecting', 'disputed'])
+    status: _.in(ACTIVE_STATUSES)
   }).limit(1).get();
 
   return ok({
@@ -355,7 +357,7 @@ async function createRental(event, openid) {
 
   const active = await db.collection('rentals').where({
     itemId: item._id,
-    status: _.in(['deposit_frozen', 'using', 'returned', 'inspecting', 'disputed'])
+    status: _.in(ACTIVE_STATUSES)
   }).limit(1).get();
   if (active.data && active.data.length > 0) {
     return fail(2004, '该物品已有进行中的租用单');
@@ -367,42 +369,56 @@ async function createRental(event, openid) {
   }
 
   const now = db.serverDate();
+  const rentalId = genId('rnt');
   const rentalNo = genRentalNo();
-  // 先建单（拿到 rentalId 作为流水幂等键），再条件冻结押金；冻结失败则把单据置为 cancelled
-  const added = await db.collection('rentals').add({
-    data: {
-      rentalNo: rentalNo,
-      itemId: item._id,
-      ownerId: item.sellerId,
-      renterId: openid,
-      depositAmount: deposit,
-      rentAmount: chargeMode === 'per_use' ? (Number(cfg.pricePerUse) || 0) : 0,
-      chargeMode: chargeMode,
-      status: 'deposit_frozen',
-      usageLogs: [],
-      handoverPhotos: [],
-      settleDetail: null,
-      createdAt: now,
-      updatedAt: now,
-      deleted: false
-    }
-  });
+  const balance = Number(wallet.balance) || 0;
+  const depositFrozen = Number(wallet.depositFrozen) || 0;
+  const rentalDoc = {
+    rentalNo: rentalNo,
+    itemId: item._id,
+    ownerId: item.sellerId,
+    renterId: openid,
+    depositAmount: deposit,
+    rentAmount: chargeMode === 'per_use' ? (Number(cfg.pricePerUse) || 0) : 0,
+    chargeMode: chargeMode,
+    status: 'deposit_frozen',
+    usageLogs: [],
+    handoverPhotos: [],
+    settleDetail: null,
+    createdAt: now,
+    updatedAt: now,
+    deleted: false
+  };
 
-  const frozen = await db.collection('wallets').where({
-    userId: openid,
-    balance: _.gte(deposit)
-  }).update({
-    data: { balance: _.inc(-deposit), depositFrozen: _.inc(deposit), updatedAt: db.serverDate() }
-  });
-  if (!frozen || !frozen.stats || frozen.stats.updated === 0) {
-    await db.collection('rentals').doc(added._id).update({
-      data: { status: 'cancelled', updatedAt: db.serverDate() }
+  // 事务：钱包扣减 + 单据写入 + 流水同生共死；事务内只做 doc 级操作，绝不 where
+  try {
+    await db.runTransaction(async function (transaction) {
+      // 二次校验：重新读钱包余额
+      const wRes = await transaction.collection('wallets').doc(wallet._id).get();
+      const w = wRes && wRes.data;
+      const current = Number(w && w.balance) || 0;
+      if (!w || current < deposit) {
+        throw { code: 3003, msg: '余额不足，无法冻结押金' };
+      }
+      await transaction.collection('wallets').doc(wallet._id).update({
+        data: {
+          balance: current - deposit,
+          depositFrozen: (Number(w.depositFrozen) || 0) + deposit,
+          updatedAt: now
+        }
+      });
+      await transaction.collection('rentals').doc(rentalId).set({ data: rentalDoc });
+      await writeTxn(openid, 'deposit_freeze', 'expense', deposit, current - deposit, rentalId, transaction);
     });
-    return fail(3003, '余额不足，无法冻结押金');
+  } catch (err) {
+    if (err && err.code) {
+      return fail(err.code, err.msg || '租用创建失败');
+    }
+    console.warn('[rentalSvc.create] 事务失败：', (err && err.errMsg) || err);
+    return fail(4001, '租用创建失败，请稍后重试');
   }
 
-  await writeTxn(openid, 'deposit_freeze', 'expense', deposit, (Number(wallet.balance) || 0) - deposit, added._id);
-  return ok({ rentalId: added._id, rentalNo: rentalNo, depositAmount: deposit });
+  return ok({ rentalId: rentalId, rentalNo: rentalNo, depositAmount: deposit });
 }
 
 async function startRental(event, openid) {
@@ -441,7 +457,6 @@ async function endRental(event, openid) {
     logs.push({ startAt: null, endAt: new Date(), amount: 0 });
   }
   const last = logs[logs.length - 1];
-  const lastIndex = logs.length - 1;
   last.endAt = new Date();
   if (rental.chargeMode === 'per_use') {
     last.amount = Number(cfg.pricePerUse) || 0;
@@ -461,6 +476,43 @@ async function endRental(event, openid) {
   return ok({ rentalId: rental._id, status: 'returned', rentAmount: total });
 }
 
+/** 验货拍照：仅 owner、仅 returned；photos 必须含 owner 本人 openid 路径 */
+async function handoverRental(event, openid) {
+  const rental = await getRental(event.rentalId);
+  if (!rental) {
+    return fail(2002, '租用单不存在');
+  }
+  if (rental.ownerId !== openid) {
+    return fail(1002, '只有出租方可以验货拍照');
+  }
+  if (rental.status !== 'returned') {
+    return fail(2003, '当前状态不允许验货拍照');
+  }
+  const photos = Array.isArray(event.photos) ? event.photos : [];
+  if (photos.length < 1 || photos.length > 3) {
+    return fail(2001, '请上传 1~3 张验货照片');
+  }
+  const rejected = [];
+  for (let i = 0; i < photos.length; i += 1) {
+    const p = photos[i];
+    if (typeof p !== 'string' || p.indexOf('cloud://') !== 0 || p.indexOf('/' + openid + '/') < 0) {
+      rejected.push(p);
+    }
+  }
+  if (rejected.length > 0) {
+    return fail(1002, '照片路径不合法或不属于当前用户', { rejected: rejected });
+  }
+
+  await db.collection('rentals').doc(rental._id).update({
+    data: { handoverPhotos: photos.slice(0, 3), updatedAt: db.serverDate() }
+  });
+  const err = await transitionRental(rental, 'inspecting', openid);
+  if (err) {
+    return err;
+  }
+  return ok({ rentalId: rental._id, status: 'inspecting', photos: photos.slice(0, 3) });
+}
+
 async function settleRental(event, openid) {
   let rental = await getRental(event.rentalId);
   if (!rental) {
@@ -470,7 +522,6 @@ async function settleRental(event, openid) {
     return fail(2004, '单据已结算');
   }
 
-  // returned → inspecting（owner 验货），再 inspecting → settled
   if (rental.status === 'returned') {
     const err = await transitionRental(rental, 'inspecting', openid);
     if (err) {
@@ -478,7 +529,6 @@ async function settleRental(event, openid) {
     }
     rental = await getRental(event.rentalId);
   }
-
   if (rental.status !== 'inspecting' && rental.status !== 'disputed') {
     return fail(2003, '当前状态不允许结算');
   }
@@ -494,38 +544,20 @@ async function settleRental(event, openid) {
   if (rent === 0) {
     rent = calcRent(logs, cfg, rental.chargeMode);
   }
-  // 扣款不超过押金 [假设·A 裁定]
   const charged = Math.min(rent, deposit);
   const refund = deposit - charged;
-
-  const err = await transitionRental(rental, 'settled', openid);
-  if (err) {
-    return err;
-  }
+  const settleDetail = { rentIncome: charged, depositRefund: refund, platformFee: 0 };
 
   const renterWallet = await getWallet(rental.renterId);
-  if (renterWallet) {
-    await db.collection('wallets').doc(renterWallet._id).update({
-      data: {
-        depositFrozen: _.inc(-deposit),
-        balance: _.inc(refund),
-        updatedAt: db.serverDate()
-      }
-    });
-  }
-  const ownerWallet = await getWallet(rental.ownerId);
-  if (ownerWallet) {
-    await db.collection('wallets').doc(ownerWallet._id).update({
-      data: { rentIncome: _.inc(charged), updatedAt: db.serverDate() }
-    });
-  } else {
+  let ownerWallet = await getWallet(rental.ownerId);
+  if (!ownerWallet) {
     const now = db.serverDate();
-    await db.collection('wallets').add({
+    const added = await db.collection('wallets').add({
       data: {
         userId: rental.ownerId,
         balance: 0,
         depositFrozen: 0,
-        rentIncome: charged,
+        rentIncome: 0,
         points: 0,
         growth: 0,
         createdAt: now,
@@ -533,16 +565,54 @@ async function settleRental(event, openid) {
         deleted: false
       }
     });
+    ownerWallet = { _id: added._id, balance: 0, depositFrozen: 0, rentIncome: 0 };
   }
 
-  const settleDetail = { rentIncome: charged, depositRefund: refund, platformFee: 0 };
-  await db.collection('rentals').doc(rental._id).update({
-    data: { settleDetail: settleDetail, updatedAt: db.serverDate() }
-  });
+  const now = db.serverDate();
+  try {
+    await db.runTransaction(async function (transaction) {
+      // 二次校验单据状态（事务内只读 doc）
+      const rRes = await transaction.collection('rentals').doc(rental._id).get();
+      const r = rRes && rRes.data;
+      if (!r || (r.status !== 'inspecting' && r.status !== 'disputed')) {
+        throw { code: 2004, msg: '单据状态已变化，请刷新后重试' };
+      }
+      if (renterWallet) {
+        const wRes = await transaction.collection('wallets').doc(renterWallet._id).get();
+        const w = wRes && wRes.data;
+        if (w) {
+          await transaction.collection('wallets').doc(renterWallet._id).update({
+            data: {
+              depositFrozen: Math.max(0, (Number(w.depositFrozen) || 0) - deposit),
+              balance: (Number(w.balance) || 0) + refund,
+              updatedAt: now
+            }
+          });
+        }
+      }
+      const oRes = await transaction.collection('wallets').doc(ownerWallet._id).get();
+      const ow = oRes && oRes.data;
+      await transaction.collection('wallets').doc(ownerWallet._id).update({
+        data: {
+          rentIncome: (Number(ow && ow.rentIncome) || 0) + charged,
+          updatedAt: now
+        }
+      });
+      await transaction.collection('rentals').doc(rental._id).update({
+        data: { status: 'settled', settleDetail: settleDetail, updatedAt: now }
+      });
+      await writeTxn(rental.renterId, 'deposit_refund', 'income', refund, (Number(renterWallet && renterWallet.balance) || 0) + refund, rental._id, transaction);
+      await writeTxn(rental.ownerId, 'rent_settle', 'income', charged, (Number(ownerWallet.rentIncome) || 0) + charged, rental._id, transaction);
+    });
+  } catch (err) {
+    if (err && err.code) {
+      return fail(err.code, err.msg || '结算失败');
+    }
+    console.warn('[rentalSvc.settle] 事务失败：', (err && err.errMsg) || err);
+    return fail(4001, '结算失败，请稍后重试');
+  }
 
-  await writeTxn(rental.renterId, 'deposit_refund', 'income', refund, (Number(renterWallet && renterWallet.balance) || 0) + refund, rental._id);
-  await writeTxn(rental.ownerId, 'rent_settle', 'income', charged, 0, rental._id);
-
+  await writeAudit(openid, rental._id, rental.status, 'settled');
   return ok({ rentalId: rental._id, status: 'settled', settleDetail: settleDetail });
 }
 
@@ -551,22 +621,50 @@ async function cancelRental(event, openid) {
   if (!rental) {
     return fail(2002, '租用单不存在');
   }
-  const err = await transitionRental(rental, 'cancelled', openid);
-  if (err) {
-    return err;
+  if (rental.status !== 'deposit_frozen') {
+    return fail(rental.status === 'cancelled' ? 2004 : 2003, rental.status === 'cancelled' ? '单据已取消' : '当前状态不允许取消');
+  }
+  if (rental.renterId !== openid) {
+    return fail(1002, '只有租用方可以取消');
   }
   const deposit = Number(rental.depositAmount) || 0;
   const wallet = await getWallet(rental.renterId);
-  if (wallet) {
-    await db.collection('wallets').doc(wallet._id).update({
-      data: {
-        depositFrozen: _.inc(-deposit),
-        balance: _.inc(deposit),
-        updatedAt: db.serverDate()
-      }
-    });
+  if (!wallet) {
+    return fail(4001, '钱包不存在，无法退回押金');
   }
-  await writeTxn(rental.renterId, 'deposit_refund', 'income', deposit, (Number(wallet && wallet.balance) || 0) + deposit, rental._id);
+  const now = db.serverDate();
+  try {
+    await db.runTransaction(async function (transaction) {
+      const rRes = await transaction.collection('rentals').doc(rental._id).get();
+      const r = rRes && rRes.data;
+      if (!r || r.status !== 'deposit_frozen') {
+        throw { code: 2004, msg: '单据状态已变化，请刷新后重试' };
+      }
+      const wRes = await transaction.collection('wallets').doc(wallet._id).get();
+      const w = wRes && wRes.data;
+      if (w) {
+        await transaction.collection('wallets').doc(wallet._id).update({
+          data: {
+            depositFrozen: Math.max(0, (Number(w.depositFrozen) || 0) - deposit),
+            balance: (Number(w.balance) || 0) + deposit,
+            updatedAt: now
+          }
+        });
+      }
+      await transaction.collection('rentals').doc(rental._id).update({
+        data: { status: 'cancelled', updatedAt: now }
+      });
+      await writeTxn(openid, 'deposit_refund', 'income', deposit, (Number(wallet.balance) || 0) + deposit, rental._id, transaction);
+    });
+  } catch (err) {
+    if (err && err.code) {
+      return fail(err.code, err.msg || '取消失败');
+    }
+    console.warn('[rentalSvc.cancel] 事务失败：', (err && err.errMsg) || err);
+    return fail(4001, '取消失败，请稍后重试');
+  }
+
+  await writeAudit(openid, rental._id, 'deposit_frozen', 'cancelled');
   return ok({ rentalId: rental._id, status: 'cancelled' });
 }
 
@@ -596,10 +694,47 @@ async function disputeRental(event, openid) {
         deleted: false
       }
     });
-  } catch (err) {
-    console.warn('[rentalSvc.dispute] 举报记录写入失败（不阻断）：', (err && err.errMsg) || err);
+  } catch (err2) {
+    console.warn('[rentalSvc.dispute] 举报记录写入失败（不阻断）：', (err2 && err2.errMsg) || err2);
   }
   return ok({ rentalId: rental._id, status: 'disputed' });
+}
+
+async function listRentals(event, openid) {
+  const role = event.role === 'owner' ? 'owner' : 'renter';
+  const page = Math.max(1, parseInt(event.page, 10) || 1);
+  const pageSize = Math.min(20, Math.max(1, parseInt(event.pageSize, 10) || 20));
+  const where = { deleted: _.neq(true) };
+  if (role === 'owner') {
+    where.ownerId = openid;
+  } else {
+    where.renterId = openid;
+  }
+  if (event.status && RENTAL_STATUS.indexOf(event.status) >= 0) {
+    where.status = event.status;
+  }
+  const coll = db.collection('rentals');
+  const results = await Promise.all([
+    coll.where(where).count(),
+    coll.where(where).orderBy('createdAt', 'desc').skip((page - 1) * pageSize).limit(pageSize).get()
+  ]);
+  const total = results[0].total;
+  const rentals = results[1].data || [];
+  const items = [];
+  for (let i = 0; i < rentals.length; i += 1) {
+    const rental = rentals[i];
+    const item = await getItem(rental.itemId);
+    const images = item && Array.isArray(item.images) ? item.images : [];
+    items.push({
+      rental: pickRental(rental),
+      item: {
+        itemId: rental.itemId,
+        title: item ? item.title : '',
+        image: images.length > 0 ? images[0] : ''
+      }
+    });
+  }
+  return { items: items, total: total, hasMore: page * pageSize < total, page: page, pageSize: pageSize, role: role };
 }
 
 exports.main = async (event) => {
@@ -637,6 +772,12 @@ exports.main = async (event) => {
     }
     if (action === 'dispute') {
       return await disputeRental(event, openid);
+    }
+    if (action === 'handover') {
+      return await handoverRental(event, openid);
+    }
+    if (action === 'list') {
+      return ok(await listRentals(event, openid));
     }
   } catch (err) {
     console.warn('[rentalSvc.' + action + '] 失败：', (err && err.errMsg) || err);

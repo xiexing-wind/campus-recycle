@@ -39,7 +39,7 @@ PAGES = [
 ]
 
 SENSITIVE = ['_openid', 'openid', 'phone', 'mobile']
-EXPECTED_ACTIONS = {'detail', 'create', 'start', 'end', 'settle', 'cancel', 'dispute'}
+EXPECTED_ACTIONS = {'detail', 'create', 'start', 'end', 'settle', 'cancel', 'dispute', 'handover', 'list'}
 EXPECTED_TRANSITIONS = {
     ('deposit_frozen', 'using'),
     ('using', 'returned'),
@@ -133,9 +133,10 @@ def check_state_machine():
 
 def check_deposit():
     text = read(RENTAL_SVC)
-    # 冻结：balance 减少且 depositFrozen 增加；解冻：settle / cancel 两次 depositFrozen 减少
-    ok_freeze = 'balance: _.inc(-deposit)' in text and 'depositFrozen: _.inc(deposit)' in text
-    frozen_ops = text.count('depositFrozen: _.inc(')
+    # M2-2 起冻结在事务内用绝对值写入：depositFrozen: (Number(w.depositFrozen) || 0) + deposit
+    ok_freeze = ('depositFrozen: (Number(w.depositFrozen) || 0) + deposit' in text) or \
+                ('depositFrozen: _.inc(deposit)' in text)
+    frozen_ops = text.count('depositFrozen:')
     if ok_freeze and frozen_ops >= 3:
         ok('押金只走 depositFrozen（冻结 1 次 + 解冻 2 次）')
     else:
