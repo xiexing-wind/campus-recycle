@@ -25,6 +25,7 @@ Page({
     modeText: '',
     rentText: '',
     canBuy: false,
+    canRent: false,
     buyTradeMode: 'buy'
   },
 
@@ -68,6 +69,7 @@ Page({
           modeText: modes.map(function (m) { return TRADE_MODE_LABEL[m] || ''; }).filter(Boolean).join(' / '),
           rentText: rentText,
           canBuy: modes.indexOf('buy') >= 0 || modes.indexOf('barter') >= 0,
+          canRent: modes.indexOf('rent') >= 0,
           buyTradeMode: modes.indexOf('buy') >= 0 ? 'buy' : 'barter'
         });
       })
@@ -115,6 +117,11 @@ Page({
     wx.navigateTo({
       url: '/pkg-trade/order-confirm/order-confirm?itemId=' + this.data.id + '&tradeMode=' + this.data.buyTradeMode
     });
+  },
+
+  // M2-1：按次租 / 拼货入口（仅当物品支持 rent）
+  onRent() {
+    wx.navigateTo({ url: '/pkg-trade/rental-create/rental-create?itemId=' + this.data.id });
   },
 
   onContact() {

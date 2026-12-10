@@ -1,13 +1,47 @@
 <view class="page">
-  <view class="ph">
-    <view class="ph-stage">{{stage}}</view>
-    <view class="t-title">{{title}}</view>
-    <view class="t-sub">本页待 {{stage}} 实现</view>
-    <view class="ph-route">路由 {{route}}</view>
-  </view>
 
-  <view class="ph-actions">
-    <navigator class="btn-ghost" open-type="navigateBack" hover-class="ph-hover">返回</navigator>
-    <navigator class="btn-primary" url="/pages/index/index" open-type="switchTab">回首页</navigator>
-  </view>
+  <block wx:if="{{state === 'loading'}}">
+    <view class="card"><view class="skel-line"></view><view class="skel-line short"></view></view>
+  </block>
+
+  <block wx:elif="{{state === 'error'}}">
+    <view class="card"><view class="empty">
+      <text>加载失败</text>
+      <button class="btn-ghost retry-btn" bindtap="onRetry">重试</button>
+    </view></view>
+  </block>
+
+  <block wx:else>
+    <view class="card head">
+      <view class="status-big">{{statusText}}</view>
+      <view class="t-sub">{{role === 'owner' ? '我是出租方' : '我是租用方'}} · {{rental.chargeMode === 'per_day' ? '按天计费' : '按次计费'}}</view>
+      <view class="fee-row">
+        <text>押金 {{depositText}}</text>
+        <text>当前租金 {{rentText}}</text>
+      </view>
+    </view>
+
+    <view class="card logs">
+      <view class="t-title logs-title">使用记录</view>
+      <view wx:if="{{usage.length === 0}}" class="t-sub">还没有使用记录，点「开始使用」后计时。</view>
+      <view class="log" wx:for="{{usage}}" wx:key="index">
+        <view class="log-index">第 {{item.index}} 次</view>
+        <view class="log-body">
+          <view>{{item.startText}} → {{item.endText}}</view>
+          <view class="log-amount">{{item.amountText}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card tips">
+      <view class="t-sub">按天计费不足 1 天按 1 天；归还后由出租方验货结算，押金扣除租金后原路退回。</view>
+    </view>
+
+    <view class="actions">
+      <button wx:if="{{canStart}}" class="btn-primary act" bindtap="onStart" disabled="{{acting}}">开始使用</button>
+      <button wx:if="{{canEnd}}" class="btn-primary act" bindtap="onEnd" disabled="{{acting}}">结束使用</button>
+      <button wx:if="{{rental.status === 'returned' || rental.status === 'inspecting' || rental.status === 'disputed'}}" class="btn-ghost act" bindtap="goSettle">去结算</button>
+    </view>
+  </block>
+
 </view>

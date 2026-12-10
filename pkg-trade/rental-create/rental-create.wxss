@@ -1,45 +1,133 @@
-/* 占位页样式：M0 统一占位 */
+/* 拼货下单：M2-1 */
 
-.ph {
+.goods {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  padding: 20rpx;
+}
+
+.thumb {
+  width: 150rpx;
+  height: 150rpx;
+  flex-shrink: 0;
+  border-radius: 12rpx;
+  background-color: var(--c-baby-blue);
+  color: #2F4A55;
+  font-size: 48rpx;
+  display: flex;
   align-items: center;
   justify-content: center;
-  padding: 140rpx 32rpx 60rpx;
+  overflow: hidden;
+}
+
+.cover {
+  width: 150rpx;
+  height: 150rpx;
+}
+
+.body {
+  flex: 1;
+  margin-left: 18rpx;
+  min-width: 0;
+}
+
+.title {
+  font-size: 28rpx;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+}
+
+.fee {
+  margin-top: 20rpx;
+  padding: 4rpx 24rpx;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 0;
+  border-bottom: 2rpx solid rgba(74, 74, 74, 0.06);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.label {
+  font-size: 26rpx;
+  color: var(--c-text-sub);
+}
+
+.value {
+  font-size: 28rpx;
+}
+
+.value.bad {
+  color: #B0433C;
+  font-weight: 600;
+}
+
+.section-title {
+  font-size: 28rpx;
+  margin-bottom: 16rpx;
+}
+
+.modes {
+  display: flex;
+}
+
+.mode {
+  flex: 1;
+  margin-right: 16rpx;
+  padding: 20rpx;
+  border-radius: 12rpx;
+  border: 2rpx solid rgba(74, 74, 74, 0.12);
   text-align: center;
 }
 
-.ph-stage {
-  margin-bottom: 20rpx;
-  padding: 6rpx 20rpx;
-  border-radius: 20rpx;
-  background-color: var(--c-grass-light);
-  color: #3F5B2A;
-  font-size: 22rpx;
+.mode:last-child {
+  margin-right: 0;
 }
 
-.ph-route {
-  margin-top: 16rpx;
-  font-size: 22rpx;
-  color: var(--c-text-sub);
-  font-family: monospace;
+.mode-on {
+  border-color: var(--c-grass);
+  background-color: #F1F7EA;
 }
 
-.ph-actions {
-  display: flex;
-  justify-content: center;
-  padding: 0 32rpx;
+.mode-name {
+  font-size: 26rpx;
+  font-weight: 600;
+  margin-bottom: 6rpx;
 }
 
-.ph-actions .btn-ghost {
-  flex: 1;
-  margin-right: 20rpx;
+.mode-price {
+  font-size: 24rpx;
+  color: var(--c-grass);
 }
 
-.ph-actions .btn-primary {
-  flex: 1;
+.tips {
+  margin-top: 20rpx;
+  padding: 20rpx 24rpx;
 }
 
-.ph-hover {
-  opacity: 0.7;
+.submit {
+  margin-top: 28rpx;
+}
+
+.skel-line {
+  height: 28rpx;
+  border-radius: 14rpx;
+  background-color: rgba(74, 74, 74, 0.08);
+  margin-bottom: 16rpx;
+}
+
+.skel-line.short {
+  width: 60%;
+}
+
+.retry-btn {
+  width: 60%;
+  margin-top: 28rpx;
+  font-size: 26rpx;
 }

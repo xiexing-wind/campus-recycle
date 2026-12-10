@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校园循环社 · M2-1 租用 / 拼货</title>
+<style>
+  :root { --grass:#7FB45A; --grass-light:#C5DCA0; --cream:#F5F3D0; --text:#4A4A4A; --sub:#8A8A8A; --ink:#2F3A33; --line:rgba(74,74,74,.12); --danger:#C0392B; --blue:#A9D3E6; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#EFEDE0; color:var(--text); font-family:"PingFang SC","Microsoft YaHei",sans-serif; padding:28px 18px 60px; }
+  .wrap { max-width:1080px; margin:0 auto; }
+  header h1 { font-size:21px; }
+  header p { margin-top:6px; font-size:12px; color:var(--sub); line-height:1.8; }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 20px; }
+  .stat { background:#fff; border-radius:10px; padding:10px 16px; box-shadow:0 2px 8px rgba(74,74,74,.07); }
+  .stat b { font-size:20px; color:var(--grass); }
+  .stat span { display:block; font-size:11px; color:var(--sub); margin-top:2px; }
+  .card { background:#fff; border-radius:12px; padding:18px; margin-bottom:14px; box-shadow:0 2px 10px rgba(74,74,74,.06); }
+  h2 { font-size:15px; margin-bottom:12px; }
+  .muted { font-size:11px; color:var(--sub); }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#F7F5E8; color:#5A5A48; }
+  code { font-family:Consolas,monospace; font-size:11px; background:#F3F2E6; padding:1px 4px; border-radius:4px; word-break:break-all; }
+  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .node { border:2px solid var(--ink); border-radius:12px; padding:9px 12px; font-size:11px; background:#FBF8EC; text-align:center; min-width:110px; }
+  .node.green { border-color:var(--grass); background:#F1F7EA; }
+  .node.blue { border-color:#6FA9C4; background:#EEF7FB; }
+  .node.gray { border-color:#B9B9B9; }
+  .arrow { color:var(--sub); font-size:13px; }
+  .illegal { border:1px dashed var(--danger); color:var(--danger); border-radius:8px; padding:8px 12px; font-size:12px; margin-top:10px; }
+  .money { display:flex; flex-wrap:wrap; gap:10px; }
+  .m-node { flex:1; min-width:150px; border-radius:10px; background:#FAF8EC; padding:10px 12px; font-size:11px; line-height:1.8; }
+  .phones { display:flex; gap:20px; flex-wrap:wrap; }
+  .phone { width:250px; border:6px solid #2F2F2F; border-radius:20px; overflow:hidden; background:var(--cream); }
+  .nav { height:30px; display:flex; align-items:center; justify-content:center; font-size:11px; background:var(--cream); border-bottom:1px solid var(--line); }
+  .screen { padding:9px; min-height:270px; }
+  .pcard { background:#fff; border-radius:8px; padding:9px; margin-bottom:7px; font-size:11px; box-shadow:0 1px 6px rgba(74,74,74,.08); }
+  .row { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid var(--line); }
+  .amount { color:var(--grass); font-weight:700; }
+  .btn { margin-top:6px; text-align:center; padding:7px 0; border-radius:13px; font-size:10px; background:var(--grass); color:#fff; }
+  .btn.ghost { background:#fff; border:1px solid var(--grass); color:var(--grass); }
+  .tag { font-size:9px; padding:2px 7px; border-radius:8px; background:#FBEBD8; color:#A9662A; }
+  footer { margin-top:22px; font-size:11px; color:var(--sub); line-height:1.9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>校园循环社 · M2-1 租用 / 拼货闭环</h1>
+    <p>rentalSvc 实装 7 个 action（新增 cancel）；押金走 wallets.depositFrozen 冻结/解冻；状态机单一 transitionRental；订单侧 rent 改为引导入口。</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b>7</b><span>rentalSvc action</span></div>
+    <div class="stat"><b>7</b><span>合法流转</span></div>
+    <div class="stat"><b>3</b><span>资金类型</span></div>
+    <div class="stat"><b>4</b><span>租用页面</span></div>
+    <div class="stat"><b>12</b><span>自检项全 PASS</span></div>
+  </div>
+
+  <div class="card">
+    <h2>① rentals 七态状态机</h2>
+    <div class="flow">
+      <div class="node">deposit_frozen<br><span class="muted">押金冻结</span></div>
+      <span class="arrow">→ start（renter）</span>
+      <div class="node green">using<br><span class="muted">使用中</span></div>
+      <span class="arrow">→ end（renter）</span>
+      <div class="node">returned<br><span class="muted">已归还</span></div>
+      <span class="arrow">→ 验货（owner）</span>
+      <div class="node blue">inspecting<br><span class="muted">验货中</span></div>
+      <span class="arrow">→ settle（owner）</span>
+      <div class="node green">settled<br><span class="muted">已结算</span></div>
+    </div>
+    <div class="flow" style="margin-top:10px;">
+      <div class="node gray">inspecting</div><span class="arrow">→ dispute（双方）→</span>
+      <div class="node gray">disputed</div><span class="arrow">→ settle（owner）→</span>
+      <div class="node green">settled</div>
+      <span class="arrow">；</span>
+      <div class="node gray">deposit_frozen</div><span class="arrow">→ cancel（renter）→</span>
+      <div class="node gray">cancelled</div>
+    </div>
+    <div class="illegal">非法流转（2003）：settled → deposit_frozen、cancelled → using、deposit_frozen → settled、使用中 → 取消 等；已达 settled / cancelled → 2004。</div>
+  </div>
+
+  <div class="card">
+    <h2>② 押金流向（记账式，不接真实支付）</h2>
+    <div class="money">
+      <div class="m-node"><b>发起租用</b><br>balance −押金<br>depositFrozen +押金<br>写 <code>deposit_freeze</code></div>
+      <div class="m-node"><b>归还结算</b><br>depositFrozen −押金<br>押金 −租金 退回 balance<br>租金进 owner.rentIncome<br>写 <code>deposit_refund</code> + <code>rent_settle</code></div>
+      <div class="m-node"><b>未取用取消</b><br>depositFrozen −押金<br>押金全额回 balance<br>写 <code>deposit_refund</code></div>
+    </div>
+    <p class="muted" style="margin-top:10px;">计费 [假设]：按次 = 次数 × pricePerUse；按天 = ceil(小时/24) × pricePerDay（不足 1 天按 1 天）；扣款不超过押金；platformFee 固定 0。</p>
+  </div>
+
+  <div class="card">
+    <h2>③ 四个页面</h2>
+    <div class="phones">
+      <div class="phone">
+        <div class="nav">拼货详情</div>
+        <div class="screen">
+          <div class="pcard"><b>入门民谣吉他</b><div class="muted">2 号楼</div></div>
+          <div class="pcard"><div class="row"><span>押金</span><span class="amount">¥200.00</span></div><div class="row"><span>按次</span><span>¥5.00</span></div><div class="row"><span>按天</span><span>¥8.00</span></div><div class="row"><span>信用</span><span>≥60</span></div></div>
+          <div class="btn">立即租用</div>
+        </div>
+      </div>
+
+      <div class="phone">
+        <div class="nav">拼货下单</div>
+        <div class="screen">
+          <div class="pcard"><div class="row"><span>押金</span><span class="amount">¥200.00</span></div><div class="row"><span>我的信用</span><span>85</span></div></div>
+          <div class="pcard"><div class="muted">计费方式</div><div class="row"><span>按次 ¥5.00</span><span>按天 ¥8.00</span></div></div>
+          <div class="btn">确认租用并冻结押金</div>
+        </div>
+      </div>
+
+      <div class="phone">
+        <div class="nav">使用记录</div>
+        <div class="screen">
+          <div class="pcard"><b>使用中</b><div class="muted">押金 ¥200.00 · 当前租金 ¥8.00</div></div>
+          <div class="pcard"><div class="row"><span>第 1 次</span><span>12-10 18:00 → 进行中</span></div></div>
+          <div class="btn">结束使用</div>
+        </div>
+      </div>
+
+      <div class="phone">
+        <div class="nav">归还结算</div>
+        <div class="screen">
+          <div class="pcard"><div class="row"><span>租金</span><span>¥8.00</span></div><div class="row"><span>押金</span><span>¥200.00</span></div><div class="row"><span>预计退还</span><span class="amount">¥192.00</span></div></div>
+          <div class="pcard"><span class="tag">拍照验货 M2-2 上线</span></div>
+          <div class="btn">确认结算</div>
+          <div class="btn ghost">申请平台介入</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>④ 用户需手动部署（2 个动作）</h2>
+    <table>
+      <thead><tr><th>#</th><th>操作</th><th>成功标志</th></tr></thead>
+      <tbody>
+        <tr><td>22</td><td>右键 rentalSvc → 上传并部署</td><td>detail(itemId) 返回 <code>canRent</code> 与押金/价格</td></tr>
+        <tr><td>23</td><td>右键 orderSvc → 上传并部署</td><td>rent 下单提示改为「租用请走拼货入口」</td></tr>
+        <tr><td>24</td><td>编译 → 详情「按次租」→ 下单 → 使用 → 结算</td><td>押金冻结/解冻与 rentIncome 变化</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>
+    <div>· 依据 TSK-M2-01@v1；A2 不做多人成团/分摊（rentals 无对应字段，需改数据模型并由用户拍板）。</div>
+    <div>· 不接真实支付；rentals 字段严格照 6.2，未自创字段。</div>
+  </footer>
+</div>
+</body>
+</html>

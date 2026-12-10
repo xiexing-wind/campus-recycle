@@ -1,45 +1,175 @@
-/* 占位页样式：M0 统一占位 */
+/* 拼货详情：M2-1 */
 
-.ph {
+.goods {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  padding: 20rpx;
+}
+
+.thumb {
+  width: 150rpx;
+  height: 150rpx;
+  flex-shrink: 0;
+  border-radius: 12rpx;
+  background-color: var(--c-baby-blue);
+  color: #2F4A55;
+  font-size: 48rpx;
+  display: flex;
   align-items: center;
   justify-content: center;
-  padding: 140rpx 32rpx 60rpx;
+  overflow: hidden;
+}
+
+.cover {
+  width: 150rpx;
+  height: 150rpx;
+}
+
+.body {
+  flex: 1;
+  margin-left: 18rpx;
+  min-width: 0;
+}
+
+.title {
+  font-size: 28rpx;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+}
+
+.fee {
+  margin-top: 20rpx;
+  padding: 4rpx 24rpx;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 0;
+  border-bottom: 2rpx solid rgba(74, 74, 74, 0.06);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.label {
+  font-size: 26rpx;
+  color: var(--c-text-sub);
+}
+
+.value {
+  font-size: 28rpx;
+}
+
+.value.bad {
+  color: #B0433C;
+  font-weight: 600;
+}
+
+.warn-box {
+  margin-top: 20rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 12rpx;
+  background-color: #FBEBD8;
+  color: #A9662A;
+  font-size: 24rpx;
+  line-height: 1.7;
+}
+
+.tips {
+  margin-top: 20rpx;
+  padding: 24rpx;
+}
+
+.tips-title {
+  font-size: 28rpx;
+  margin-bottom: 10rpx;
+}
+
+.main-btn {
+  margin-top: 28rpx;
+}
+
+.disable-tip {
+  margin-top: 12rpx;
   text-align: center;
 }
 
-.ph-stage {
-  margin-bottom: 20rpx;
-  padding: 6rpx 20rpx;
-  border-radius: 20rpx;
-  background-color: var(--c-grass-light);
-  color: #3F5B2A;
-  font-size: 22rpx;
+/* 单据视图 */
+.head {
+  padding: 32rpx 24rpx;
+  text-align: center;
 }
 
-.ph-route {
-  margin-top: 16rpx;
-  font-size: 22rpx;
-  color: var(--c-text-sub);
-  font-family: monospace;
+.status-big {
+  font-size: 34rpx;
+  font-weight: 600;
+  margin-bottom: 8rpx;
 }
 
-.ph-actions {
+.fee-row {
   display: flex;
-  justify-content: center;
-  padding: 0 32rpx;
+  justify-content: space-between;
+  margin-top: 20rpx;
+  font-size: 24rpx;
+  color: var(--c-text-sub);
 }
 
-.ph-actions .btn-ghost {
-  flex: 1;
-  margin-right: 20rpx;
+.usage {
+  margin-top: 20rpx;
+  padding: 24rpx;
 }
 
-.ph-actions .btn-primary {
-  flex: 1;
+.log {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 0;
+  border-bottom: 2rpx solid rgba(74, 74, 74, 0.06);
 }
 
-.ph-hover {
-  opacity: 0.7;
+.log:last-child {
+  border-bottom: none;
+}
+
+.log-time {
+  font-size: 24rpx;
+}
+
+.log-amount {
+  font-size: 26rpx;
+  color: var(--c-grass);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24rpx;
+}
+
+.act {
+  width: 240rpx;
+  height: 76rpx;
+  margin-left: 16rpx;
+  font-size: 26rpx;
+}
+
+.skel-line {
+  height: 28rpx;
+  border-radius: 14rpx;
+  background-color: rgba(74, 74, 74, 0.08);
+  margin-bottom: 16rpx;
+}
+
+.skel-line.short {
+  width: 60%;
+}
+
+.retry-btn {
+  width: 60%;
+  margin-top: 28rpx;
+  font-size: 26rpx;
 }

@@ -1,45 +1,103 @@
-/* 占位页样式：M0 统一占位 */
+/* 归还结算：M2-1 */
 
-.ph {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 140rpx 32rpx 60rpx;
+.head {
+  padding: 32rpx 24rpx;
   text-align: center;
 }
 
-.ph-stage {
-  margin-bottom: 20rpx;
-  padding: 6rpx 20rpx;
-  border-radius: 20rpx;
-  background-color: var(--c-grass-light);
-  color: #3F5B2A;
-  font-size: 22rpx;
+.status-big {
+  font-size: 34rpx;
+  font-weight: 600;
+  margin-bottom: 8rpx;
 }
 
-.ph-route {
-  margin-top: 16rpx;
-  font-size: 22rpx;
-  color: var(--c-text-sub);
-  font-family: monospace;
+.fee {
+  margin-top: 20rpx;
+  padding: 4rpx 24rpx;
 }
 
-.ph-actions {
+.row {
   display: flex;
-  justify-content: center;
-  padding: 0 32rpx;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 0;
+  border-bottom: 2rpx solid rgba(74, 74, 74, 0.06);
 }
 
-.ph-actions .btn-ghost {
-  flex: 1;
-  margin-right: 20rpx;
+.row:last-child {
+  border-bottom: none;
 }
 
-.ph-actions .btn-primary {
-  flex: 1;
+.label {
+  font-size: 26rpx;
+  color: var(--c-text-sub);
 }
 
-.ph-hover {
-  opacity: 0.7;
+.value {
+  font-size: 28rpx;
+}
+
+.value.strong {
+  color: var(--c-grass);
+  font-weight: 700;
+}
+
+.settled {
+  margin-top: 20rpx;
+  padding: 24rpx;
+}
+
+.settled-title {
+  font-size: 28rpx;
+  margin-bottom: 8rpx;
+}
+
+.photo-tip {
+  margin-top: 20rpx;
+  padding: 20rpx 24rpx;
+  background-color: #FBEBD8;
+  color: #A9662A;
+  font-size: 26rpx;
+}
+
+.photo-tip .t-sub {
+  margin-top: 6rpx;
+  display: block;
+  color: #A9662A;
+  opacity: 0.85;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24rpx;
+}
+
+.act {
+  width: 260rpx;
+  height: 76rpx;
+  margin-left: 16rpx;
+  font-size: 26rpx;
+}
+
+.tip {
+  margin-top: 14rpx;
+  text-align: center;
+}
+
+.skel-line {
+  height: 28rpx;
+  border-radius: 14rpx;
+  background-color: rgba(74, 74, 74, 0.08);
+  margin-bottom: 16rpx;
+}
+
+.skel-line.short {
+  width: 60%;
+}
+
+.retry-btn {
+  width: 60%;
+  margin-top: 28rpx;
+  font-size: 26rpx;
 }

@@ -1,13 +1,65 @@
 <view class="page">
-  <view class="ph">
-    <view class="ph-stage">{{stage}}</view>
-    <view class="t-title">{{title}}</view>
-    <view class="t-sub">本页待 {{stage}} 实现</view>
-    <view class="ph-route">路由 {{route}}</view>
-  </view>
 
-  <view class="ph-actions">
-    <navigator class="btn-ghost" open-type="navigateBack" hover-class="ph-hover">返回</navigator>
-    <navigator class="btn-primary" url="/pages/index/index" open-type="switchTab">回首页</navigator>
-  </view>
+  <block wx:if="{{state === 'loading'}}">
+    <view class="card"><view class="skel-line"></view><view class="skel-line short"></view></view>
+  </block>
+
+  <block wx:elif="{{state === 'error'}}">
+    <view class="card"><view class="empty">
+      <text>商品加载失败</text>
+      <button class="btn-ghost retry-btn" bindtap="onRetry">重试</button>
+    </view></view>
+  </block>
+
+  <block wx:else>
+    <view class="card goods">
+      <view class="thumb">
+        <image wx:if="{{item.image}}" class="cover" src="{{item.image}}" mode="aspectFill"></image>
+        <text wx:else>{{item.title[0]}}</text>
+      </view>
+      <view class="body">
+        <view class="title">{{item.title}}</view>
+        <view class="t-sub">{{item.areaText}}</view>
+      </view>
+    </view>
+
+    <view class="card fee">
+      <view class="row"><text class="label">押金（归还后退）</text><text class="value">{{depositText}}</text></view>
+      <view class="row"><text class="label">信用要求</text><text class="value {{myCredit < creditRequired ? 'bad' : ''}}">我的 {{myCredit}} / 需 ≥ {{creditRequired}}</text></view>
+    </view>
+
+    <view class="card">
+      <view class="t-title section-title">计费方式</view>
+      <view class="modes">
+        <view
+          wx:if="{{canUsePerUse}}"
+          class="mode {{chargeMode === 'per_use' ? 'mode-on' : ''}}"
+          data-mode="per_use"
+          bindtap="onModeTap"
+        >
+          <view class="mode-name">按次</view>
+          <view class="mode-price">{{perUseText}} / 次</view>
+        </view>
+        <view
+          wx:if="{{canUsePerDay}}"
+          class="mode {{chargeMode === 'per_day' ? 'mode-on' : ''}}"
+          data-mode="per_day"
+          bindtap="onModeTap"
+        >
+          <view class="mode-name">按天</view>
+          <view class="mode-price">{{perDayText}} / 天</view>
+        </view>
+      </view>
+      <view wx:if="{{!canUsePerUse && !canUsePerDay}}" class="t-sub">该物品未配置可用的租金档位</view>
+    </view>
+
+    <view class="card tips">
+      <view class="t-sub">押金只做担保、不抵扣租金；按次 / 按天计费；归还后由出租方验货结算；禁止私下转账。</view>
+    </view>
+
+    <button class="btn-primary submit" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting || (!canUsePerUse && !canUsePerDay)}}">
+      {{submitting ? '提交中…' : '确认租用并冻结押金'}}
+    </button>
+  </block>
+
 </view>

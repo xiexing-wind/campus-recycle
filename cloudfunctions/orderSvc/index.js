@@ -299,7 +299,7 @@ async function transitionOrder(orderId, to, openid, reason) {
 async function createOrder(event, openid) {
   const tradeMode = String(event.tradeMode || '');
   if (tradeMode === 'rent') {
-    return fail(5001, '拼货功能 M2 开放');
+    return fail(5001, '租用请走拼货入口');
   }
   if (TRADE_MODES.indexOf(tradeMode) < 0) {
     return fail(2001, '交易方式不支持');

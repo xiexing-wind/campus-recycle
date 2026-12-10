@@ -147,13 +147,16 @@ async function seedCategories() {
 // [开发期专用] 给调用者本人钱包注入开发余额；已存在则不动，返回当前余额
 async function seedWallet(openid) {
   const DEV_BALANCE = 10000; // 100.00 元
-  const res = await db.collection('wallets').where({ _openid: openid }).limit(1).get();
+  // 注意：wallets 的业务主键是 userId（walletSvc/orderSvc 都按 userId 查），
+  // 不是 _openid。两者都写，避免联调查不到。
+  const res = await db.collection('wallets').where({ userId: openid }).limit(1).get();
   const list = (res && res.data) || [];
   if (list.length > 0) {
     return { result: 'skipped', balance: Number(list[0].balance) || 0, note: '钱包已存在，未改动' };
   }
   await db.collection('wallets').add({
     data: {
+      userId: openid,
       _openid: openid,
       balance: DEV_BALANCE,
       depositFrozen: 0,
