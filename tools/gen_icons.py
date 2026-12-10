@@ -161,24 +161,24 @@ def outline_silhouette(img, color, width):
 
 
 def icon_music():
-    """吉他（依用户参考图 1）：8 字腰身 + 竖直琴颈 + 琴头 + 音孔 + 三根弦"""
+    """双八分音符（依用户参考图）：两个斜符头 + 两根符干 + 双横梁"""
     img, d = new_canvas()
-    # 1) 实心剪影：下半圆 + 上半圆 + 琴颈 + 琴头
-    d.ellipse([16 * S, 42 * S, 50 * S, 76 * S], fill=GRASS_L)
-    d.ellipse([21 * S, 24 * S, 47 * S, 52 * S], fill=GRASS_L)
-    d.rounded_rectangle([31 * S, 10 * S, 39 * S, 40 * S], radius=4 * S, fill=GRASS_L)
-    d.rounded_rectangle([27 * S, 4 * S, 43 * S, 14 * S], radius=4 * S, fill=GRASS_L)
-    # 2) 剪影描边
-    img = outline_silhouette(img, INK, 4.5)
+    # 符头（椭圆旋转 -20°，平涂浅绿 + 墨绿描边）
+    for cx, cy in ((26, 62), (57, 57)):
+        hw, hh = 22 * S, 15 * S
+        head = Image.new('RGBA', (hw + STROKE * 2, hh + STROKE * 2), (0, 0, 0, 0))
+        hd = ImageDraw.Draw(head)
+        hd.ellipse([STROKE, STROKE, hw + STROKE, hh + STROKE],
+                   fill=GRASS_L, outline=INK, width=max(2, int(STROKE * 0.85)))
+        head = head.rotate(-20, resample=Image.BICUBIC, expand=True)
+        img.paste(head, (int((cx - 11) * S), int((cy - 7) * S)), head)
     d = ImageDraw.Draw(img)
-    # 3) 音孔（实心墨绿，小尺寸下的视觉焦点）
-    circle(d, 33, 60, 5.5, INK, width=max(2, STROKE // 2), fill=INK)
-    # 4) 三根弦：琴头到琴桥
-    for x in (30.5, 33, 35.5):
-        d.line([(x * S, 13 * S), (x * S, 70 * S)], fill=INK, width=max(1, int(STROKE * 0.28)))
-    # 5) 品丝
-    for y in (20, 26, 32):
-        d.line([(29 * S, y * S), (37 * S, y * S)], fill=INK, width=max(1, int(STROKE * 0.35)))
+    # 符干
+    line(d, [(36, 62), (36, 13)], INK)
+    line(d, [(67, 57), (67, 9)], INK)
+    # 双横梁
+    line(d, [(36, 14), (67, 10)], INK, width=int(STROKE * 1.15))
+    line(d, [(36, 25), (67, 21)], INK, width=int(STROKE * 0.8))
     return img
 
 

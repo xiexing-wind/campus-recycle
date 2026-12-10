@@ -32,8 +32,8 @@ CF_DIR = os.path.join(ROOT, 'cloudfunctions')
 PAGE_DIRS = [os.path.join(ROOT, 'pages', 'mine'), os.path.join(ROOT, 'pkg-user', 'auth')]
 
 EXPECTED_ACTIONS = {
-    # M1-2 起 initDb 新增 seedCategories / seedDemo（与 docs/云函数契约.md 3.20 同步）
-    'initDb': {'init', 'ping', 'seedCategories', 'seedDemo'},
+    # M1-2 起 initDb 新增 seedCategories / seedDemo；M1-4 加 seedWallet（开发期造数，M2 移除）
+    'initDb': {'init', 'ping', 'seedCategories', 'seedDemo', 'seedWallet'},
     'userLogin': {'login'},
     'profile': {'get', 'update'},
     'authCampus': {'submit', 'getStatus'}

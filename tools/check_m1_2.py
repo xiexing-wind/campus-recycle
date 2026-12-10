@@ -114,8 +114,8 @@ def check_actions():
 
 
 def check_initdb_actions():
-    """initDb 新增 seedCategories / seedDemo：代码与契约必须同时包含 4 个 action。"""
-    expected = {'init', 'ping', 'seedCategories', 'seedDemo'}
+    """initDb 新增 seedCategories / seedDemo（M1-4 再加 seedWallet）：代码与契约必须同时包含这 5 个 action。"""
+    expected = {'init', 'ping', 'seedCategories', 'seedDemo', 'seedWallet'}
     path = os.path.join(CF, 'initDb', 'index.js')
     got = code_actions(path)
     want = doc_actions('initDb')

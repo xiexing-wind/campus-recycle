@@ -46,7 +46,11 @@ const ACTIONS = {
   init: { params: {}, todo: 'M1：逐个 createCollection，已存在跳过' },
   ping: { params: {}, todo: 'M1：返回调用者 openid，便于配置白名单' },
   seedCategories: { params: {}, todo: 'M1-2：写入 F2-02 六个分类（已存在跳过，不覆盖）' },
-  seedDemo: { params: {}, todo: 'M1-2：写入 5 条 [演示] 物品（固定 _id 幂等；M2 前需清理）' }
+  seedDemo: { params: {}, todo: 'M1-2：写入 5 条 [演示] 物品（固定 _id 幂等；M2 前需清理）' },
+  // [开发期专用] M1-4：钱包没有充值入口，模拟支付必然 3003。
+  // 给调用者本人造一个钱包并注入开发余额；仅白名单管理员、幂等、已存在则跳过。
+  // M2 上线充值入口后必须移除此 action。
+  seedWallet: { params: {}, todo: 'M1-4 开发期造数：本人钱包注入 balance=10000 分' }
 };
 
 // F2-02 原文六分类（固定 _id，幂等）
@@ -138,6 +142,31 @@ async function seedCategories() {
     return { _id: c._id, name: c.name, iconMark: c.iconMark, order: c.order, status: 'active', parentId: null };
   });
   return seedCollection('categories', docs);
+}
+
+// [开发期专用] 给调用者本人钱包注入开发余额；已存在则不动，返回当前余额
+async function seedWallet(openid) {
+  const DEV_BALANCE = 10000; // 100.00 元
+  const res = await db.collection('wallets').where({ _openid: openid }).limit(1).get();
+  const list = (res && res.data) || [];
+  if (list.length > 0) {
+    return { result: 'skipped', balance: Number(list[0].balance) || 0, note: '钱包已存在，未改动' };
+  }
+  await db.collection('wallets').add({
+    data: {
+      _openid: openid,
+      balance: DEV_BALANCE,
+      depositFrozen: 0,
+      rentIncome: 0,
+      points: 0,
+      growth: 0,
+      devSeed: true,
+      note: 'M1-4 开发期造数，M2 充值入口上线前清理',
+      createdAt: db.serverDate(),
+      updatedAt: db.serverDate()
+    }
+  });
+  return { result: 'created', balance: DEV_BALANCE };
 }
 
 async function seedDemoItems() {
@@ -236,6 +265,12 @@ exports.main = async (event) => {
   if (action === 'seedCategories') {
     const data = await seedCategories();
     console.log('[initDb] seedCategories created=' + data.created + ' skipped=' + data.skipped);
+    return ok(data);
+  }
+
+  if (action === 'seedWallet') {
+    const data = await seedWallet(openid);
+    console.log('[initDb] seedWallet result=' + data.result + ' balance=' + data.balance);
     return ok(data);
   }
 
