@@ -153,6 +153,35 @@
   overflow: hidden;
 }
 
+/* 无实拍图占位：分类图标 + 灰字，绝不伪装成商品照片 */
+.thumb-empty {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--c-mint, #EAF4E1);
+}
+
+.thumb-empty-icon {
+  width: 56rpx;
+  height: 56rpx;
+  opacity: 0.75;
+}
+
+.thumb-empty-text {
+  margin-top: 6rpx;
+  font-size: 16rpx;
+  line-height: 1.2;
+  color: #8A948C;
+}
+
+.thumb-mark {
+  font-size: 44rpx;
+  color: #2F4A55;
+}
+
 .feed-cover {
   width: 140rpx;
   height: 140rpx;

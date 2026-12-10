@@ -28,11 +28,14 @@ function decorateCategory(c) {
 function decorateItem(it) {
   const images = Array.isArray(it.images) ? it.images : [];
   const modes = Array.isArray(it.tradeModes) ? it.tradeModes : [];
+  // 标题可能带 [演示] 这类前缀，取封面字前要先剥掉方括号前缀，否则会显示成 "["
+  const plainTitle = String(it.title || '').replace(/^\[[^\]]*\]\s*/, '').trim();
   return {
     _id: it._id,
-    title: it.title || '',
+    title: plainTitle || it.title || '',
     cover: images.length > 0 ? images[0] : '',
-    coverMark: (it.title || '?').charAt(0),
+    coverMark: (plainTitle || '?').charAt(0),
+    coverIcon: CATEGORY_ICON_MAP[it.categoryId] || '',
     priceText: formatAmount(it.buyPrice),
     conditionText: CONDITION_LABEL[it.condition] || '',
     areaText: it.areaText || '',

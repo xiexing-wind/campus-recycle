@@ -94,7 +94,11 @@
     >
       <view class="feed-thumb">
         <image wx:if="{{item.cover}}" class="feed-cover" src="{{item.cover}}" mode="aspectFill"></image>
-        <text wx:else>{{item.coverMark}}</text>
+        <view wx:elif="{{item.coverIcon}}" class="thumb-empty">
+          <image class="thumb-empty-icon" src="{{item.coverIcon}}" mode="aspectFit"></image>
+          <text class="thumb-empty-text">待上传实拍图</text>
+        </view>
+        <text wx:else class="thumb-mark">{{item.coverMark}}</text>
       </view>
       <view class="feed-body">
         <view class="feed-title">{{item.title}}</view>

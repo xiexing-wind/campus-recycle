@@ -61,11 +61,12 @@ const SEED_CATEGORIES = [
 
 // [演示] 5 条物品：覆盖 4 个分类、覆盖 buy / barter / rent 三种交易方式；M2 前需清理
 const SEED_ITEMS = [
-  { _id: 'demo_item_01', title: '[演示] 高数教材（上册）', categoryId: 'cat_textbook', condition: 'good', tradeModes: ['buy', 'barter'], buyPrice: 1500, areaText: '3 号楼 · 自提' },
-  { _id: 'demo_item_02', title: '[演示] 降噪耳机', categoryId: 'cat_digital', condition: 'good', tradeModes: ['buy', 'rent'], buyPrice: 12000, areaText: '图书馆东门', rentConfig: { depositAmount: 20000, pricePerUse: 500, pricePerDay: 800, autoRenew: false } },
-  { _id: 'demo_item_03', title: '[演示] 纯棉 T 恤（L）', categoryId: 'cat_cloth', condition: 'new', tradeModes: ['buy', 'barter'], buyPrice: 2500, areaText: '2 号楼 · 面交' },
-  { _id: 'demo_item_04', title: '[演示] 入门民谣吉他', categoryId: 'cat_music', condition: 'fair', tradeModes: ['buy', 'rent'], buyPrice: 8000, areaText: '2 号楼 · 面交', rentConfig: { depositAmount: 20000, pricePerUse: 500, pricePerDay: 800, autoRenew: false } },
-  { _id: 'demo_item_05', title: '[演示] 健身哑铃一对', categoryId: 'cat_sport', condition: 'good', tradeModes: ['buy'], buyPrice: 6000, areaText: '体育馆 · 自提' }
+  { _id: 'demo_item_01', title: '[演示] 高数教材（上下册）', categoryId: 'cat_textbook', condition: 'good', tradeModes: ['buy', 'barter'], buyPrice: 1500, areaText: '3 号楼 · 自提', image: '/assets/demo/demo_item_01.jpg' },
+  { _id: 'demo_item_02', title: '[演示] iQOO 手机 8 成新', categoryId: 'cat_digital', condition: 'good', tradeModes: ['buy'], buyPrice: 68000, areaText: '图书馆东门', image: '/assets/demo/demo_item_02.jpg' },
+  { _id: 'demo_item_03', title: '[演示] 白色猫咪印花 T 恤', categoryId: 'cat_cloth', condition: 'new', tradeModes: ['buy', 'barter'], buyPrice: 2500, areaText: '2 号楼 · 面交', image: '/assets/demo/demo_item_03.jpg' },
+  { _id: 'demo_item_04', title: '[演示] 黑色民谣吉他', categoryId: 'cat_music', condition: 'fair', tradeModes: ['buy', 'rent'], buyPrice: 38000, areaText: '2 号楼 · 面交', image: '/assets/demo/demo_item_04.jpg', rentConfig: { depositAmount: 20000, pricePerUse: 500, pricePerDay: 800, autoRenew: false } },
+  { _id: 'demo_item_05', title: '[演示] 可调节哑铃一对', categoryId: 'cat_sport', condition: 'good', tradeModes: ['buy'], buyPrice: 6000, areaText: '体育馆 · 自提', image: '/assets/demo/demo_item_05.jpg' },
+  { _id: 'demo_item_06', title: '[演示] 头戴式降噪耳机', categoryId: 'cat_digital', condition: 'good', tradeModes: ['buy', 'rent'], buyPrice: 12000, areaText: '图书馆东门', image: '/assets/demo/demo_item_06.jpg', rentConfig: { depositAmount: 20000, pricePerUse: 500, pricePerDay: 800, autoRenew: false } }
 ];
 
 function ok(data) {
@@ -140,14 +141,20 @@ async function seedCategories() {
 }
 
 async function seedDemoItems() {
-  const docs = SEED_ITEMS.map(function (it) {
-    return {
-      _id: it._id,
+  const results = [];
+  let created = 0;
+  let backfilled = 0;
+  let skipped = 0;
+  let errors = 0;
+
+  for (let i = 0; i < SEED_ITEMS.length; i += 1) {
+    const it = SEED_ITEMS[i];
+    const doc = {
       sellerId: 'demo_seller',
       title: it.title,
       description: 'M1-2 演示数据，用于首页/市场联调；M2 前需清理。',
       categoryId: it.categoryId,
-      images: [],
+      images: it.image ? [it.image] : [],
       condition: it.condition,
       tradeModes: it.tradeModes,
       buyPrice: it.buyPrice,
@@ -161,10 +168,43 @@ async function seedDemoItems() {
       viewCount: 0,
       wantCount: 0,
       likeCount: 0,
-      relayCount: 0
+      relayCount: 0,
+      deleted: false,
+      createdAt: db.serverDate(),
+      updatedAt: db.serverDate()
     };
-  });
-  return seedCollection('items', docs);
+
+    try {
+      let existing = null;
+      try {
+        const snap = await db.collection('items').doc(it._id).get();
+        existing = snap && snap.data;
+      } catch (e) {
+        existing = null; // 文档不存在
+      }
+
+      if (!existing) {
+        await db.collection('items').doc(it._id).set({ data: doc });
+        results.push({ item: it._id, result: 'created' });
+        created += 1;
+      } else if (!Array.isArray(existing.images) || existing.images.length === 0) {
+        // 早期演示数据没有图：只补 images，不覆盖其它字段
+        await db.collection('items').doc(it._id).update({
+          data: { images: doc.images, updatedAt: db.serverDate() }
+        });
+        results.push({ item: it._id, result: 'images_backfilled' });
+        backfilled += 1;
+      } else {
+        results.push({ item: it._id, result: 'skipped' });
+        skipped += 1;
+      }
+    } catch (err) {
+      errors += 1;
+      results.push({ item: it._id, result: 'error', msg: (err && (err.errMsg || err.message)) || 'unknown' });
+    }
+  }
+
+  return ok({ results: results, created: created, backfilled: backfilled, skipped: skipped, errors: errors });
 }
 
 exports.main = async (event) => {
