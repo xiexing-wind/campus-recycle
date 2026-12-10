@@ -1,45 +1,105 @@
-/* 占位页样式：M0 统一占位 */
+/* 我的上架：M1-3 */
 
-.ph {
+.item {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  padding: 20rpx;
+  margin-bottom: 16rpx;
+}
+
+.thumb {
+  width: 160rpx;
+  height: 160rpx;
+  flex-shrink: 0;
+  border-radius: 12rpx;
+  background-color: var(--c-baby-blue);
+  color: #2F4A55;
+  font-size: 52rpx;
+  display: flex;
   align-items: center;
   justify-content: center;
-  padding: 140rpx 32rpx 60rpx;
-  text-align: center;
+  overflow: hidden;
 }
 
-.ph-stage {
-  margin-bottom: 20rpx;
-  padding: 6rpx 20rpx;
-  border-radius: 20rpx;
-  background-color: var(--c-grass-light);
-  color: #3F5B2A;
-  font-size: 22rpx;
+.cover {
+  width: 160rpx;
+  height: 160rpx;
 }
 
-.ph-route {
-  margin-top: 16rpx;
-  font-size: 22rpx;
-  color: var(--c-text-sub);
-  font-family: monospace;
+.body {
+  flex: 1;
+  margin-left: 20rpx;
+  min-width: 0;
 }
 
-.ph-actions {
+.title {
+  font-size: 28rpx;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+}
+
+.foot {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16rpx;
+}
+
+.price {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--c-grass);
+}
+
+.status {
+  padding: 6rpx 16rpx;
+  border-radius: 18rpx;
+  background-color: #EEF7EA;
+  color: #3F7A2A;
+  font-size: 20rpx;
+}
+
+.status-off {
+  background-color: #F2F2F2;
+  color: #8A8A8A;
+}
+
+.empty-mark {
+  width: 110rpx;
+  height: 110rpx;
+  margin-bottom: 20rpx;
+  border-radius: 50%;
+  background-color: var(--c-cream);
+  display: flex;
+  align-items: center;
   justify-content: center;
-  padding: 0 32rpx;
+  font-size: 48rpx;
 }
 
-.ph-actions .btn-ghost {
-  flex: 1;
-  margin-right: 20rpx;
+.retry-btn,
+.empty-btn {
+  width: 60%;
+  margin-top: 28rpx;
+  font-size: 26rpx;
 }
 
-.ph-actions .btn-primary {
-  flex: 1;
+.skel-thumb {
+  background-color: rgba(74, 74, 74, 0.08);
 }
 
-.ph-hover {
-  opacity: 0.7;
+.skel-line {
+  height: 26rpx;
+  border-radius: 13rpx;
+  background-color: rgba(74, 74, 74, 0.08);
+  margin-bottom: 14rpx;
+}
+
+.skel-line.short {
+  width: 45%;
+  margin-bottom: 0;
+}
+
+.load-more {
+  padding: 24rpx 0 40rpx;
+  text-align: center;
 }

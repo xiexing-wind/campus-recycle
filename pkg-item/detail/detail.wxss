@@ -1,45 +1,215 @@
-/* 占位页样式：M0 统一占位 */
+/* 商品详情页：M1-3 */
 
-.ph {
+.detail-page {
+  padding-bottom: 140rpx;
+}
+
+.gallery {
+  border-radius: var(--radius-base);
+  overflow: hidden;
+  margin-bottom: 20rpx;
+  background-color: #FFFFFF;
+}
+
+.swiper {
+  width: 100%;
+  height: 560rpx;
+}
+
+.swiper-img {
+  width: 100%;
+  height: 560rpx;
+}
+
+.no-photo {
+  width: 100%;
+  height: 420rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 140rpx 32rpx 60rpx;
-  text-align: center;
+  background-color: #F5F4EA;
 }
 
-.ph-stage {
-  margin-bottom: 20rpx;
-  padding: 6rpx 20rpx;
-  border-radius: 20rpx;
+.no-photo-icon {
+  width: 140rpx;
+  height: 140rpx;
+  margin-bottom: 16rpx;
+  border-radius: 50%;
+  background-color: var(--c-grass-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 60rpx;
+}
+
+.info {
+  padding: 24rpx;
+}
+
+.price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.price-big {
+  font-size: 44rpx;
+  font-weight: 700;
+  color: var(--c-grass);
+}
+
+.title {
+  margin-top: 12rpx;
+  font-size: 34rpx;
+}
+
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 14rpx;
+}
+
+.meta {
+  margin-right: 12rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 18rpx;
+  background-color: var(--c-cream);
+  color: var(--c-text-sub);
+  font-size: 22rpx;
+}
+
+.rent-tip {
+  margin-top: 14rpx;
+  padding: 12rpx 16rpx;
+  border-radius: 10rpx;
+  background-color: #EEF7FB;
+  color: #2F5F73;
+  font-size: 22rpx;
+}
+
+.seller {
+  display: flex;
+  align-items: center;
+  margin-top: 20rpx;
+  padding: 24rpx;
+}
+
+.seller-avatar {
+  width: 84rpx;
+  height: 84rpx;
+  flex-shrink: 0;
+  border-radius: 50%;
   background-color: var(--c-grass-light);
   color: #3F5B2A;
-  font-size: 22rpx;
-}
-
-.ph-route {
-  margin-top: 16rpx;
-  font-size: 22rpx;
-  color: var(--c-text-sub);
-  font-family: monospace;
-}
-
-.ph-actions {
+  font-size: 32rpx;
+  font-weight: 600;
   display: flex;
+  align-items: center;
   justify-content: center;
-  padding: 0 32rpx;
 }
 
-.ph-actions .btn-ghost {
+.seller-body {
   flex: 1;
-  margin-right: 20rpx;
+  margin-left: 18rpx;
 }
 
-.ph-actions .btn-primary {
+.seller-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  margin-bottom: 4rpx;
+}
+
+.star-img {
+  width: 40rpx;
+  height: 40rpx;
+}
+
+.section {
+  margin-top: 20rpx;
+  padding: 24rpx;
+}
+
+.section-title {
+  margin-bottom: 12rpx;
+  font-size: 28rpx;
+}
+
+.desc {
+  font-size: 26rpx;
+  line-height: 1.8;
+  color: var(--c-text);
+}
+
+/* 底部操作条 */
+.action-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  padding: 16rpx 24rpx calc(16rpx + env(safe-area-inset-bottom));
+  background-color: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 -4rpx 16rpx rgba(74, 74, 74, 0.08);
+}
+
+.action-ghost {
   flex: 1;
+  margin-right: 16rpx;
+  height: 80rpx;
+  font-size: 28rpx;
 }
 
-.ph-hover {
-  opacity: 0.7;
+.action-primary {
+  flex: 2;
+  height: 80rpx;
+  font-size: 28rpx;
+}
+
+/* 骨架 */
+.swiper-skel {
+  width: 100%;
+  height: 560rpx;
+  border-radius: var(--radius-base);
+  background-color: rgba(74, 74, 74, 0.08);
+  margin-bottom: 20rpx;
+}
+
+.skel-card {
+  padding: 24rpx;
+}
+
+.skel-line {
+  height: 28rpx;
+  border-radius: 14rpx;
+  background-color: rgba(74, 74, 74, 0.08);
+  margin-bottom: 16rpx;
+}
+
+.skel-line.short {
+  width: 60%;
+}
+
+.skel-line.tiny {
+  width: 35%;
+  margin-bottom: 0;
+}
+
+.empty-mark {
+  width: 110rpx;
+  height: 110rpx;
+  margin-bottom: 20rpx;
+  border-radius: 50%;
+  background-color: var(--c-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48rpx;
+}
+
+.back-btn {
+  width: 60%;
+  margin-top: 28rpx;
+  font-size: 26rpx;
 }

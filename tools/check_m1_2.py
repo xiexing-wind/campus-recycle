@@ -128,11 +128,15 @@ def check_initdb_actions():
 def check_item_readonly():
     path = os.path.join(CF, 'itemSvc', 'index.js')
     text = read(path)
-    writes = [w for w in ['.add(', '.update(', '.remove(', '.set('] if w in text]
+    # M1-3 起 itemSvc 另有 create/viewCount 写操作，本项只校验 list 查询函数体
+    start = text.find('async function listItems(')
+    end = text.find('async function detailItem(')
+    scoped = text[start:end] if start >= 0 and end > start else text
+    writes = [w for w in ['.add(', '.update(', '.remove(', '.set('] if w in scoped]
     if writes:
-        bad('itemSvc 只读', '出现写操作：' + ','.join(writes))
+        bad('itemSvc.list 只读', 'list 函数体出现写操作：' + ','.join(writes))
     else:
-        ok('itemSvc 无写操作（add/update/remove/set 均为 0）')
+        ok('itemSvc.list 无写操作（add/update/remove/set 均为 0）')
     if "status: 'on_sale'" in text:
         ok('itemSvc.list 含 on_sale 过滤')
     else:

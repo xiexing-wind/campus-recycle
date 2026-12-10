@@ -52,7 +52,7 @@ exports.main = async (event) => {
     if (found.data && found.data.length > 0) {
       const user = found.data[0];
       await coll.doc(user._id).update({ data: { lastLoginAt: now, updatedAt: now } });
-      return ok({ user: safeUser(user), isNew: false, isVerified: !!user.campusVerified });
+      return ok({ user: safeUser(user), isNew: false, isVerified: !!user.campusVerified, selfOpenid: openid });
     }
 
     const doc = {
@@ -80,7 +80,9 @@ exports.main = async (event) => {
 
     const added = await coll.add({ data: doc });
     const user = Object.assign({ _id: added._id }, doc);
-    return ok({ user: safeUser(user), isNew: true, isVerified: false });
+    // selfOpenid 只返回给调用者本人，仅用于云存储上传路径命名；
+    // 不参与任何鉴权判断（鉴权一律取 getWXContext().OPENID），仍删除 user._openid 原字段。
+    return ok({ user: safeUser(user), isNew: true, isVerified: false, selfOpenid: openid });
   } catch (err) {
     console.warn('[userLogin] 登录失败：', (err && err.errMsg) || err);
     return fail(4001, '登录失败，请稍后重试');

@@ -1,13 +1,96 @@
-<view class="page">
-  <view class="ph">
-    <view class="ph-stage">{{stage}}</view>
-    <view class="t-title">{{title}}</view>
-    <view class="t-sub">本页待 {{stage}} 实现</view>
-    <view class="ph-route">路由 {{route}}</view>
+<view class="page detail-page">
+
+  <!-- 加载中 -->
+  <block wx:if="{{state === 'loading'}}">
+    <view class="swiper-skel"></view>
+    <view class="card skel-card">
+      <view class="skel-line"></view>
+      <view class="skel-line short"></view>
+      <view class="skel-line tiny"></view>
+    </view>
+  </block>
+
+  <!-- 不存在 / 已下架 -->
+  <block wx:elif="{{state === 'notfound'}}">
+    <view class="card">
+      <view class="empty">
+        <view class="empty-mark">📦</view>
+        <text>物品不存在或已下架</text>
+        <text class="t-sub">可能已被卖家下架或删除</text>
+        <button class="btn-ghost back-btn" bindtap="onBack">返回</button>
+      </view>
+    </view>
+  </block>
+
+  <!-- 加载失败 -->
+  <block wx:elif="{{state === 'error'}}">
+    <view class="card">
+      <view class="empty">
+        <text>加载失败</text>
+        <text class="t-sub">请检查网络后重试</text>
+        <button class="btn-ghost back-btn" bindtap="onRetry">重试</button>
+      </view>
+    </view>
+  </block>
+
+  <!-- 详情 -->
+  <block wx:else>
+
+    <!-- 图片轮播 / 无图占位 -->
+    <view class="gallery">
+      <swiper wx:if="{{images.length > 0}}" class="swiper" indicator-dots="{{images.length > 1}}" circular="{{images.length > 1}}" autoplay="{{false}}">
+        <swiper-item wx:for="{{images}}" wx:key="*this">
+          <image class="swiper-img" src="{{item}}" mode="aspectFill" data-index="{{index}}" bindtap="onPreview"></image>
+        </swiper-item>
+      </swiper>
+      <view wx:else class="no-photo" bindtap="onPreview">
+        <view class="no-photo-icon">{{categoryMark}}</view>
+        <text class="t-sub">待上传实拍图</text>
+      </view>
+    </view>
+
+    <!-- 价格与标题 -->
+    <view class="card info">
+      <view class="price-row">
+        <text class="price-big">{{priceText}}</text>
+        <text wx:if="{{item.tradeModes.length > 1}}" class="tag">{{modeText}}</text>
+      </view>
+      <view class="t-title title">{{item.title}}</view>
+      <view class="meta-row">
+        <text wx:if="{{conditionText}}" class="meta">{{conditionText}}</text>
+        <text wx:if="{{item.areaText}}" class="meta">{{item.areaText}}</text>
+      </view>
+      <view wx:if="{{rentText}}" class="rent-tip">{{rentText}}</view>
+    </view>
+
+    <!-- 卖家（脱敏：仅首字 + 绿星） -->
+    <view class="card seller">
+      <view class="seller-avatar">{{seller.shortName}}</view>
+      <view class="seller-body">
+        <view class="seller-name">{{seller.shortName}}同学</view>
+        <view class="t-sub">校园卖家</view>
+      </view>
+      <image wx:if="{{seller.greenStar}}" class="star-img" src="/assets/icons/badge_green_star.png" mode="aspectFit"></image>
+    </view>
+
+    <!-- 描述 -->
+    <view class="card section">
+      <view class="t-title section-title">物品描述</view>
+      <text class="desc">{{item.description || '卖家没有填写描述'}}</text>
+    </view>
+
+    <!-- 位置 -->
+    <view class="card section">
+      <view class="t-title section-title">交易地点</view>
+      <text class="desc">{{item.areaText || '未填写'}}</text>
+    </view>
+
+  </block>
+
+  <!-- 底部固定操作条 -->
+  <view wx:if="{{state === 'ready'}}" class="action-bar">
+    <button class="btn-ghost action-ghost" bindtap="onWant">想要</button>
+    <button class="btn-primary action-primary" bindtap="onContact">联系卖家</button>
   </view>
 
-  <view class="ph-actions">
-    <navigator class="btn-ghost" open-type="navigateBack" hover-class="ph-hover">返回</navigator>
-    <navigator class="btn-primary" url="/pages/index/index" open-type="switchTab">回首页</navigator>
-  </view>
 </view>

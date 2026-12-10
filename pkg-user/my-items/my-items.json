@@ -1,3 +1,5 @@
 {
-  "navigationBarTitleText": "我的上架"
+  "navigationBarTitleText": "我的上架",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark"
 }

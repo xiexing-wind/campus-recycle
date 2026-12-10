@@ -204,7 +204,7 @@ async function seedDemoItems() {
     }
   }
 
-  return ok({ results: results, created: created, backfilled: backfilled, skipped: skipped, errors: errors });
+  return { results: results, created: created, backfilled: backfilled, skipped: skipped, errors: errors };
 }
 
 exports.main = async (event) => {

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校园循环社 · M1-3 详情与发布</title>
+<style>
+  :root { --grass:#7FB45A; --grass-light:#C5DCA0; --cream:#F5F3D0; --text:#4A4A4A; --sub:#8A8A8A; --ink:#2F3A33; --line:rgba(74,74,74,.12); --blue:#A9D3E6; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#EFEDE0; color:var(--text); font-family:"PingFang SC","Microsoft YaHei",sans-serif; padding:28px 18px 60px; }
+  .wrap { max-width:1080px; margin:0 auto; }
+  header h1 { font-size:21px; }
+  header p { margin-top:6px; font-size:12px; color:var(--sub); line-height:1.8; }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 20px; }
+  .stat { background:#fff; border-radius:10px; padding:10px 16px; box-shadow:0 2px 8px rgba(74,74,74,.07); }
+  .stat b { font-size:20px; color:var(--grass); }
+  .stat span { display:block; font-size:11px; color:var(--sub); margin-top:2px; }
+  .card { background:#fff; border-radius:12px; padding:18px; margin-bottom:14px; box-shadow:0 2px 10px rgba(74,74,74,.06); }
+  h2 { font-size:15px; margin-bottom:12px; }
+  .muted { font-size:11px; color:var(--sub); }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#F7F5E8; color:#5A5A48; }
+  code { font-family:Consolas,monospace; font-size:11px; background:#F3F2E6; padding:1px 4px; border-radius:4px; word-break:break-all; }
+  .phones { display:flex; gap:24px; flex-wrap:wrap; }
+  .phone { width:290px; border:6px solid #2F2F2F; border-radius:22px; overflow:hidden; background:var(--cream); }
+  .nav { height:34px; display:flex; align-items:center; justify-content:center; font-size:12px; background:var(--cream); border-bottom:1px solid var(--line); }
+  .screen { padding:10px; background:var(--cream); min-height:360px; }
+  .pcard { background:#fff; border-radius:8px; padding:10px; margin-bottom:8px; font-size:11px; box-shadow:0 1px 6px rgba(74,74,74,.08); }
+  .gallery { height:110px; border-radius:6px; background:linear-gradient(135deg,#E8E6D6,#D9D6C2); display:flex; align-items:center; justify-content:center; color:#8A8A7A; font-size:11px; }
+  .price { font-size:17px; font-weight:700; color:var(--grass); }
+  .row { display:flex; align-items:center; justify-content:space-between; margin-top:6px; }
+  .tag { display:inline-block; font-size:9px; padding:2px 7px; border-radius:8px; background:var(--cream); color:var(--sub); margin-right:4px; }
+  .seller { display:flex; align-items:center; gap:6px; }
+  .avatar { width:26px; height:26px; border-radius:50%; background:var(--grass-light); color:#3F5B2A; display:flex; align-items:center; justify-content:center; font-size:11px; }
+  .star { width:14px; height:14px; border-radius:50%; background:var(--grass); }
+  .bar { display:flex; gap:6px; margin-top:8px; }
+  .btn { flex:1; text-align:center; padding:7px 0; border-radius:14px; font-size:10px; }
+  .btn.ghost { border:1px solid var(--grass); color:var(--grass); }
+  .btn.solid { background:var(--grass); color:#fff; flex:2; }
+  .grid9 { display:flex; flex-wrap:wrap; gap:4px; }
+  .cell { width:64px; height:64px; border-radius:5px; background:#EDEBDF; display:flex; align-items:center; justify-content:center; font-size:9px; color:#8A8A7A; }
+  .cell.add { border:1px dashed var(--grass); color:var(--grass); background:#F8FBF4; }
+  .field { display:flex; align-items:center; justify-content:space-between; padding:7px 0; border-bottom:1px solid var(--line); font-size:11px; }
+  .input { flex:1; height:20px; margin-left:8px; border-radius:4px; background:#FAF8EC; }
+  .chip { display:inline-block; font-size:9px; padding:4px 9px; border-radius:10px; background:#F5F4EA; margin:3px 4px 0 0; }
+  .chip.on { background:var(--grass); color:#fff; }
+  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .node { border:2px solid var(--ink); border-radius:10px; padding:9px 10px; font-size:11px; background:#FBF8EC; text-align:center; }
+  .node.green { border-color:var(--grass); background:#F1F7EA; }
+  .arrow { color:var(--sub); font-size:14px; }
+  footer { margin-top:22px; font-size:11px; color:var(--sub); line-height:1.9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>校园循环社 · M1-3 详情页与发布页</h1>
+    <p>itemSvc 实装 detail / create / myItems（不新增 mine），发布页含 选图 → 压缩 → 上传云存储 → 提交 的完整链路；详情页卖家信息脱敏。</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b>3</b><span>实装 action</span></div>
+    <div class="stat"><b>9</b><span>图片上限</span></div>
+    <div class="stat"><b>5MB</b><span>单张上限</span></div>
+    <div class="stat"><b>20</b><span>详情返回字段</span></div>
+    <div class="stat"><b>23</b><span>自检项全 PASS</span></div>
+    <div class="stat"><b>0</b><span>裸 callFunction</span></div>
+  </div>
+
+  <div class="card">
+    <h2>① 上传链路时序</h2>
+    <div class="flow">
+      <div class="node">chooseMedia<br><span class="muted">mediaType=image</span></div><span class="arrow">→</span>
+      <div class="node">≤5MB 校验</div><span class="arrow">→</span>
+      <div class="node">compressImage<br><span class="muted">quality 80</span></div><span class="arrow">→</span>
+      <div class="node">uploadFile<br><span class="muted">items/{selfOpenid}/{ts}_{i}.jpg</span></div><span class="arrow">→</span>
+      <div class="node green">fileID 入数组</div><span class="arrow">→</span>
+      <div class="node">itemSvc.create</div>
+    </div>
+    <p class="muted" style="margin-top:10px;">服务端二次校验：<code>cloud://</code> fileID 路径必须含调用者本人 openid，否则 1002 并回传被拒项；https 外链允许。上传进度用 <code>onProgressUpdate</code>（canIUse 兜底）；单张失败可重试。</p>
+  </div>
+
+  <div class="card">
+    <h2>② 页面结构示意</h2>
+    <div class="phones">
+      <div class="phone">
+        <div class="nav">商品详情</div>
+        <div class="screen">
+          <div class="pcard">
+            <div class="gallery">图片轮播（无图 → 分类图标 + 待上传实拍图）</div>
+            <div class="row"><span class="price">¥120.00</span><span class="tag">良好</span></div>
+            <div style="margin-top:4px;font-weight:600;">降噪头戴耳机</div>
+            <div style="margin-top:4px;"><span class="tag">数码</span><span class="tag">3 号楼</span></div>
+          </div>
+          <div class="pcard seller"><div class="avatar">林</div><div>林同学<br><span class="muted">校园卖家</span></div><div class="star" style="margin-left:auto;"></div></div>
+          <div class="pcard"><b>物品描述</b><br><span class="muted">用了两个学期，功能正常…</span></div>
+          <div class="bar"><div class="btn ghost">想要</div><div class="btn solid">联系卖家</div></div>
+          <div class="muted" style="margin-top:6px;">两个按钮本步只 toast「M2 开放」</div>
+        </div>
+      </div>
+
+      <div class="phone">
+        <div class="nav">发布物品</div>
+        <div class="screen">
+          <div class="pcard">
+            <div class="muted" style="margin-bottom:5px;">商品图片 3/9 · 第一张为封面</div>
+            <div class="grid9">
+              <div class="cell">封面</div><div class="cell">图</div><div class="cell">图</div><div class="cell add">＋</div>
+            </div>
+          </div>
+          <div class="pcard">
+            <div class="field"><span>分类</span><span>教材 ›</span></div>
+            <div class="field"><span>标题</span><span class="input"></span></div>
+            <div class="field"><span>描述</span><span class="muted">0/500</span></div>
+          </div>
+          <div class="pcard">
+            <div class="muted">成色</div>
+            <div><span class="chip on">全新</span><span class="chip">良好</span><span class="chip">一般</span><span class="chip">有磨损</span></div>
+            <div class="muted" style="margin-top:5px;">交易方式（多选）</div>
+            <div><span class="chip on">购买</span><span class="chip">换物</span><span class="chip">拼货租用</span></div>
+          </div>
+          <div class="pcard"><div class="field"><span>买断价（元）</span><span>15.00</span></div></div>
+          <div class="bar"><div class="btn solid">发布</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>③ 字段白名单</h2>
+    <table>
+      <thead><tr><th>场景</th><th>允许返回</th><th>明确不返回</th></tr></thead>
+      <tbody>
+        <tr><td>detail（20 字段）</td><td><code>_id,title,description,images,buyPrice,barterWanted,rentConfig,condition,tradeModes,categoryId,campusId,areaText,noteId,noteVisibility,viewCount,wantCount,likeCount,relayCount,createdAt,sellerId</code> + <code>seller{shortName,greenStar}</code></td><td><code>_openid,status,deleted,phone,mobile,verifyToken,creditScore,role</code></td></tr>
+        <tr><td>myItems（16 字段）</td><td>list 白名单 + <code>status</code>（仅本人）</td><td>身份敏感字段</td></tr>
+        <tr><td>create 写入</td><td><code>sellerId=OPENID、status=on_sale、deleted=false、serverDate</code></td><td>前端传入的 status/deleted/sellerId/viewCount 一律忽略</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>④ 用户需手动部署（3 个动作）</h2>
+    <table>
+      <thead><tr><th>#</th><th>操作</th><th>成功标志</th></tr></thead>
+      <tbody>
+        <tr><td>15</td><td>右键 itemSvc → 上传并部署</td><td>detail 返回 <code>seller.shortName</code>，无 openid</td></tr>
+        <tr><td>16</td><td>右键 userLogin → 上传并部署</td><td>login 返回 <code>selfOpenid</code>，user 内无 <code>_openid</code></td></tr>
+        <tr><td>17</td><td>编译 → 首页点商品 → 发布 → 我的上架</td><td>新商品出现在列表并带图</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>
+    <div>· 依据 TSK-M1-03@v1；A1 不新增 mine、A2 上传路径含本人 openid 且服务端校验、A3 卖家仅短名 + 绿星。</div>
+    <div>· 首页 / 市场卡片在 M1-2 已是 navigator 跳详情，本步无需再改。</div>
+    <div>· 发布页图片先上传完成再提交；失败保留已填内容。</div>
+  </footer>
+</div>
+</body>
+</html>

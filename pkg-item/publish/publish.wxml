@@ -1,13 +1,132 @@
-<view class="page">
-  <view class="ph">
-    <view class="ph-stage">{{stage}}</view>
-    <view class="t-title">{{title}}</view>
-    <view class="t-sub">本页待 {{stage}} 实现</view>
-    <view class="ph-route">路由 {{route}}</view>
+<view class="page publish-page">
+
+  <!-- 图片 -->
+  <view class="card block">
+    <view class="block-head">
+      <text class="t-title">商品图片</text>
+      <text class="t-sub">{{images.length}}/9 · 第一张为封面</text>
+    </view>
+    <view class="grid">
+      <view class="cell" wx:for="{{images}}" wx:key="uid">
+        <image
+          class="thumb"
+          src="{{item.fileID || item.tempPath}}"
+          mode="aspectFill"
+          data-uid="{{item.uid}}"
+          bindtap="onPreviewImage"
+        ></image>
+        <view wx:if="{{item.status === 'uploading'}}" class="mask">{{item.progress}}%</view>
+        <view wx:if="{{item.status === 'fail'}}" class="mask fail">失败</view>
+        <view wx:if="{{index === 0}}" class="cover-tag">封面</view>
+        <view class="ops">
+          <text wx:if="{{item.status === 'fail'}}" class="op" data-uid="{{item.uid}}" catchtap="onRetryImage">重试</text>
+          <text wx:if="{{index !== 0}}" class="op" data-uid="{{item.uid}}" catchtap="onSetCover">封面</text>
+          <text class="op danger" data-uid="{{item.uid}}" catchtap="onDeleteImage">删除</text>
+        </view>
+      </view>
+      <view wx:if="{{images.length < 9}}" class="cell add" bindtap="onChooseImage">＋</view>
+    </view>
+    <view class="t-sub tip">支持 jpg/png，单张小于 5MB，自动压缩到清晰可用的尺寸</view>
   </view>
 
-  <view class="ph-actions">
-    <navigator class="btn-ghost" open-type="navigateBack" hover-class="ph-hover">返回</navigator>
-    <navigator class="btn-primary" url="/pages/index/index" open-type="switchTab">回首页</navigator>
+  <!-- 基础信息 -->
+  <view class="card block">
+    <picker mode="selector" range="{{categoryNames}}" value="{{categoryIndex}}" bindchange="onCategoryChange">
+      <view class="field">
+        <text class="label">分类</text>
+        <text class="value">{{categoryNames[categoryIndex] || '请选择'}} ›</text>
+      </view>
+    </picker>
+
+    <view class="field col">
+      <text class="label">标题</text>
+      <input
+        class="input"
+        type="text"
+        maxlength="40"
+        placeholder="例如：高数教材（上册），九成新"
+        value="{{title}}"
+        bindinput="onTitleInput"
+      />
+      <text class="counter">{{titleLen}}/40</text>
+    </view>
+
+    <view class="field col">
+      <text class="label">描述</text>
+      <textarea
+        class="textarea"
+        maxlength="500"
+        placeholder="成色、使用时长、交易地点等（选填）"
+        value="{{description}}"
+        bindinput="onDescInput"
+      ></textarea>
+      <text class="counter">{{descLen}}/500</text>
+    </view>
   </view>
+
+  <!-- 成色 / 交易方式 -->
+  <view class="card block">
+    <view class="t-title sub-title">成色</view>
+    <view class="chips">
+      <view
+        class="chip {{condition === item.key ? 'chip-on' : ''}}"
+        wx:for="{{conditions}}"
+        wx:key="key"
+        data-key="{{item.key}}"
+        bindtap="onConditionTap"
+      >{{item.label}}</view>
+    </view>
+
+    <view class="t-title sub-title">交易方式（可多选）</view>
+    <view class="chips">
+      <view
+        class="chip {{item.checked ? 'chip-on' : ''}}"
+        wx:for="{{modes}}"
+        wx:key="key"
+        data-key="{{item.key}}"
+        bindtap="onModeTap"
+      >{{item.label}}</view>
+    </view>
+  </view>
+
+  <!-- 价格 -->
+  <view class="card block">
+    <block wx:if="{{showBuy}}">
+      <view class="field">
+        <text class="label">买断价（元）</text>
+        <input class="input price-input" type="digit" placeholder="0.00" value="{{buyPriceYuan}}" bindinput="onBuyPriceInput" />
+      </view>
+    </block>
+
+    <block wx:if="{{showBarter}}">
+      <view class="field col">
+        <text class="label">换物期望</text>
+        <input class="input" type="text" maxlength="100" placeholder="想换什么（选填）" value="{{barterWanted}}" bindinput="onBarterInput" />
+      </view>
+    </block>
+
+    <block wx:if="{{showRent}}">
+      <view class="field">
+        <text class="label">押金（元）</text>
+        <input class="input price-input" type="digit" placeholder="0.00" value="{{rentDepositYuan}}" bindinput="onRentDepositInput" />
+      </view>
+      <view class="field">
+        <text class="label">按次租金（元）</text>
+        <input class="input price-input" type="digit" placeholder="0.00" value="{{rentPerUseYuan}}" bindinput="onRentPerUseInput" />
+      </view>
+      <view class="field">
+        <text class="label">按天租金（元）</text>
+        <input class="input price-input" type="digit" placeholder="0.00" value="{{rentPerDayYuan}}" bindinput="onRentPerDayInput" />
+      </view>
+      <view class="t-sub tip">押金与租金分开计算；具体冻结与结算在 M2 实装</view>
+    </block>
+  </view>
+
+  <!-- 提交 -->
+  <view class="submit-bar">
+    <button class="btn-primary submit-btn" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting}}">
+      {{submitting ? '发布中…' : '发布'}}
+    </button>
+  </view>
+
 </view>
