@@ -44,8 +44,29 @@ const COLLECTIONS = [
 
 const ACTIONS = {
   init: { params: {}, todo: 'M1：逐个 createCollection，已存在跳过' },
-  ping: { params: {}, todo: 'M1：返回调用者 openid，便于配置白名单' }
+  ping: { params: {}, todo: 'M1：返回调用者 openid，便于配置白名单' },
+  seedCategories: { params: {}, todo: 'M1-2：写入 F2-02 六个分类（已存在跳过，不覆盖）' },
+  seedDemo: { params: {}, todo: 'M1-2：写入 5 条 [演示] 物品（固定 _id 幂等；M2 前需清理）' }
 };
+
+// F2-02 原文六分类（固定 _id，幂等）
+const SEED_CATEGORIES = [
+  { _id: 'cat_textbook', name: '教材', iconMark: '📚', order: 1 },
+  { _id: 'cat_digital', name: '数码', iconMark: '📷', order: 2 },
+  { _id: 'cat_cloth', name: '服饰', iconMark: '👕', order: 3 },
+  { _id: 'cat_music', name: '乐器', iconMark: '🎸', order: 4 },
+  { _id: 'cat_sport', name: '运动', iconMark: '🏃', order: 5 },
+  { _id: 'cat_life', name: '生活', iconMark: '🧺', order: 6 }
+];
+
+// [演示] 5 条物品：覆盖 4 个分类、覆盖 buy / barter / rent 三种交易方式；M2 前需清理
+const SEED_ITEMS = [
+  { _id: 'demo_item_01', title: '[演示] 高数教材（上册）', categoryId: 'cat_textbook', condition: 'good', tradeModes: ['buy', 'barter'], buyPrice: 1500, areaText: '3 号楼 · 自提' },
+  { _id: 'demo_item_02', title: '[演示] 降噪耳机', categoryId: 'cat_digital', condition: 'good', tradeModes: ['buy', 'rent'], buyPrice: 12000, areaText: '图书馆东门', rentConfig: { depositAmount: 20000, pricePerUse: 500, pricePerDay: 800, autoRenew: false } },
+  { _id: 'demo_item_03', title: '[演示] 纯棉 T 恤（L）', categoryId: 'cat_cloth', condition: 'new', tradeModes: ['buy', 'barter'], buyPrice: 2500, areaText: '2 号楼 · 面交' },
+  { _id: 'demo_item_04', title: '[演示] 入门民谣吉他', categoryId: 'cat_music', condition: 'fair', tradeModes: ['buy', 'rent'], buyPrice: 8000, areaText: '2 号楼 · 面交', rentConfig: { depositAmount: 20000, pricePerUse: 500, pricePerDay: 800, autoRenew: false } },
+  { _id: 'demo_item_05', title: '[演示] 健身哑铃一对', categoryId: 'cat_sport', condition: 'good', tradeModes: ['buy'], buyPrice: 6000, areaText: '体育馆 · 自提' }
+];
 
 function ok(data) {
   return { code: 0, data: data === undefined ? null : data, msg: 'ok' };
@@ -83,6 +104,69 @@ async function initCollections() {
   return { results: results, created: created, skipped: skipped, errors: errors };
 }
 
+async function seedCollection(collection, docs) {
+  const coll = db.collection(collection);
+  const results = [];
+  let created = 0;
+  let skipped = 0;
+
+  for (let i = 0; i < docs.length; i += 1) {
+    const doc = docs[i];
+    const found = await coll.where({ _id: doc._id }).limit(1).get();
+    if (found.data && found.data.length > 0) {
+      // 已存在：跳过，绝不覆盖用户改过的数据
+      results.push({ id: doc._id, result: 'skipped' });
+      skipped += 1;
+      continue;
+    }
+    const now = db.serverDate();
+    await coll.add({ data: Object.assign({}, doc, {
+      createdAt: now,
+      updatedAt: now,
+      deleted: false
+    }) });
+    results.push({ id: doc._id, result: 'created' });
+    created += 1;
+  }
+
+  return { results: results, created: created, skipped: skipped };
+}
+
+async function seedCategories() {
+  const docs = SEED_CATEGORIES.map(function (c) {
+    return { _id: c._id, name: c.name, iconMark: c.iconMark, order: c.order, status: 'active', parentId: null };
+  });
+  return seedCollection('categories', docs);
+}
+
+async function seedDemoItems() {
+  const docs = SEED_ITEMS.map(function (it) {
+    return {
+      _id: it._id,
+      sellerId: 'demo_seller',
+      title: it.title,
+      description: 'M1-2 演示数据，用于首页/市场联调；M2 前需清理。',
+      categoryId: it.categoryId,
+      images: [],
+      condition: it.condition,
+      tradeModes: it.tradeModes,
+      buyPrice: it.buyPrice,
+      barterWanted: '',
+      rentConfig: it.rentConfig || {},
+      campusId: 'campus_demo_001',
+      areaText: it.areaText || '',
+      status: 'on_sale',
+      noteId: '',
+      noteVisibility: 'private',
+      viewCount: 0,
+      wantCount: 0,
+      likeCount: 0,
+      relayCount: 0
+    };
+  });
+  return seedCollection('items', docs);
+}
+
 exports.main = async (event) => {
   const action = event && event.action;
   if (!action || !ACTIONS[action]) {
@@ -107,6 +191,18 @@ exports.main = async (event) => {
 
   if (!isAdmin) {
     return fail(1002, '仅管理员可执行 initDb：请先调用 ping 获取 openid，加入 ADMIN_OPENIDS 后重新部署');
+  }
+
+  if (action === 'seedCategories') {
+    const data = await seedCategories();
+    console.log('[initDb] seedCategories created=' + data.created + ' skipped=' + data.skipped);
+    return ok(data);
+  }
+
+  if (action === 'seedDemo') {
+    const data = await seedDemoItems();
+    console.log('[initDb] seedDemo created=' + data.created + ' skipped=' + data.skipped);
+    return ok(data);
   }
 
   // 幂等：重复调用只补建缺失集合，不报错、不改已有数据

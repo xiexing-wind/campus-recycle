@@ -63,23 +63,4 @@
     </navigator>
   </view>
 
-  <!-- M0 自检用：22 个分包页面直达入口，M1 拆分页时移除 -->
-  <view class="section-head">
-    <text class="t-title">开发自检 · 页面索引</text>
-    <text class="t-sub">M0 临时，M1 移除</text>
-  </view>
-
-  <view class="card dev-index">
-    <navigator
-      class="dev-link"
-      wx:for="{{pages}}"
-      wx:key="route"
-      url="/{{item.route}}"
-      hover-class="dev-hover"
-    >
-      <text class="dev-name">{{item.title}}</text>
-      <text class="t-sub">{{item.route}}</text>
-    </navigator>
-  </view>
-
 </view>

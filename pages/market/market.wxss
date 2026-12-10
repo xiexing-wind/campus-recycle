@@ -1,57 +1,162 @@
-/* 市场页样式：仅 M0 静态占位排版 */
+/* 市场页样式：M1-2 搜索 / 分类 chip / 排序 / 三态 */
 
 .search-bar {
-  padding-bottom: 8rpx;
+  padding-bottom: 12rpx;
 }
 
 .search-input {
-  display: flex;
-  align-items: center;
   height: 76rpx;
   padding: 0 28rpx;
   border-radius: 38rpx;
   background-color: #FFFFFF;
-  color: var(--c-text-sub);
+  color: var(--c-text);
   font-size: 26rpx;
   box-shadow: 0 4rpx 16rpx rgba(74, 74, 74, 0.06);
-}
-
-.search-hover {
-  opacity: 0.8;
-}
-
-.cat-grid {
-  display: flex;
-  flex-wrap: wrap;
-  margin: 0 -6rpx;
-}
-
-.cat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 33.3333%;
-  padding: 16rpx 6rpx;
   box-sizing: border-box;
 }
 
-.cat-hover {
-  opacity: 0.7;
+.chips {
+  white-space: nowrap;
+  padding: 8rpx 0 4rpx;
 }
 
-.cat-icon {
-  width: 96rpx;
-  height: 96rpx;
+.chip {
+  display: inline-block;
+  margin-right: 14rpx;
+  padding: 12rpx 26rpx;
+  border-radius: 30rpx;
+  background-color: rgba(255, 255, 255, 0.8);
+  color: var(--c-text);
+  font-size: 24rpx;
+}
+
+.chip-on {
+  background-color: var(--c-grass);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.sorts {
+  display: flex;
+  align-items: center;
+  padding: 12rpx 0 20rpx;
+}
+
+.sort {
+  margin-right: 24rpx;
+  padding: 8rpx 18rpx;
+  border-radius: 22rpx;
+  font-size: 24rpx;
+  color: var(--c-text-sub);
+}
+
+.sort-on {
+  background-color: var(--c-grass-light);
+  color: #3F5B2A;
+  font-weight: 600;
+}
+
+.count-tip {
+  margin-left: auto;
+}
+
+/* 列表卡片 */
+.feed {
+  display: flex;
+  align-items: center;
+  padding: 20rpx;
+  margin-bottom: 16rpx;
+}
+
+.feed-hover {
+  opacity: 0.85;
+}
+
+.feed-thumb {
+  width: 140rpx;
+  height: 140rpx;
+  flex-shrink: 0;
+  border-radius: 12rpx;
+  background-color: var(--c-baby-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 52rpx;
+  color: #2F4A55;
+  overflow: hidden;
+}
+
+.feed-cover {
+  width: 140rpx;
+  height: 140rpx;
+}
+
+.feed-body {
+  flex: 1;
+  margin-left: 20rpx;
+  min-width: 0;
+}
+
+.feed-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+}
+
+.feed-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14rpx;
+}
+
+.price {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--c-grass);
+}
+
+/* 骨架屏 */
+.skel-thumb {
+  background-color: rgba(74, 74, 74, 0.08);
+}
+
+.skel-line {
+  height: 24rpx;
+  border-radius: 12rpx;
+  background-color: rgba(74, 74, 74, 0.08);
+  margin-bottom: 14rpx;
+}
+
+.skel-line.short {
+  width: 60%;
+}
+
+.skel-line.tiny {
+  width: 35%;
+  margin-bottom: 0;
+}
+
+/* 空态 / 重试 / 加载更多 */
+.empty-mark {
+  width: 110rpx;
+  height: 110rpx;
+  margin-bottom: 20rpx;
   border-radius: 50%;
   background-color: var(--c-grass-light);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 40rpx;
+  font-size: 48rpx;
 }
 
-.cat-name {
-  margin-top: 10rpx;
-  font-size: 24rpx;
+.retry-btn {
+  width: 60%;
+  margin-top: 28rpx;
+  font-size: 26rpx;
+}
+
+.load-more {
+  padding: 24rpx 0 40rpx;
+  text-align: center;
 }

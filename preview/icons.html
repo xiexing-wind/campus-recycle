@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>校园循环社 · 图标资产（22 个）</title>
+<style>
+  :root { --grass:#7FB45A; --mint:#EAF4E1; --ink:#2F3A33; --deep:#1F5C3F; --paper:#FBF8EC; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+         background: var(--mint); color: var(--ink); padding: 26px 30px 56px; }
+  h1 { font-size: 20px; color: var(--deep); letter-spacing: .5px; }
+  h1 + p { font-size: 12px; color: #7A857C; margin: 6px 0 22px; }
+  h2 { font-size: 14px; color: var(--deep); margin: 26px 0 12px; display: flex; align-items: center; gap: 8px; }
+  h2::before { content: ""; width: 4px; height: 14px; background: var(--grass); border-radius: 2px; }
+  .card { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 2px 8px rgba(47,58,51,.05); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+  .tile { background: var(--paper); border-radius: 12px; padding: 12px; text-align: center; }
+  .tile .row { display: flex; align-items: flex-end; justify-content: center; gap: 10px; height: 92px; }
+  .tile img { image-rendering: auto; }
+  .tile .name { font-size: 11px; color: #7A857C; margin-top: 8px; font-family: ui-monospace, Consolas, monospace; }
+  .tile .tag { font-size: 10px; color: #A6B0A8; }
+  .bar { display: flex; gap: 4px; justify-content: center; margin-top: 10px; }
+  .bar div { width: 50px; height: 54px; border-radius: 8px; background: #fff; border: 1px solid #E6EADF;
+             display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .bar img { width: 22px; height: 22px; }
+  .bar span { font-size: 9px; color: var(--grass); }
+  .scale { display: flex; align-items: flex-end; gap: 16px; }
+</style>
+</head>
+<body>
+<h1>图标资产 · 22 个 PNG</h1>
+<p>全部 81×81（绿星 96×96）、透明底、描边 4.5px、4 倍超采样。生成脚本 <code>tools/gen_icons.py</code>，自检 <code>tools/check_icons.py</code> 74 项全过。</p>
+
+<h2>tabBar 图标（5 组 × 2 态，共 10 个）</h2>
+<div class="card">
+  <div class="grid" id="tabs"></div>
+  <div style="margin-top:18px">
+    <div class="tile" style="text-align:center">
+      <div class="bar" id="barbar"></div>
+      <div class="name" style="margin-top:8px">模拟底部导航：未选中灰 / 选中绿</div>
+    </div>
+  </div>
+</div>
+
+<h2>分类图标（6 个，按 F2-02 原文）</h2>
+<div class="card"><div class="grid" id="cats"></div></div>
+
+<h2>徽章</h2>
+<div class="card">
+  <div class="scale">
+    <img src="../assets/icons/badge_green_star.png" width="32" height="32" alt="绿星">
+    <img src="../assets/icons/badge_green_star.png" width="64" height="64" alt="绿星">
+    <img src="../assets/icons/badge_green_star.png" width="96" height="96" alt="绿星">
+    <div style="font-size:12px;color:#7A857C">绿星：32 / 64 / 96 px<br>绿=信用标识，黄=等级与金币</div>
+  </div>
+</div>
+
+<script>
+  var TAB = [
+    ['home', '首页'], ['market', '市场'], ['note', '笔记广场'],
+    ['message', '消息'], ['user', '我的']
+  ];
+  document.getElementById('tabs').innerHTML = TAB.map(function (t) {
+    return '<div class="tile"><div class="row">'
+      + '<img src="../assets/icons/' + t[0] + '_off.png" width="54" height="54" title="未选中">'
+      + '<img src="../assets/icons/' + t[0] + '_on.png" width="54" height="54" title="选中">'
+      + '</div><div class="name">' + t[0] + '_off / _on</div>'
+      + '<div class="tag">' + t[1] + '</div></div>';
+  }).join('');
+
+  document.getElementById('barbar').innerHTML = TAB.map(function (t, i) {
+    return '<div><img src="../assets/icons/' + t[0] + (i === 1 ? '_on' : '_off') + '.png">'
+      + '<span>' + t[1] + '</span></div>';
+  }).join('');
+
+  var CATS = [
+    ['cat_textbook', '教材'], ['cat_digital', '数码'], ['cat_cloth', '服饰'],
+    ['cat_music', '乐器'], ['cat_sport', '运动'], ['cat_life', '生活']
+  ];
+  document.getElementById('cats').innerHTML = CATS.map(function (c) {
+    return '<div class="tile"><div class="row">'
+      + '<img src="../assets/icons/' + c[0] + '.png" width="48" height="48">'
+      + '<img src="../assets/icons/' + c[0] + '.png" width="72" height="72">'
+      + '</div><div class="name">' + c[0] + '.png</div><div class="tag">' + c[1] + '</div></div>';
+  }).join('');
+</script>
+</body>
+</html>

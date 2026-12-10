@@ -1,6 +1,6 @@
 <view class="page">
 
-  <!-- 流动大屏占位：M0 仅静态排版，M1 接 feedSvc.list -->
+  <!-- 流动大屏：M1 保留静态占位（Canvas 动效 [需核实]，M1-3 再议） -->
   <view class="screen">
     <view class="screen-top">
       <text class="screen-kicker">流动大屏</text>
@@ -9,50 +9,106 @@
     <view class="screen-main">
       本周校园流转 <text class="screen-num">128</text> 件
     </view>
-    <view class="screen-note">静态占位数据，M1 接入真实业务流</view>
+    <view class="screen-note">静态占位数据，动效待 M1-3 评估</view>
   </view>
 
-  <!-- 6 个分类金刚区 -->
-  <view class="cat-grid">
-    <navigator
-      class="cat"
-      wx:for="{{categories}}"
-      wx:key="id"
-      url="/pkg-item/category/category?categoryId={{item.id}}"
-      hover-class="cat-hover"
-    >
-      <view class="cat-icon">{{item.mark}}</view>
-      <text class="cat-name">{{item.name}}</text>
-    </navigator>
-  </view>
-
-  <!-- 下拉业务流占位列表 -->
-  <view class="section-head">
-    <text class="t-title">刚刚上新</text>
-    <text class="t-sub">下拉业务流占位 · 3 条</text>
-  </view>
-
-  <navigator
-    class="card feed"
-    wx:for="{{feeds}}"
-    wx:key="id"
-    url="/pkg-item/detail/detail?id={{item.id}}"
-    hover-class="feed-hover"
-  >
-    <view class="feed-thumb">{{item.mark}}</view>
-    <view class="feed-body">
-      <view class="feed-title">{{item.title}}</view>
-      <view class="t-sub">{{item.condition}} · {{item.area}}</view>
-      <view class="feed-foot">
-        <text class="price">{{item.priceText}}</text>
-        <text class="tag">{{item.mode}}</text>
+  <!-- 分类金刚区：来源 categorySvc.list（F2-02 六类） -->
+  <block wx:if="{{catState === 'loading'}}">
+    <view class="cat-grid">
+      <view class="cat" wx:for="{{[1,2,3,4,5,6]}}" wx:key="*this">
+        <view class="cat-icon cat-skel"></view>
+        <view class="cat-name-skel"></view>
       </view>
     </view>
-  </navigator>
+  </block>
+  <block wx:elif="{{catState === 'error'}}">
+    <view class="cat-error" bindtap="loadCategories">
+      <text class="t-sub">分类加载失败，点此重试</text>
+    </view>
+  </block>
+  <block wx:else>
+    <view class="cat-grid">
+      <navigator
+        class="cat"
+        wx:for="{{categories}}"
+        wx:key="_id"
+        url="/pkg-item/category/category?categoryId={{item._id}}"
+        hover-class="cat-hover"
+      >
+        <image wx:if="{{item.icon}}" class="cat-icon-img" src="{{item.icon}}" mode="aspectFit"></image>
+        <view wx:else class="cat-icon">{{item.mark}}</view>
+        <text class="cat-name">{{item.name}}</text>
+      </navigator>
+    </view>
+  </block>
 
-  <view class="empty">
-    <text>以上为静态占位数据</text>
-    <text>M1 接入真实业务流后本区替换为真实列表</text>
+  <!-- 下拉业务流 -->
+  <view class="section-head">
+    <text class="t-title">刚刚上新</text>
+    <text class="t-sub">下拉刷新 · 上拉加载</text>
   </view>
+
+  <!-- 加载中：骨架屏 -->
+  <block wx:if="{{listState === 'loading'}}">
+    <view class="card feed" wx:for="{{[1,2,3]}}" wx:key="*this">
+      <view class="feed-thumb skel-thumb"></view>
+      <view class="feed-body">
+        <view class="skel-line"></view>
+        <view class="skel-line short"></view>
+        <view class="skel-line tiny"></view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 失败重试 -->
+  <block wx:elif="{{listState === 'error'}}">
+    <view class="card">
+      <view class="empty">
+        <text>加载失败</text>
+        <text class="t-sub">请检查网络后重试</text>
+        <button class="btn-ghost retry-btn" bindtap="onRetry">重试</button>
+      </view>
+    </view>
+  </block>
+
+  <!-- 空态 -->
+  <block wx:elif="{{listState === 'empty'}}">
+    <view class="card">
+      <view class="empty">
+        <view class="empty-mark">🌱</view>
+        <text>暂时没有上新</text>
+        <text class="t-sub">成为第一个发布的人吧</text>
+        <navigator class="btn-primary empty-btn" url="/pkg-item/publish/publish">去发布</navigator>
+      </view>
+    </view>
+  </block>
+
+  <!-- 列表 -->
+  <block wx:else>
+    <navigator
+      class="card feed"
+      wx:for="{{items}}"
+      wx:key="_id"
+      url="/pkg-item/detail/detail?id={{item._id}}"
+      hover-class="feed-hover"
+    >
+      <view class="feed-thumb">
+        <image wx:if="{{item.cover}}" class="feed-cover" src="{{item.cover}}" mode="aspectFill"></image>
+        <text wx:else>{{item.coverMark}}</text>
+      </view>
+      <view class="feed-body">
+        <view class="feed-title">{{item.title}}</view>
+        <view class="t-sub">{{item.conditionText}} · {{item.areaText}}</view>
+        <view class="feed-foot">
+          <text class="price">{{item.priceText}}</text>
+          <text class="tag">{{item.modeText}}</text>
+        </view>
+      </view>
+    </navigator>
+
+    <view class="load-more t-sub">
+      {{loadingMore ? '加载中…' : (hasMore ? '上拉加载更多' : '没有更多了')}}
+    </view>
+  </block>
 
 </view>

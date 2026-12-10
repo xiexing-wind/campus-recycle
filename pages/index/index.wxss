@@ -1,4 +1,4 @@
-/* 首页样式：仅 M0 静态占位排版 */
+/* 首页样式：M1-2 接真实数据后的三态与分页 */
 
 .screen {
   padding: 36rpx var(--sp-base);
@@ -74,12 +74,57 @@
   align-items: center;
   justify-content: center;
   font-size: 40rpx;
+  color: #3F5B2A;
+  font-weight: 600;
+}
+
+.cat-icon-img {
+  width: 96rpx;
+  height: 96rpx;
 }
 
 .cat-name {
   margin-top: 10rpx;
   font-size: 24rpx;
   color: var(--c-text);
+}
+
+.cat-error {
+  padding: 28rpx 0;
+  text-align: center;
+}
+
+/* 骨架屏 */
+.cat-skel {
+  background-color: rgba(74, 74, 74, 0.08);
+}
+
+.cat-name-skel {
+  width: 60rpx;
+  height: 20rpx;
+  margin-top: 10rpx;
+  border-radius: 10rpx;
+  background-color: rgba(74, 74, 74, 0.08);
+}
+
+.skel-thumb {
+  background-color: rgba(74, 74, 74, 0.08) !important;
+}
+
+.skel-line {
+  height: 24rpx;
+  border-radius: 12rpx;
+  background-color: rgba(74, 74, 74, 0.08);
+  margin-bottom: 14rpx;
+}
+
+.skel-line.short {
+  width: 60%;
+}
+
+.skel-line.tiny {
+  width: 35%;
+  margin-bottom: 0;
 }
 
 /* 业务流卡片 */
@@ -104,6 +149,13 @@
   align-items: center;
   justify-content: center;
   font-size: 52rpx;
+  color: #2F4A55;
+  overflow: hidden;
+}
+
+.feed-cover {
+  width: 140rpx;
+  height: 140rpx;
 }
 
 .feed-body {
@@ -129,4 +181,29 @@
   font-size: 30rpx;
   font-weight: 700;
   color: var(--c-grass);
+}
+
+/* 空态 / 重试 / 加载更多 */
+.empty-mark {
+  width: 110rpx;
+  height: 110rpx;
+  margin-bottom: 20rpx;
+  border-radius: 50%;
+  background-color: var(--c-mint, #EAF4E1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48rpx;
+}
+
+.retry-btn,
+.empty-btn {
+  width: 60%;
+  margin-top: 28rpx;
+  font-size: 26rpx;
+}
+
+.load-more {
+  padding: 24rpx 0 40rpx;
+  text-align: center;
 }

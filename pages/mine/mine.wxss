@@ -164,27 +164,3 @@
   margin-left: 16rpx;
   font-size: 26rpx;
 }
-
-.dev-index {
-  padding: 8rpx 24rpx;
-}
-
-.dev-link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18rpx 0;
-  border-bottom: 2rpx solid rgba(74, 74, 74, 0.06);
-}
-
-.dev-link:last-child {
-  border-bottom: none;
-}
-
-.dev-hover {
-  opacity: 0.6;
-}
-
-.dev-name {
-  font-size: 26rpx;
-}

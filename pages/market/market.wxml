@@ -1,34 +1,101 @@
 <view class="page">
 
+  <!-- 搜索框 -->
   <view class="search-bar">
-    <navigator class="search-input" url="/pkg-item/search/search" hover-class="search-hover">
-      <text>搜索物品 / 笔记</text>
-    </navigator>
+    <input
+      class="search-input"
+      type="text"
+      confirm-type="search"
+      placeholder="搜索物品标题"
+      value="{{keyword}}"
+      bindinput="onSearchInput"
+    />
   </view>
 
-  <view class="section-head">
-    <text class="t-title">全部分类</text>
-    <text class="t-sub">分类金刚区占位</text>
+  <!-- 分类 chip -->
+  <scroll-view class="chips" scroll-x="true" enable-flex="true">
+    <view
+      class="chip {{activeCategoryId === item._id ? 'chip-on' : ''}}"
+      wx:for="{{chips}}"
+      wx:key="_id"
+      data-id="{{item._id}}"
+      bindtap="onCategoryTap"
+    >{{item.name}}</view>
+  </scroll-view>
+
+  <!-- 排序 -->
+  <view class="sorts">
+    <view
+      class="sort {{sortType === item.key ? 'sort-on' : ''}}"
+      wx:for="{{sorts}}"
+      wx:key="key"
+      data-key="{{item.key}}"
+      bindtap="onSortTap"
+    >{{item.label}}</view>
+    <text class="t-sub count-tip">{{items.length}} 件</text>
   </view>
 
-  <view class="cat-grid">
-    <navigator
-      class="cat"
-      wx:for="{{categories}}"
-      wx:key="id"
-      url="/pkg-item/category/category?categoryId={{item.id}}"
-      hover-class="cat-hover"
-    >
-      <view class="cat-icon">{{item.mark}}</view>
-      <text class="cat-name">{{item.name}}</text>
-    </navigator>
-  </view>
-
-  <view class="card">
-    <view class="empty">
-      <text>暂无在架物品</text>
-      <text>M1 接入 feedSvc.list 后展示真实列表</text>
+  <!-- 加载中 -->
+  <block wx:if="{{listState === 'loading'}}">
+    <view class="card feed" wx:for="{{[1,2,3]}}" wx:key="*this">
+      <view class="feed-thumb skel-thumb"></view>
+      <view class="feed-body">
+        <view class="skel-line"></view>
+        <view class="skel-line short"></view>
+        <view class="skel-line tiny"></view>
+      </view>
     </view>
-  </view>
+  </block>
+
+  <!-- 失败 -->
+  <block wx:elif="{{listState === 'error'}}">
+    <view class="card">
+      <view class="empty">
+        <text>加载失败</text>
+        <text class="t-sub">请检查网络后重试</text>
+        <button class="btn-ghost retry-btn" bindtap="onRetry">重试</button>
+      </view>
+    </view>
+  </block>
+
+  <!-- 空态 -->
+  <block wx:elif="{{listState === 'empty'}}">
+    <view class="card">
+      <view class="empty">
+        <view class="empty-mark">🔍</view>
+        <text>没有找到相关物品</text>
+        <text class="t-sub">换个关键词或分类试试</text>
+        <button class="btn-ghost retry-btn" bindtap="onClearFilters">清空筛选</button>
+      </view>
+    </view>
+  </block>
+
+  <!-- 列表 -->
+  <block wx:else>
+    <navigator
+      class="card feed"
+      wx:for="{{items}}"
+      wx:key="_id"
+      url="/pkg-item/detail/detail?id={{item._id}}"
+      hover-class="feed-hover"
+    >
+      <view class="feed-thumb">
+        <image wx:if="{{item.cover}}" class="feed-cover" src="{{item.cover}}" mode="aspectFill"></image>
+        <text wx:else>{{item.coverMark}}</text>
+      </view>
+      <view class="feed-body">
+        <view class="feed-title">{{item.title}}</view>
+        <view class="t-sub">{{item.conditionText}} · {{item.areaText}}</view>
+        <view class="feed-foot">
+          <text class="price">{{item.priceText}}</text>
+          <text class="tag">{{item.modeText}}</text>
+        </view>
+      </view>
+    </navigator>
+
+    <view class="load-more t-sub">
+      {{loadingMore ? '加载中…' : (hasMore ? '上拉加载更多' : '没有更多了')}}
+    </view>
+  </block>
 
 </view>

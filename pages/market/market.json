@@ -1,3 +1,5 @@
 {
-  "navigationBarTitleText": "市场"
+  "navigationBarTitleText": "市场",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark"
 }

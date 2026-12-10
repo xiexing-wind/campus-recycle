@@ -1,108 +1,118 @@
 {
-  "pages": [
-    "pages/index/index",
-    "pages/market/market",
-    "pages/note-square/note-square",
-    "pages/chat/chat",
-    "pages/mine/mine"
-  ],
-  "subpackages": [
-    {
-      "name": "pkg-item",
-      "root": "pkg-item",
-      "pages": [
-        "detail/detail",
-        "publish/publish",
-        "edit/edit",
-        "category/category",
-        "search/search"
-      ]
-    },
-    {
-      "name": "pkg-trade",
-      "root": "pkg-trade",
-      "pages": [
-        "order-confirm/order-confirm",
-        "pay-result/pay-result",
-        "order-list/order-list",
-        "rental-detail/rental-detail",
-        "rental-create/rental-create",
-        "usage/usage",
-        "settle/settle"
-      ]
-    },
-    {
-      "name": "pkg-note",
-      "root": "pkg-note",
-      "pages": [
-        "note-detail/note-detail",
-        "note-edit/note-edit",
-        "relay/relay"
-      ]
-    },
-    {
-      "name": "pkg-user",
-      "root": "pkg-user",
-      "pages": [
-        "wallet/wallet",
-        "my-items/my-items",
-        "my-notes/my-notes",
-        "credit/credit",
-        "auth/auth",
-        "settings/settings",
-        "wants/wants"
-      ]
-    }
-  ],
-  "preloadRule": {
-    "pages/index/index": {
-      "network": "all",
-      "packages": [
-        "pkg-item"
-      ]
-    },
-    "pages/market/market": {
-      "network": "all",
-      "packages": [
-        "pkg-item"
-      ]
-    },
-    "pkg-item/detail/detail": {
-      "network": "all",
-      "packages": [
-        "pkg-trade",
-        "pkg-note"
-      ]
-    }
-  },
-  "tabBar": {
-    "color": "#999999",
-    "selectedColor": "#7FB45A",
-    "backgroundColor": "#F5F3D0",
-    "list": [
-      {
-        "pagePath": "pages/index/index",
-        "text": "首页"
-      },
-      {
-        "pagePath": "pages/market/market",
-        "text": "市场"
-      },
-      {
-        "pagePath": "pages/note-square/note-square",
-        "text": "笔记广场"
-      },
-      {
-        "pagePath": "pages/chat/chat",
-        "text": "消息"
-      },
-      {
-        "pagePath": "pages/mine/mine",
-        "text": "我的"
-      }
-    ]
-  },
-  "lazyCodeLoading": "requiredComponents",
-  "style": "v2",
-  "sitemapLocation": "sitemap.json"
+    "pages":  [
+                  "pages/index/index",
+                  "pages/market/market",
+                  "pages/note-square/note-square",
+                  "pages/chat/chat",
+                  "pages/mine/mine"
+              ],
+    "subpackages":  [
+                        {
+                            "name":  "pkg-item",
+                            "root":  "pkg-item",
+                            "pages":  [
+                                          "detail/detail",
+                                          "publish/publish",
+                                          "edit/edit",
+                                          "category/category",
+                                          "search/search"
+                                      ]
+                        },
+                        {
+                            "name":  "pkg-trade",
+                            "root":  "pkg-trade",
+                            "pages":  [
+                                          "order-confirm/order-confirm",
+                                          "pay-result/pay-result",
+                                          "order-list/order-list",
+                                          "rental-detail/rental-detail",
+                                          "rental-create/rental-create",
+                                          "usage/usage",
+                                          "settle/settle"
+                                      ]
+                        },
+                        {
+                            "name":  "pkg-note",
+                            "root":  "pkg-note",
+                            "pages":  [
+                                          "note-detail/note-detail",
+                                          "note-edit/note-edit",
+                                          "relay/relay"
+                                      ]
+                        },
+                        {
+                            "name":  "pkg-user",
+                            "root":  "pkg-user",
+                            "pages":  [
+                                          "wallet/wallet",
+                                          "my-items/my-items",
+                                          "my-notes/my-notes",
+                                          "credit/credit",
+                                          "auth/auth",
+                                          "settings/settings",
+                                          "wants/wants"
+                                      ]
+                        }
+                    ],
+    "preloadRule":  {
+                        "pages/index/index":  {
+                                                  "network":  "all",
+                                                  "packages":  [
+                                                                   "pkg-item"
+                                                               ]
+                                              },
+                        "pages/market/market":  {
+                                                    "network":  "all",
+                                                    "packages":  [
+                                                                     "pkg-item"
+                                                                 ]
+                                                },
+                        "pkg-item/detail/detail":  {
+                                                       "network":  "all",
+                                                       "packages":  [
+                                                                        "pkg-trade",
+                                                                        "pkg-note"
+                                                                    ]
+                                                   }
+                    },
+    "tabBar":  {
+                   "color":  "#999999",
+                   "selectedColor":  "#7FB45A",
+                   "backgroundColor":  "#F5F3D0",
+                   "list":  [
+                                {
+                                    "pagePath":  "pages/index/index",
+                                    "text":  "首页",
+                                    "iconPath":  "assets/icons/home_off.png",
+                                    "selectedIconPath":  "assets/icons/home_on.png"
+                                },
+                                {
+                                    "pagePath":  "pages/market/market",
+                                    "text":  "市场",
+                                    "iconPath":  "assets/icons/market_off.png",
+                                    "selectedIconPath":  "assets/icons/market_on.png"
+                                },
+                                {
+                                    "pagePath":  "pages/note-square/note-square",
+                                    "text":  "笔记广场",
+                                    "iconPath":  "assets/icons/note_off.png",
+                                    "selectedIconPath":  "assets/icons/note_on.png"
+                                },
+                                {
+                                    "pagePath":  "pages/chat/chat",
+                                    "text":  "消息",
+                                    "iconPath":  "assets/icons/message_off.png",
+                                    "selectedIconPath":  "assets/icons/message_on.png"
+                                },
+                                {
+                                    "pagePath":  "pages/mine/mine",
+                                    "text":  "我的",
+                                    "iconPath":  "assets/icons/user_off.png",
+                                    "selectedIconPath":  "assets/icons/user_on.png"
+                                }
+                            ]
+               },
+    "lazyCodeLoading":  "requiredComponents",
+    "style":  "v2",
+    "sitemapLocation":  "sitemap.json"
 }

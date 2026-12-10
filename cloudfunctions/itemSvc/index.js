@@ -1,48 +1,53 @@
 // cloudfunctions/itemSvc/index.js
-// [M0 骨架] 依据 TSK-M0-02@v1 与 docs/云函数契约.md 生成：只做 action 路由 + 参数校验 + 统一响应。
-// 鉴权：读公开；写需本人
-// 幂等：create 必须幂等（clientToken）；update / offShelf 幂等
-// 说明：6.5 原文 actions 全部照抄，未增未减。
-// 禁止：不连数据库、不写业务逻辑、不输出 error 级日志。
+// [M1-2] 物品服务：本步只实装 list（公开只读列表），其余 action 仍为骨架桩（M1-3 起）。
+// 鉴权：list 公开（只返回在架物品）；写操作 M1-3 再实装。
+// 安全：只返回公开字段白名单，禁止返回 _openid / 手机号 / 信用分 / 状态 / rentConfig 等。
+// 只读：本文件对 items 只做查询（count / get），不写库。
 
 const cloud = require('wx-server-sdk');
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
-// action → { 参数规则, M1 实装点 }
-// 参数规则：'type' 可选，'type!' 必填；类型仅 string / number / integer / boolean / array / object
+const db = cloud.database();
+const _ = db.command;
+
 const ACTIONS = {
   create: {
     params: { clientToken: 'string!', title: 'string!', description: 'string', categoryId: 'string!', images: 'array!', condition: 'string!', tradeModes: 'array!', buyPrice: 'integer', barterWanted: 'string', rentConfig: 'object', campusId: 'string!', areaText: 'string', noteId: 'string' },
-    todo: 'M1 实装 itemSvc.create：clientToken / title / description / categoryId / images / condition / tradeModes / buyPrice / barterWanted / rentConfig / campusId / areaText / noteId；访问 items / users'
+    todo: 'M1-3 实装 itemSvc.create'
   },
   update: {
     params: { itemId: 'string!', patch: 'object!' },
-    todo: 'M1 实装 itemSvc.update：itemId / patch；访问 items'
+    todo: 'M1-3 实装 itemSvc.update'
   },
   detail: {
     params: { itemId: 'string!' },
-    todo: 'M1 实装 itemSvc.detail：itemId；访问 items / users'
+    todo: 'M1-3 实装 itemSvc.detail'
   },
   list: {
-    params: { categoryId: 'string', campusId: 'string', page: 'number!', size: 'number!' },
-    todo: 'M1 实装 itemSvc.list：categoryId / campusId / page / size；访问 items'
+    params: { page: 'number', pageSize: 'number', sortType: 'string', categoryId: 'string', campusId: 'string', keyword: 'string', status: 'string' },
+    todo: 'M1-2 已实装：在架物品分页 / 排序 / 分类 / 关键词'
   },
   search: {
     params: { keyword: 'string!', page: 'number!', size: 'number!' },
-    todo: 'M1 实装 itemSvc.search：keyword / page / size；访问 items'
+    todo: 'M1-3 实装 itemSvc.search'
   },
   offShelf: {
     params: { itemId: 'string!', reason: 'string' },
-    todo: 'M1 实装 itemSvc.offShelf：itemId / reason；访问 items / audit_logs'
+    todo: 'M1-3 实装 itemSvc.offShelf'
   },
   myItems: {
     params: { status: 'string', page: 'number!', size: 'number!' },
-    todo: 'M1 实装 itemSvc.myItems：status / page / size；访问 items'
+    todo: 'M1-3 实装 itemSvc.myItems'
   }
 };
 
-// 统一响应（≤12 行）
+// 列表返回字段白名单（与 TSK-M1-02 第三节一致）
+const LIST_FIELDS = [
+  '_id', 'title', 'images', 'buyPrice', 'condition', 'tradeModes', 'categoryId',
+  'campusId', 'areaText', 'noteId', 'relayCount', 'viewCount', 'wantCount', 'createdAt', 'sellerId'
+];
+
 function ok(data) {
   return { code: 0, data: data === undefined ? null : data, msg: 'ok' };
 }
@@ -51,7 +56,6 @@ function fail(code, msg) {
   return { code: code, data: null, msg: msg || '操作失败' };
 }
 
-// 最小参数校验：类型 + 必填，不判业务
 function validate(params, rules) {
   const keys = Object.keys(rules);
   for (let i = 0; i < keys.length; i += 1) {
@@ -75,19 +79,102 @@ function validate(params, rules) {
   return null;
 }
 
+function escapeRegExp(text) {
+  return String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function toIso(value) {
+  if (!value) {
+    return null;
+  }
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+  return value;
+}
+
+/** 只挑公开字段；images 只留第 1 张 */
+function pickPublic(item) {
+  const out = {};
+  for (let i = 0; i < LIST_FIELDS.length; i += 1) {
+    const key = LIST_FIELDS[i];
+    out[key] = item[key];
+  }
+  const images = Array.isArray(item.images) ? item.images : [];
+  out.images = images.length > 0 ? [images[0]] : [];
+  out.createdAt = toIso(item.createdAt);
+  return out;
+}
+
+async function listItems(event) {
+  const page = Math.max(1, parseInt(event.page, 10) || 1);
+  const pageSize = Math.min(20, Math.max(1, parseInt(event.pageSize, 10) || 20));
+  let sortType = event.sortType;
+  if (['latest', 'priceAsc', 'priceDesc'].indexOf(sortType) < 0) {
+    sortType = 'latest';
+  }
+
+  // 固定只查在架；前端传其他 status 也强制 on_sale（数据模型枚举值为下划线）
+  const where = {
+    status: 'on_sale',
+    deleted: _.neq(true)
+  };
+  if (event.categoryId) {
+    where.categoryId = String(event.categoryId);
+  }
+  if (event.campusId) {
+    where.campusId = String(event.campusId);
+  }
+  const keyword = event.keyword ? String(event.keyword).trim() : '';
+  if (keyword) {
+    // 只检索标题，避免描述全表扫
+    where.title = db.RegExp({ regexp: escapeRegExp(keyword), options: 'i' });
+  }
+
+  const coll = db.collection('items');
+  let query = coll.where(where);
+  if (sortType === 'priceAsc') {
+    query = query.orderBy('buyPrice', 'asc');
+  } else if (sortType === 'priceDesc') {
+    query = query.orderBy('buyPrice', 'desc');
+  } else {
+    query = query.orderBy('createdAt', 'desc');
+  }
+
+  const results = await Promise.all([
+    coll.where(where).count(),
+    query.skip((page - 1) * pageSize).limit(pageSize).get()
+  ]);
+  const total = results[0].total;
+  const items = (results[1].data || []).map(pickPublic);
+
+  return {
+    items: items,
+    total: total,
+    hasMore: page * pageSize < total,
+    page: page,
+    pageSize: pageSize
+  };
+}
+
 exports.main = async (event) => {
   const action = event && event.action;
   if (!action || !ACTIONS[action]) {
     return fail(2001, '不支持的 action：' + (action || '(空)'));
   }
 
-  // 鉴权占位：TODO M1 按契约校验 OPENID 与资源归属（本步只取不判）
-  const wxContext = cloud.getWXContext();
-  const openid = wxContext.OPENID;
-
   const invalid = validate(event, ACTIONS[action].params);
   if (invalid) return invalid;
 
-  // TODO M1：itemSvc.{action} —— 见 ACTIONS[action].todo
-  return fail(4001, '[M0 骨架] itemSvc.' + action + ' 未实装');
+  if (action === 'list') {
+    try {
+      const data = await listItems(event);
+      return ok(data);
+    } catch (err) {
+      console.warn('[itemSvc.list] 查询失败：', (err && err.errMsg) || err);
+      return fail(4001, '加载失败，请稍后重试');
+    }
+  }
+
+  return fail(4001, '[M1 骨架] itemSvc.' + action + ' 未实装');
 };

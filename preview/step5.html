@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校园循环社 · M1-2 首页与市场</title>
+<style>
+  :root { --grass:#7FB45A; --grass-light:#C5DCA0; --cream:#F5F3D0; --text:#4A4A4A; --sub:#8A8A8A; --ink:#2F3A33; --line:rgba(74,74,74,.12); --blue:#A9D3E6; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#EFEDE0; color:var(--text); font-family:"PingFang SC","Microsoft YaHei",sans-serif; padding:28px 18px 60px; }
+  .wrap { max-width:1080px; margin:0 auto; }
+  header h1 { font-size:21px; }
+  header p { margin-top:6px; font-size:12px; color:var(--sub); line-height:1.8; }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 20px; }
+  .stat { background:#fff; border-radius:10px; padding:10px 16px; box-shadow:0 2px 8px rgba(74,74,74,.07); }
+  .stat b { font-size:20px; color:var(--grass); }
+  .stat span { display:block; font-size:11px; color:var(--sub); margin-top:2px; }
+  .card { background:#fff; border-radius:12px; padding:18px; margin-bottom:14px; box-shadow:0 2px 10px rgba(74,74,74,.06); }
+  h2 { font-size:15px; margin-bottom:12px; }
+  .muted { font-size:11px; color:var(--sub); }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#F7F5E8; color:#5A5A48; }
+  code { font-family:Consolas,monospace; font-size:11px; background:#F3F2E6; padding:1px 4px; border-radius:4px; word-break:break-all; }
+  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .node { border:2px solid var(--ink); border-radius:12px; padding:10px 12px; font-size:12px; background:#FBF8EC; min-width:120px; text-align:center; }
+  .node.green { border-color:var(--grass); background:#F1F7EA; }
+  .node.blue { border-color:#6FA9C4; background:#EEF7FB; }
+  .arrow { font-size:16px; color:var(--sub); }
+  .states { display:flex; gap:12px; flex-wrap:wrap; }
+  .state { flex:1; min-width:160px; border-radius:10px; border:1px dashed rgba(74,74,74,.25); padding:12px; font-size:12px; line-height:1.8; }
+  .state b { display:block; margin-bottom:4px; }
+  .bar { height:10px; border-radius:5px; background:rgba(74,74,74,.1); margin:6px 0; width:70%; }
+  .bar.short { width:40%; }
+  .chip { display:inline-block; margin:3px 6px 3px 0; padding:6px 14px; border-radius:16px; background:#fff; font-size:12px; border:1px solid var(--line); }
+  .chip.on { background:var(--grass); color:#fff; border-color:var(--grass); }
+  footer { margin-top:22px; font-size:11px; color:var(--sub); line-height:1.9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>校园循环社 · M1-2 首页与市场</h1>
+    <p>首页金刚区改读 <code>categorySvc.list</code>，列表接 <code>itemSvc.list</code>；市场增加分类 chip、搜索（300ms 防抖）、排序。含加载中 / 空态 / 失败重试三态与下拉刷新、上拉分页。</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b>2</b><span>实装列表云函数</span></div>
+    <div class="stat"><b>5</b><span>演示物品</span></div>
+    <div class="stat"><b>6</b><span>F2-02 分类</span></div>
+    <div class="stat"><b>20</b><span>每页条数上限</span></div>
+    <div class="stat"><b>3</b><span>列表状态</span></div>
+    <div class="stat"><b>14</b><span>自检项全 PASS</span></div>
+  </div>
+
+  <div class="card">
+    <h2>① 数据流</h2>
+    <div class="flow">
+      <div class="node">首页 / 市场 页面</div><span class="arrow">→</span>
+      <div class="node blue">utils/request.js</div><span class="arrow">→</span>
+      <div class="node">云函数 categorySvc.list</div><span class="arrow">→</span>
+      <div class="node green">categories（status=active，order↑）</div>
+    </div>
+    <div class="flow" style="margin-top:10px;">
+      <div class="node">首页 / 市场 页面</div><span class="arrow">→</span>
+      <div class="node blue">utils/request.js</div><span class="arrow">→</span>
+      <div class="node">云函数 itemSvc.list</div><span class="arrow">→</span>
+      <div class="node green">items（on_sale + deleted≠true，分页 20）</div>
+    </div>
+    <p class="muted" style="margin-top:10px;">返回仅 15 个公开字段；<code>images</code> 只给第 1 张；不返回 openid / 手机号 / 信用分 / 状态 / rentConfig。</p>
+  </div>
+
+  <div class="card">
+    <h2>② 列表三态 + 分页</h2>
+    <div class="states">
+      <div class="state"><b>加载中</b><div class="bar"></div><div class="bar short"></div><span class="muted">骨架屏 3 张卡片</span></div>
+      <div class="state"><b>空态</b>🌱 暂时没有上新<span class="muted">「去发布」按钮</span></div>
+      <div class="state"><b>失败</b>加载失败<span class="muted">「重试」按钮重新请求</span></div>
+      <div class="state"><b>分页</b>下拉刷新 → 重置第 1 页<span class="muted">上拉加载 → page+1；没有更多显示「没有更多了」</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>③ 市场交互</h2>
+    <div>
+      <span class="chip on">全部</span><span class="chip">教材</span><span class="chip">数码</span><span class="chip">服饰</span><span class="chip">乐器</span><span class="chip">运动</span><span class="chip">生活</span>
+    </div>
+    <p class="muted" style="margin-top:8px;">搜索框输入 300ms 防抖后请求；排序：最新 / 价格↑ / 价格↓；空结果给「清空筛选」。</p>
+  </div>
+
+  <div class="card">
+    <h2>④ 六分类与图标映射（F2-02 原文）</h2>
+    <table>
+      <thead><tr><th>顺序</th><th>_id</th><th>名称</th><th>iconMark</th><th>CATEGORY_ICON_MAP</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><code>cat_textbook</code></td><td>教材</td><td>📚</td><td>null → 首字「教」兜底</td></tr>
+        <tr><td>2</td><td><code>cat_digital</code></td><td>数码</td><td>📷</td><td>null → 首字「数」兜底</td></tr>
+        <tr><td>3</td><td><code>cat_cloth</code></td><td>服饰</td><td>👕</td><td>null → 首字「服」兜底</td></tr>
+        <tr><td>4</td><td><code>cat_music</code></td><td>乐器</td><td>🎸</td><td>null → 首字「乐」兜底</td></tr>
+        <tr><td>5</td><td><code>cat_sport</code></td><td>运动</td><td>🏃</td><td>null → 首字「运」兜底</td></tr>
+        <tr><td>6</td><td><code>cat_life</code></td><td>生活</td><td>🧺</td><td>null → 首字「生」兜底</td></tr>
+      </tbody>
+    </table>
+    <p class="muted" style="margin-top:8px;">图标 PNG 落盘后只改 <code>CATEGORY_ICON_MAP</code> 一处；app.json 的 tabBar iconPath 本步仍 0 个（A1）。</p>
+  </div>
+
+  <div class="card">
+    <h2>⑤ 用户需手动部署（5 个动作）</h2>
+    <table>
+      <thead><tr><th>#</th><th>操作</th><th>成功标志</th></tr></thead>
+      <tbody>
+        <tr><td>10</td><td>右键 initDb → 上传并部署</td><td>新 action 可用</td></tr>
+        <tr><td>11</td><td>云端测试 <code>{"action":"seedCategories"}</code></td><td>created:6</td></tr>
+        <tr><td>12</td><td>云端测试 <code>{"action":"seedDemo"}</code></td><td>created:5</td></tr>
+        <tr><td>13</td><td>分别部署 itemSvc、categorySvc</td><td>itemSvc.list 返回 code:0</td></tr>
+        <tr><td>14</td><td>编译看首页/市场</td><td>6 分类 + 5 条 [演示] 物品</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>
+    <div>· 依据 TSK-M1-02@v1；A1 不改 app.json、A2 分类图标首字兜底。</div>
+    <div>· 「我的」页「开发自检 · 页面索引」已按 M1 口径移除。</div>
+    <div>· 演示数据 5 条（[演示] 前缀）用于联调，M2 前需清理。</div>
+  </footer>
+</div>
+</body>
+</html>

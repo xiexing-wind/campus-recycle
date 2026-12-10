@@ -1,24 +1,21 @@
 // cloudfunctions/categorySvc/index.js
-// [M0 骨架] 依据 TSK-M0-02@v1 与 docs/云函数契约.md 生成：只做 action 路由 + 参数校验 + 统一响应。
-// 鉴权：公开
-// 幂等：读操作天然幂等
-// 说明：categories 未在本步 17 集合口径内（见交付说明口径缺口），M0 由 mock 常量返回。
-// 禁止：不连数据库、不写业务逻辑、不输出 error 级日志。
+// [M1-2] 分类：读 categories 集合（status=active，按 order 升序）。
+// 鉴权：公开只读。
+// 只读：本文件对 categories 只做查询，不写库。
 
 const cloud = require('wx-server-sdk');
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
-// action → { 参数规则, M1 实装点 }
-// 参数规则：'type' 可选，'type!' 必填；类型仅 string / number / integer / boolean / array / object
+const db = cloud.database();
+
 const ACTIONS = {
   list: {
     params: { parentId: 'string' },
-    todo: 'M1 实装 categorySvc.list：parentId；访问 无'
+    todo: 'M1-2 已实装：返回启用分类（_id/name/iconMark/order）'
   }
 };
 
-// 统一响应（≤12 行）
 function ok(data) {
   return { code: 0, data: data === undefined ? null : data, msg: 'ok' };
 }
@@ -27,7 +24,6 @@ function fail(code, msg) {
   return { code: code, data: null, msg: msg || '操作失败' };
 }
 
-// 最小参数校验：类型 + 必填，不判业务
 function validate(params, rules) {
   const keys = Object.keys(rules);
   for (let i = 0; i < keys.length; i += 1) {
@@ -41,14 +37,30 @@ function validate(params, rules) {
       if (required) return fail(2001, '缺少参数：' + key);
       continue;
     }
-    if (type === 'array' && !Array.isArray(val)) return fail(2001, '参数类型错误：' + key);
-    if (type === 'object' && (typeof val !== 'object' || Array.isArray(val))) return fail(2001, '参数类型错误：' + key);
     if (type === 'string' && typeof val !== 'string') return fail(2001, '参数类型错误：' + key);
-    if (type === 'number' && typeof val !== 'number') return fail(2001, '参数类型错误：' + key);
-    if (type === 'integer' && (!Number.isInteger(val) || val < 0)) return fail(2001, '参数类型错误：' + key);
-    if (type === 'boolean' && typeof val !== 'boolean') return fail(2001, '参数类型错误：' + key);
   }
   return null;
+}
+
+async function listCategories(event) {
+  const where = { status: 'active' };
+  if (event && event.parentId) {
+    where.parentId = String(event.parentId);
+  }
+  const res = await db.collection('categories')
+    .where(where)
+    .orderBy('order', 'asc')
+    .limit(100)
+    .get();
+  const items = (res.data || []).map(function (c) {
+    return {
+      _id: c._id,
+      name: c.name,
+      iconMark: c.iconMark || '',
+      order: typeof c.order === 'number' ? c.order : 0
+    };
+  });
+  return { items: items, total: items.length };
 }
 
 exports.main = async (event) => {
@@ -57,13 +69,18 @@ exports.main = async (event) => {
     return fail(2001, '不支持的 action：' + (action || '(空)'));
   }
 
-  // 鉴权占位：TODO M1 按契约校验 OPENID 与资源归属（本步只取不判）
-  const wxContext = cloud.getWXContext();
-  const openid = wxContext.OPENID;
-
   const invalid = validate(event, ACTIONS[action].params);
   if (invalid) return invalid;
 
-  // TODO M1：categorySvc.{action} —— 见 ACTIONS[action].todo
-  return fail(4001, '[M0 骨架] categorySvc.' + action + ' 未实装');
+  if (action === 'list') {
+    try {
+      const data = await listCategories(event);
+      return ok(data);
+    } catch (err) {
+      console.warn('[categorySvc.list] 查询失败：', (err && err.errMsg) || err);
+      return fail(4001, '分类加载失败，请稍后重试');
+    }
+  }
+
+  return fail(4001, '[M1 骨架] categorySvc.' + action + ' 未实装');
 };
