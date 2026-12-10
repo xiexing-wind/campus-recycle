@@ -1,36 +1,21 @@
 // cloudfunctions/walletSvc/index.js
-// [M0 骨架] 依据 TSK-M0-02@v1 与 docs/云函数契约.md 生成：只做 action 路由 + 参数校验 + 统一响应。
-// 鉴权：云函数内部（禁止客户端直调）
-// 幂等：全部 action 必须幂等（idempotencyKey = txnNo / refId）
-// 说明：6.5 原文 actions：get / credit / debit / couponList；资金集合只允许云函数写。
-// 禁止：不连数据库、不写业务逻辑、不输出 error 级日志。
+// [M1-4] 钱包：只实装 get（前端读本人钱包）。
+// 资金变动统一在 orderSvc 状态流转内完成（唯一写入口，幂等键 refId+type）。
+// credit / debit 保持桩：M2 拼货结算启用，当前禁止外部调用，避免双写入口与前端越权加钱。
 
 const cloud = require('wx-server-sdk');
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
-// action → { 参数规则, M1 实装点 }
-// 参数规则：'type' 可选，'type!' 必填；类型仅 string / number / integer / boolean / array / object
+const db = cloud.database();
+
 const ACTIONS = {
-  get: {
-    params: { },
-    todo: 'M1 实装 walletSvc.get：无入参；访问 wallets / transactions'
-  },
-  credit: {
-    params: { userId: 'string!', amount: 'integer!', type: 'string!', refType: 'string', refId: 'string' },
-    todo: 'M1 实装 walletSvc.credit：userId / amount / type / refType / refId；访问 wallets / transactions'
-  },
-  debit: {
-    params: { userId: 'string!', amount: 'integer!', type: 'string!', refType: 'string', refId: 'string' },
-    todo: 'M1 实装 walletSvc.debit：userId / amount / type / refType / refId；访问 wallets / transactions'
-  },
-  couponList: {
-    params: { status: 'string' },
-    todo: 'M1 实装 walletSvc.couponList：status；访问 coupons'
-  }
+  get: { params: {}, todo: 'M1-4 已实装：读本人钱包' },
+  credit: { params: { userId: 'string!', amount: 'integer!', type: 'string' }, todo: 'M2 拼货结算启用，当前禁止外部调用' },
+  debit: { params: { userId: 'string!', amount: 'integer!', type: 'string' }, todo: 'M2 拼货结算启用，当前禁止外部调用' },
+  couponList: { params: {}, todo: 'M2 优惠券启用' }
 };
 
-// 统一响应（≤12 行）
 function ok(data) {
   return { code: 0, data: data === undefined ? null : data, msg: 'ok' };
 }
@@ -39,7 +24,6 @@ function fail(code, msg) {
   return { code: code, data: null, msg: msg || '操作失败' };
 }
 
-// 最小参数校验：类型 + 必填，不判业务
 function validate(params, rules) {
   const keys = Object.keys(rules);
   for (let i = 0; i < keys.length; i += 1) {
@@ -53,14 +37,15 @@ function validate(params, rules) {
       if (required) return fail(2001, '缺少参数：' + key);
       continue;
     }
-    if (type === 'array' && !Array.isArray(val)) return fail(2001, '参数类型错误：' + key);
-    if (type === 'object' && (typeof val !== 'object' || Array.isArray(val))) return fail(2001, '参数类型错误：' + key);
     if (type === 'string' && typeof val !== 'string') return fail(2001, '参数类型错误：' + key);
-    if (type === 'number' && typeof val !== 'number') return fail(2001, '参数类型错误：' + key);
     if (type === 'integer' && (!Number.isInteger(val) || val < 0)) return fail(2001, '参数类型错误：' + key);
-    if (type === 'boolean' && typeof val !== 'boolean') return fail(2001, '参数类型错误：' + key);
   }
   return null;
+}
+
+async function getWallet(openid) {
+  const res = await db.collection('wallets').where({ userId: openid }).limit(1).get();
+  return res.data && res.data[0] ? res.data[0] : null;
 }
 
 exports.main = async (event) => {
@@ -69,13 +54,30 @@ exports.main = async (event) => {
     return fail(2001, '不支持的 action：' + (action || '(空)'));
   }
 
-  // 鉴权占位：TODO M1 按契约校验 OPENID 与资源归属（本步只取不判）
-  const wxContext = cloud.getWXContext();
-  const openid = wxContext.OPENID;
-
   const invalid = validate(event, ACTIONS[action].params);
   if (invalid) return invalid;
 
-  // TODO M1：walletSvc.{action} —— 见 ACTIONS[action].todo
-  return fail(4001, '[M0 骨架] walletSvc.' + action + ' 未实装');
+  if (action === 'get') {
+    const openid = cloud.getWXContext().OPENID;
+    if (!openid) {
+      return fail(1001, '请先登录');
+    }
+    try {
+      const wallet = await getWallet(openid);
+      return ok({
+        balance: wallet ? Number(wallet.balance) || 0 : 0,
+        frozenAmount: wallet ? Number(wallet.depositFrozen) || 0 : 0,
+        depositFrozen: wallet ? Number(wallet.depositFrozen) || 0 : 0,
+        rentIncome: wallet ? Number(wallet.rentIncome) || 0 : 0,
+        points: wallet ? Number(wallet.points) || 0 : 0,
+        growth: wallet ? Number(wallet.growth) || 0 : 0
+      });
+    } catch (err) {
+      console.warn('[walletSvc.get] 查询失败：', (err && err.errMsg) || err);
+      return fail(4001, '钱包加载失败，请稍后重试');
+    }
+  }
+
+  // credit / debit / couponList：M2 前不提供外部资金入口
+  return fail(4001, '[M1 骨架] walletSvc.' + action + ' 未开放（M2 拼货结算启用）');
 };

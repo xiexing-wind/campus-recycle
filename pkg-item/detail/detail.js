@@ -23,7 +23,9 @@ Page({
     priceText: '',
     conditionText: '',
     modeText: '',
-    rentText: ''
+    rentText: '',
+    canBuy: false,
+    buyTradeMode: 'buy'
   },
 
   onLoad(options) {
@@ -64,7 +66,9 @@ Page({
           priceText: formatAmount(it.buyPrice),
           conditionText: CONDITION_LABEL[it.condition] || '',
           modeText: modes.map(function (m) { return TRADE_MODE_LABEL[m] || ''; }).filter(Boolean).join(' / '),
-          rentText: rentText
+          rentText: rentText,
+          canBuy: modes.indexOf('buy') >= 0 || modes.indexOf('barter') >= 0,
+          buyTradeMode: modes.indexOf('buy') >= 0 ? 'buy' : 'barter'
         });
       })
       .catch((err) => {
@@ -100,6 +104,17 @@ Page({
 
   onWant() {
     wx.showToast({ title: 'M2 开放', icon: 'none' });
+  },
+
+  // M1-4：立即购买 → 确认订单页（本步只支持 buy / barter，rent 在 M2）
+  onBuy() {
+    if (!this.data.canBuy) {
+      wx.showToast({ title: '该物品暂不支持下单', icon: 'none' });
+      return;
+    }
+    wx.navigateTo({
+      url: '/pkg-trade/order-confirm/order-confirm?itemId=' + this.data.id + '&tradeMode=' + this.data.buyTradeMode
+    });
   },
 
   onContact() {

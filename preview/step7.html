@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校园循环社 · M1-4 下单闭环</title>
+<style>
+  :root { --grass:#7FB45A; --grass-light:#C5DCA0; --cream:#F5F3D0; --text:#4A4A4A; --sub:#8A8A8A; --ink:#2F3A33; --line:rgba(74,74,74,.12); --danger:#C0392B; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#EFEDE0; color:var(--text); font-family:"PingFang SC","Microsoft YaHei",sans-serif; padding:28px 18px 60px; }
+  .wrap { max-width:1080px; margin:0 auto; }
+  header h1 { font-size:21px; }
+  header p { margin-top:6px; font-size:12px; color:var(--sub); line-height:1.8; }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 20px; }
+  .stat { background:#fff; border-radius:10px; padding:10px 16px; box-shadow:0 2px 8px rgba(74,74,74,.07); }
+  .stat b { font-size:20px; color:var(--grass); }
+  .stat span { display:block; font-size:11px; color:var(--sub); margin-top:2px; }
+  .card { background:#fff; border-radius:12px; padding:18px; margin-bottom:14px; box-shadow:0 2px 10px rgba(74,74,74,.06); }
+  h2 { font-size:15px; margin-bottom:12px; }
+  .muted { font-size:11px; color:var(--sub); }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#F7F5E8; color:#5A5A48; }
+  code { font-family:Consolas,monospace; font-size:11px; background:#F3F2E6; padding:1px 4px; border-radius:4px; word-break:break-all; }
+  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+  .node { border:2px solid var(--ink); border-radius:12px; padding:10px 14px; font-size:12px; background:#FBF8EC; text-align:center; min-width:120px; }
+  .node.green { border-color:var(--grass); background:#F1F7EA; }
+  .node.done { border-color:#6FA9C4; background:#EEF7FB; }
+  .arrow { color:var(--sub); font-size:14px; }
+  .illegal { border:1px dashed var(--danger); color:var(--danger); border-radius:8px; padding:8px 12px; font-size:12px; }
+  .phones { display:flex; gap:22px; flex-wrap:wrap; }
+  .phone { width:270px; border:6px solid #2F2F2F; border-radius:22px; overflow:hidden; background:var(--cream); }
+  .nav { height:32px; display:flex; align-items:center; justify-content:center; font-size:12px; background:var(--cream); border-bottom:1px solid var(--line); }
+  .screen { padding:10px; min-height:300px; }
+  .pcard { background:#fff; border-radius:8px; padding:10px; margin-bottom:8px; font-size:11px; box-shadow:0 1px 6px rgba(74,74,74,.08); }
+  .row { display:flex; align-items:center; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--line); }
+  .amount { font-size:16px; font-weight:700; color:var(--grass); }
+  .btn { margin-top:8px; text-align:center; padding:8px 0; border-radius:14px; font-size:11px; background:var(--grass); color:#fff; }
+  .btn.ghost { background:#fff; border:1px solid var(--grass); color:var(--grass); }
+  .tag { font-size:9px; padding:2px 7px; border-radius:8px; background:#FBEBD8; color:#A9662A; }
+  .money { display:flex; flex-wrap:wrap; gap:10px; }
+  .m-node { flex:1; min-width:150px; border-radius:10px; background:#FAF8EC; padding:10px 12px; font-size:11px; line-height:1.8; }
+  footer { margin-top:22px; font-size:11px; color:var(--sub); line-height:1.9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>校园循环社 · M1-4 下单闭环（不含真实支付）</h1>
+    <p>create / list / detail / cancel / updateStatus 五个 action；状态流转单一入口 transitionOrder；记账式结算只在 orderSvc 内部写 wallets + transactions。</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b>5</b><span>orderSvc action</span></div>
+    <div class="stat"><b>4</b><span>合法流转</span></div>
+    <div class="stat"><b>2</b><span>云函数部署</span></div>
+    <div class="stat"><b>3</b><span>订单页面</span></div>
+    <div class="stat"><b>13</b><span>自检项全 PASS</span></div>
+    <div class="stat"><b>0</b><span>真实支付 API</span></div>
+  </div>
+
+  <div class="card">
+    <h2>① 订单状态机</h2>
+    <div class="flow">
+      <div class="node">pending_pay<br><span class="muted">待付款</span></div>
+      <span class="arrow">→ 模拟支付（买家 / 仅 buy）</span>
+      <div class="node green">pending_meet<br><span class="muted">待面交</span></div>
+      <span class="arrow">→ 确认收货（买家）</span>
+      <div class="node done">completed<br><span class="muted">已完成</span></div>
+    </div>
+    <div class="flow" style="margin-top:12px;">
+      <div class="node" style="border-color:#B9B9B9;">pending_pay</div>
+      <span class="arrow">→ 取消（双方）</span>
+      <div class="node" style="border-color:#B9B9B9;">cancelled</div>
+      <span class="arrow">；</span>
+      <div class="node" style="border-color:#B9B9B9;">pending_meet</div>
+      <span class="arrow">→ 取消（双方，退款）</span>
+      <div class="node" style="border-color:#B9B9B9;">cancelled</div>
+    </div>
+    <div style="margin-top:12px;" class="illegal">
+      非法流转示例（一律 2003）：completed → pending_pay、cancelled → completed、pending_pay → completed、pending_meet → pending_pay。
+      目标状态已达 → 2004，不重复扣款 / 入账。
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>② 记账式资金流（方案 B，仅开发期模拟）</h2>
+    <div class="money">
+      <div class="m-node"><b>下单</b><br>pending_pay，不动钱</div>
+      <div class="m-node"><b>模拟支付</b><br>买家 balance −amount<br>写 <code>transactions(order_pay)</code></div>
+      <div class="m-node"><b>确认收货</b><br>卖家 balance +amount<br>写 <code>transactions(order_income)</code></div>
+      <div class="m-node"><b>取消（已支付）</b><br>买家 balance +amount<br>写 <code>transactions(order_refund)</code></div>
+    </div>
+    <p class="muted" style="margin-top:10px;">幂等：流水写前按 <code>refId + type</code> 查重；订单更新带 <code>status=from</code> 条件，并发只成功一次。余额不足返回 3003，订单状态不变。</p>
+  </div>
+
+  <div class="card">
+    <h2>③ 三页结构</h2>
+    <div class="phones">
+      <div class="phone">
+        <div class="nav">确认订单</div>
+        <div class="screen">
+          <div class="pcard"><div class="row"><span>商品</span><span>降噪耳机</span></div><div class="row"><span>金额</span><span class="amount">¥120.00</span></div></div>
+          <div class="pcard"><div class="row"><span>交易方式</span><span>购买</span></div><div class="row"><span>备注</span><span>选填 0/100</span></div></div>
+          <div class="btn">提交订单</div>
+        </div>
+      </div>
+
+      <div class="phone">
+        <div class="nav">支付结果</div>
+        <div class="screen">
+          <div class="pcard" style="text-align:center;">
+            <div style="width:40px;height:40px;border-radius:50%;background:var(--grass);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;">!</div>
+            <b>订单待支付</b><div class="amount">¥120.00</div><div class="muted">ORD20261210001</div>
+            <div class="tag" style="display:inline-block;margin-top:6px;">模拟支付，未接真实微信支付</div>
+          </div>
+          <div class="btn">模拟支付</div>
+          <div class="btn ghost">查看订单</div>
+        </div>
+      </div>
+
+      <div class="phone">
+        <div class="nav">我的订单</div>
+        <div class="screen">
+          <div class="pcard"><div class="row"><span>我买到的</span><span>我卖出的</span></div></div>
+          <div class="pcard"><div class="row"><span>全部</span><span>待付款 / 待面交 / 已完成</span></div></div>
+          <div class="pcard"><div class="row"><span>ORD2026…001</span><span class="tag">待付款</span></div><div>降噪耳机</div><div class="amount">¥120.00</div></div>
+          <div class="muted">点卡片进同页详情：步骤条 + 时间线 + 操作按钮</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>④ 用户需手动部署（3 个动作 + 1 个可选）</h2>
+    <table>
+      <thead><tr><th>#</th><th>操作</th><th>成功标志</th></tr></thead>
+      <tbody>
+        <tr><td>18</td><td>右键 orderSvc → 上传并部署</td><td><code>{"action":"list","role":"buyer"}</code> 返回 code:0</td></tr>
+        <tr><td>19</td><td>右键 walletSvc → 上传并部署</td><td><code>{"action":"get"}</code> 返回 code:0</td></tr>
+        <tr><td>20</td><td>（仅开发期）控制台给 wallets 加一条 balance=10000</td><td>否则模拟支付 3003</td></tr>
+        <tr><td>21</td><td>编译 → 详情点立即购买 → 下单 → 模拟支付</td><td>订单变「待面交」，余额变化</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>
+    <div>· 依据 TSK-M1-04@v1；A1 复用 4 个已有 action + 仅新增 updateStatus；A2 详情用 order-list 同页两模式；A3 资金只在 orderSvc 写；A4 不支持拼货。</div>
+    <div>· 全程无 <code>wx.requestPayment</code>，payCallback 仍为空实现。</div>
+    <div>· 本步无充值入口，测试支付前需手动加钱包余额（M2 补）。</div>
+  </footer>
+</div>
+</body>
+</html>
