@@ -273,9 +273,12 @@ async function detailRental(event, openid) {
     }
     const item = await getItem(rental.itemId);
     const images = item && Array.isArray(item.images) ? item.images : [];
+    const isOwner = openid === rental.ownerId;
+    const isRenter = openid === rental.renterId;
     return ok({
       mode: 'rental',
-      role: openid === rental.ownerId ? 'owner' : 'renter',
+      // 演示数据自租自还时两种身份都成立：给 'both'，页面据此同时放出双侧按钮
+      role: isOwner && isRenter ? 'both' : (isOwner ? 'owner' : 'renter'),
       rental: pickRental(rental),
       item: {
         itemId: rental.itemId,
@@ -339,7 +342,11 @@ async function createRental(event, openid) {
     return fail(2003, '物品当前不可租用');
   }
   if (item.sellerId === openid) {
-    return fail(5001, '不能租用自己发布的物品');
+    // 演示数据（isDemo=true）允许自租自还，否则单人无法在开发期验证物主侧（验货/结算）。
+    // 真实用户发布的商品仍然禁止自租。
+    if (item.isDemo !== true) {
+      return fail(5001, '不能租用自己发布的物品');
+    }
   }
   const cfg = item.rentConfig || {};
   const deposit = Number(cfg.depositAmount) || 0;
@@ -523,6 +530,11 @@ async function settleRental(event, openid) {
   }
 
   if (rental.status === 'returned') {
+    // [M2-2 强制验货] 用户拍板：必须先有验货照片，才允许结算。
+    const photos = Array.isArray(rental.handoverPhotos) ? rental.handoverPhotos : [];
+    if (photos.length === 0) {
+      return fail(2003, '请先拍照验货（1~3 张），再确认结算');
+    }
     const err = await transitionRental(rental, 'inspecting', openid);
     if (err) {
       return err;
@@ -599,7 +611,7 @@ async function settleRental(event, openid) {
         }
       });
       await transaction.collection('rentals').doc(rental._id).update({
-        data: { status: 'settled', settleDetail: settleDetail, updatedAt: now }
+        data: { status: 'settled', settleDetail: _.set(settleDetail), updatedAt: now }
       });
       await writeTxn(rental.renterId, 'deposit_refund', 'income', refund, (Number(renterWallet && renterWallet.balance) || 0) + refund, rental._id, transaction);
       await writeTxn(rental.ownerId, 'rent_settle', 'income', charged, (Number(ownerWallet.rentIncome) || 0) + charged, rental._id, transaction);

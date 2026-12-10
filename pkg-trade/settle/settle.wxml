@@ -14,7 +14,7 @@
   <block wx:else>
     <view class="card head">
       <view class="status-big">{{statusText}}</view>
-      <view class="t-sub">{{role === 'owner' ? '我是出租方' : '我是租用方'}} · 单号 {{rental.rentalNo}}</view>
+      <view class="t-sub">{{role === 'both' ? '我是租用方（同时持有该物品）' : (role === 'owner' ? '我是出租方' : '我是租用方')}} · 单号 {{rental.rentalNo}}</view>
     </view>
 
     <view class="card fee">
@@ -55,7 +55,9 @@
     </view>
 
     <view class="card photo-tip">
-      <text>{{canHandover ? '归还后请先拍照验货，再确认结算' : '拍照验货后自动进入验货中，可继续结算'}}</text>
+      <text wx:if="{{canHandover}}">请先拍照验货（1~3 张），拍完才能确认结算</text>
+      <text wx:elif="{{waitOwnerHandover}}">已归还，等待物主拍照验货后结算</text>
+      <text wx:else>拍照验货后自动进入验货中，可继续结算</text>
       <text class="t-sub">照片会保存在租赁单的 handoverPhotos 字段，双方均可查看。</text>
     </view>
 

@@ -14,7 +14,7 @@
   <block wx:else>
     <view class="card head">
       <view class="status-big">{{statusText}}</view>
-      <view class="t-sub">{{role === 'owner' ? '我是出租方' : '我是租用方'}} · {{rental.chargeMode === 'per_day' ? '按天计费' : '按次计费'}}</view>
+      <view class="t-sub">{{role === 'both' ? '我是租用方（同时持有该物品）' : (role === 'owner' ? '我是出租方' : '我是租用方')}} · {{rental.chargeMode === 'per_day' ? '按天计费' : '按次计费'}}</view>
       <view class="fee-row">
         <text>押金 {{depositText}}</text>
         <text>当前租金 {{rentText}}</text>

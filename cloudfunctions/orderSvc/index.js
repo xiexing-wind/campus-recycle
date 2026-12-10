@@ -19,19 +19,22 @@ const ACTIONS = {
   updateStatus: { params: { orderId: 'string!', to: 'string!' }, todo: 'M1-4 已实装：状态流转唯一入口' }
 };
 
-// 5 条白名单外的流转一律 2003；单条规则字段含义见注释
+// 7 条合法流转（buy 与 barter 共用 pending_meet→completed 一条边，按 tradeMode 分派）
 const TRANSITIONS = [
-  { from: 'pending_pay', to: 'pending_meet', buyerOnly: true, buyOnly: true },   // 模拟支付
-  { from: 'pending_meet', to: 'completed', buyerOnly: true, buyOnly: true },     // 确认收货
-  { from: 'pending_pay', to: 'cancelled', both: true },                          // 未支付取消
-  { from: 'pending_meet', to: 'cancelled', both: true }                          // 已支付取消 → 退款
+  { from: 'pending_pay', to: 'pending_meet', buyerOnly: true, buyOnly: true },  // 模拟支付
+  { from: 'pending_meet', to: 'completed' },                                    // buy 确认收货 / barter 双方确认
+  { from: 'pending_pay', to: 'cancelled', both: true },                         // 未支付取消
+  { from: 'pending_meet', to: 'cancelled', both: true },                        // 已支付取消 → 退款
+  { from: 'pending_meet', to: 'refunding', buyerOnly: true },                   // 待面交申请退款
+  { from: 'completed', to: 'refunding', buyerOnly: true, withinRefundDays: 7 }, // 完成后 7 天内申请退款
+  { from: 'refunding', to: 'refunded', system: true }                           // 申请同次请求内自动退款
 ];
 
 const ORDER_STATUS = ['pending_pay', 'pending_meet', 'completed', 'cancelled', 'refunding', 'refunded'];
 const TRADE_MODES = ['buy', 'barter'];
 
 // 订单列表 / 详情返回字段白名单（不含买卖双方 id 与任何 openid）
-const ORDER_FIELDS = ['_id', 'orderNo', 'tradeMode', 'amount', 'status', 'remark', 'itemSnapshot', 'createdAt', 'updatedAt'];
+const ORDER_FIELDS = ['_id', 'orderNo', 'tradeMode', 'amount', 'status', 'remark', 'itemSnapshot', 'confirmBuyer', 'confirmSeller', 'completedAt', 'createdAt', 'updatedAt'];
 
 function ok(data) {
   return { code: 0, data: data === undefined ? null : data, msg: 'ok' };
@@ -232,6 +235,157 @@ async function refundBuyer(openid, amount, orderId) {
  * 状态流转唯一入口：合法表之外的流转一律 2003
  * @returns {Promise<object|null>} 失败时返回 fail()，成功返回 null
  */
+const REFUND_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+
+async function hasTxn(orderId, type) {
+  const res = await db.collection('transactions').where({ refId: orderId, type: type }).limit(1).get();
+  return !!(res.data && res.data.length > 0);
+}
+
+function withinRefundWindow(order) {
+  if (!order.completedAt) {
+    return false;
+  }
+  const at = order.completedAt instanceof Date ? order.completedAt.getTime() : new Date(order.completedAt).getTime();
+  if (!at) {
+    return false;
+  }
+  return Date.now() - at <= REFUND_WINDOW_MS;
+}
+
+/**
+ * 退款：一次请求内顺序完成 pending_meet/completed → refunding → refunded
+ * 资金与状态在同一事务内完成；completed 退款需先从卖家余额扣回同额
+ */
+async function applyRefund(order, openid) {
+  if (order.tradeMode !== 'buy') {
+    return fail(5001, '换物订单无需退款');
+  }
+  if (openid !== order.buyerId) {
+    return fail(1002, '只有买家可以申请退款');
+  }
+  if (order.status !== 'pending_meet' && order.status !== 'completed') {
+    return fail(2003, '当前状态不允许退款');
+  }
+  if (order.status === 'completed' && !withinRefundWindow(order)) {
+    return fail(2003, '已超过 7 天退款期');
+  }
+  if (await hasTxn(order._id, 'order_refund')) {
+    return fail(2004, '该订单已退款');
+  }
+  const amount = Number(order.amount) || 0;
+  if (amount <= 0) {
+    return fail(5001, '订单金额为 0，无需退款');
+  }
+  const buyerWallet = await getWallet(order.buyerId);
+  if (!buyerWallet) {
+    return fail(4001, '买家钱包不存在，无法退款');
+  }
+  const sellerWallet = order.status === 'completed' ? await getWallet(order.sellerId) : null;
+  if (order.status === 'completed' && (!sellerWallet || (Number(sellerWallet.balance) || 0) < amount)) {
+    return fail(3003, '卖家余额不足，暂无法退款');
+  }
+
+  const now = db.serverDate();
+  try {
+    await db.runTransaction(async function (transaction) {
+      const oRes = await transaction.collection('orders').doc(order._id).get();
+      const current = oRes && oRes.data;
+      if (!current || (current.status !== 'pending_meet' && current.status !== 'completed')) {
+        throw { code: 2004, msg: '订单状态已变化，请刷新后重试' };
+      }
+      const baseTimeline = Array.isArray(current.timeline) ? current.timeline : [];
+      // 1) → refunding
+      await transaction.collection('orders').doc(order._id).update({
+        data: {
+          status: 'refunding',
+          updatedAt: now,
+          timeline: baseTimeline.concat([{ status: 'refunding', at: new Date() }])
+        }
+      });
+
+      // 2) 资金：completed 先从卖家扣回，再退买家；pending_meet 只退买家
+      if (current.status === 'completed') {
+        const sRes = await transaction.collection('wallets').doc(sellerWallet._id).get();
+        const sw = sRes && sRes.data;
+        const sellerBalance = Number(sw && sw.balance) || 0;
+        if (!sw || sellerBalance < amount) {
+          throw { code: 3003, msg: '卖家余额不足，暂无法退款' };
+        }
+        await transaction.collection('wallets').doc(sellerWallet._id).update({
+          data: { balance: sellerBalance - amount, updatedAt: now }
+        });
+        await transaction.collection('transactions').doc('t_' + order._id + '_order_refund_reverse').set({
+          data: {
+            txnNo: genTxnNo(),
+            userId: order.sellerId,
+            type: 'order_refund_reverse',
+            direction: 'expense',
+            amount: amount,
+            balanceAfter: sellerBalance - amount,
+            refType: 'order',
+            refId: order._id,
+            status: 'success',
+            createdAt: now,
+            updatedAt: now,
+            deleted: false
+          }
+        });
+      }
+
+      const bRes = await transaction.collection('wallets').doc(buyerWallet._id).get();
+      const bw = bRes && bRes.data;
+      const buyerBalance = Number(bw && bw.balance) || 0;
+      await transaction.collection('wallets').doc(buyerWallet._id).update({
+        data: { balance: buyerBalance + amount, updatedAt: now }
+      });
+      await transaction.collection('transactions').doc('t_' + order._id + '_order_refund').set({
+        data: {
+          txnNo: genTxnNo(),
+          userId: order.buyerId,
+          type: 'order_refund',
+          direction: 'income',
+          amount: amount,
+          balanceAfter: buyerBalance + amount,
+          refType: 'order',
+          refId: order._id,
+          status: 'success',
+          createdAt: now,
+          updatedAt: now,
+          deleted: false
+        }
+      });
+
+      // 3) → refunded
+      await transaction.collection('orders').doc(order._id).update({
+        data: {
+          status: 'refunded',
+          refundAmount: amount,
+          updatedAt: now,
+          timeline: baseTimeline.concat([
+            { status: 'refunding', at: new Date() },
+            { status: 'refunded', at: new Date() }
+          ])
+        }
+      });
+    });
+  } catch (err) {
+    if (err && err.code) {
+      return fail(err.code, err.msg || '退款失败');
+    }
+    console.warn('[orderSvc.refund] 事务失败：', (err && err.errMsg) || err);
+    return fail(4001, '退款失败，请稍后重试');
+  }
+
+  await writeAudit(openid, order._id, order.status, 'refunding');
+  await writeAudit(openid, order._id, 'refunding', 'refunded');
+  return null;
+}
+
+/**
+ * 状态流转唯一入口：合法表之外的流转一律 2003
+ * @returns {Promise<object|null>} 失败返回 fail()，等待对方确认返回 {waiting:true,data}，成功返回 null
+ */
 async function transitionOrder(orderId, to, openid, reason) {
   const order = await getOrder(orderId);
   if (!order || order.deleted === true) {
@@ -243,12 +397,21 @@ async function transitionOrder(orderId, to, openid, reason) {
     return fail(2004, '订单已是该状态');
   }
 
+  if (to === 'refunding') {
+    return await applyRefund(order, openid);
+  }
+
   let rule = null;
   for (let i = 0; i < TRANSITIONS.length; i += 1) {
-    if (TRANSITIONS[i].from === from && TRANSITIONS[i].to === to) {
-      rule = TRANSITIONS[i];
-      break;
+    const candidate = TRANSITIONS[i];
+    if (candidate.from !== from || candidate.to !== to) {
+      continue;
     }
+    if (candidate.buyOnly && order.tradeMode !== 'buy') {
+      continue;
+    }
+    rule = candidate;
+    break;
   }
   if (!rule) {
     return fail(2003, '当前状态不允许该操作');
@@ -260,9 +423,6 @@ async function transitionOrder(orderId, to, openid, reason) {
   if (rule.both && openid !== order.buyerId && openid !== order.sellerId) {
     return fail(1002, '无权操作该订单');
   }
-  if (rule.buyOnly && order.tradeMode !== 'buy') {
-    return fail(5001, '换物订单无需支付');
-  }
 
   const amount = Number(order.amount) || 0;
 
@@ -271,8 +431,43 @@ async function transitionOrder(orderId, to, openid, reason) {
     return await payPendingOrder(order, openid, amount);
   }
 
+  let extraPatch = null;
+
   if (to === 'completed') {
-    await creditSeller(order.sellerId, amount, orderId);
+    if (order.tradeMode === 'buy') {
+      if (openid !== order.buyerId) {
+        return fail(1002, '只有买家可以操作');
+      }
+      await creditSeller(order.sellerId, amount, orderId);
+    } else {
+      // barter：买卖双方各自确认，两边都 true 才完成
+      const isBuyer = openid === order.buyerId;
+      const isSeller = openid === order.sellerId;
+      if (!isBuyer && !isSeller) {
+        return fail(1002, '无权操作该订单');
+      }
+      const confirmBuyer = isBuyer ? true : !!order.confirmBuyer;
+      const confirmSeller = isSeller ? true : !!order.confirmSeller;
+      if (!(confirmBuyer && confirmSeller)) {
+        await db.collection('orders').doc(orderId).update({
+          data: isBuyer
+            ? { confirmBuyer: true, updatedAt: db.serverDate() }
+            : { confirmSeller: true, updatedAt: db.serverDate() }
+        });
+        await writeAudit(openid, orderId, from, from + ':confirm');
+        return {
+          waiting: true,
+          data: {
+            orderId: orderId,
+            status: 'pending_meet',
+            waitingForOther: true,
+            confirmBuyer: confirmBuyer,
+            confirmSeller: confirmSeller
+          }
+        };
+      }
+      extraPatch = { confirmBuyer: true, confirmSeller: true };
+    }
   } else if (to === 'cancelled' && from === 'pending_meet') {
     await refundBuyer(order.buyerId, amount, orderId);
   }
@@ -285,6 +480,12 @@ async function transitionOrder(orderId, to, openid, reason) {
   };
   if (to === 'cancelled') {
     patch.cancelReason = String(reason || '');
+  }
+  if (to === 'completed') {
+    patch.completedAt = now;
+  }
+  if (extraPatch) {
+    Object.assign(patch, extraPatch);
   }
   // 条件更新：仅当状态仍是 from 时才改，避免并发重复扣款
   const updated = await db.collection('orders').where({ _id: orderId, status: from }).update({ data: patch });
@@ -411,6 +612,9 @@ async function createOrder(event, openid) {
       tradeMode: tradeMode,
       amount: amount,
       status: 'pending_pay',
+      confirmBuyer: false,
+      confirmSeller: false,
+      completedAt: null,
       remark: remark,
       itemSnapshot: {
         itemId: item._id,
@@ -468,9 +672,14 @@ async function detailOrder(event, openid) {
   if (openid !== order.buyerId && openid !== order.sellerId) {
     return fail(1002, '无权查看该订单');
   }
+  const canRefund = openid === order.buyerId && order.tradeMode === 'buy' &&
+    (order.status === 'pending_meet' ||
+      (order.status === 'completed' && withinRefundWindow(order))) &&
+    !(await hasTxn(order._id, 'order_refund'));
   const data = pickOrder(order, {
     timeline: toTimeline(order),
-    itemSnapshot: Object.assign({}, order.itemSnapshot || {})
+    itemSnapshot: Object.assign({}, order.itemSnapshot || {}),
+    canRefund: canRefund
   });
   return ok(data);
 }
@@ -501,11 +710,15 @@ exports.main = async (event) => {
     }
     if (action === 'updateStatus') {
       const to = String(event.to || '');
-      const err = await transitionOrder(event.orderId, to, openid, '');
-      if (err) {
-        return err;
+      const result = await transitionOrder(event.orderId, to, openid, '');
+      if (result) {
+        if (result.waiting) {
+          // barter 单方确认：状态不变，返回等待对方
+          return ok(result.data);
+        }
+        return result;
       }
-      return ok({ orderId: event.orderId, status: to });
+      return ok({ orderId: event.orderId, status: to === 'refunding' ? 'refunded' : to });
     }
     if (action === 'cancel') {
       const err = await transitionOrder(event.orderId, 'cancelled', openid, event.reason || '');

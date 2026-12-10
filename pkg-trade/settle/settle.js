@@ -51,10 +51,12 @@ Page({
           refundText: formatAmount(deposit - charged),
           settled: rental.status === 'settled',
           settleDetail: rental.settleDetail || null,
-          canSettle: data.role === 'owner' &&
-            (rental.status === 'returned' || rental.status === 'inspecting' || rental.status === 'disputed'),
+          canSettle: (data.role === 'owner' || data.role === 'both') &&
+            (rental.status === 'inspecting' || rental.status === 'disputed'),
           canDispute: rental.status === 'inspecting',
-          canHandover: data.role === 'owner' && rental.status === 'returned',
+          canHandover: (data.role === 'owner' || data.role === 'both') && rental.status === 'returned',
+          // 租客视角：归还后等物主验货，自己点不了任何按钮
+          waitOwnerHandover: data.role === 'renter' && rental.status === 'returned',
           photos: Array.isArray(rental.handoverPhotos) ? rental.handoverPhotos : []
         });
       })

@@ -292,6 +292,13 @@
   text-align: right;
 }
 
+.barter-tip,
+.refund-tip {
+  margin-top: 14rpx;
+  text-align: right;
+  color: #A9662A;
+}
+
 /* 空态 / 骨架 */
 .empty-mark {
   width: 110rpx;

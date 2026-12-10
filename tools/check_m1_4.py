@@ -43,7 +43,11 @@ EXPECTED_TRANSITIONS = {
     ('pending_pay', 'pending_meet'),
     ('pending_meet', 'completed'),
     ('pending_pay', 'cancelled'),
-    ('pending_meet', 'cancelled')
+    ('pending_meet', 'cancelled'),
+    # M2-3 新增：退款两态（check_m2_3 覆盖细节）
+    ('pending_meet', 'refunding'),
+    ('completed', 'refunding'),
+    ('refunding', 'refunded')
 }
 EXPECTED_ACTIONS = {'create', 'list', 'detail', 'cancel', 'updateStatus'}
 

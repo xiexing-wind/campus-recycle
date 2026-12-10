@@ -69,7 +69,7 @@
       </view>
       <view class="body">
         <view class="title">{{item.title}}</view>
-        <view class="t-sub">{{role === 'owner' ? '我是出租方' : '我是租用方'}}</view>
+        <view class="t-sub">{{role === 'both' ? '我是租用方（同时持有该物品）' : (role === 'owner' ? '我是出租方' : '我是租用方')}}</view>
       </view>
     </view>
 
@@ -82,7 +82,7 @@
     </view>
 
     <view class="actions">
-      <button wx:if="{{rental.status !== 'settled' && rental.status !== 'cancelled'}}" class="btn-ghost act" bindtap="goUsage">使用记录</button>
+      <button wx:if="{{rental.status !== 'settled' && rental.status !== 'cancelled'}}" class="{{usagePrimary ? 'btn-primary' : 'btn-ghost'}} act" bindtap="goUsage">{{usageLabel}}</button>
       <button wx:if="{{rental.status === 'returned' || rental.status === 'inspecting' || rental.status === 'disputed'}}" class="btn-primary act" bindtap="goSettle">归还结算</button>
     </view>
   </block>

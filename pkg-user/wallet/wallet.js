@@ -7,6 +7,8 @@ const TYPE_LABEL = {
   order_pay: '订单支付',
   order_income: '订单收入',
   refund: '退款',
+  order_refund: '订单退款',
+  order_refund_reverse: '退款回扣',
   deposit_freeze: '押金冻结',
   deposit_refund: '押金退回',
   rent_settle: '租金结算',

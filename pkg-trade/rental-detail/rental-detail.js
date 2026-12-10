@@ -19,7 +19,9 @@ Page({
     myCredit: 0,
     canRent: false,
     busy: false,
-    usage: []
+    usage: [],
+    usageLabel: '使用记录',
+    usagePrimary: false
   },
 
   onLoad(options) {
@@ -90,7 +92,10 @@ Page({
       role: data.role,
       statusText: RENTAL_STATUS_LABEL[rental.status] || rental.status,
       depositText: formatAmount(rental.depositAmount),
-      usage: usage
+      usage: usage,
+      // 按状态给出明确动作文案，避免「使用记录」被当成只读入口而找不到开始使用
+      usageLabel: rental.status === 'deposit_frozen' ? '开始使用' : (rental.status === 'using' ? '结束使用' : '使用记录'),
+      usagePrimary: rental.status === 'deposit_frozen' || rental.status === 'using'
     });
   },
 

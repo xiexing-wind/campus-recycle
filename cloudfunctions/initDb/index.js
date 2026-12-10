@@ -50,7 +50,12 @@ const ACTIONS = {
   // [开发期专用] M1-4：钱包没有充值入口，模拟支付必然 3003。
   // 给调用者本人造一个钱包并注入开发余额；仅白名单管理员、幂等、已存在则跳过。
   // M2 上线充值入口后必须移除此 action。
-  seedWallet: { params: {}, todo: 'M1-4 开发期造数：本人钱包注入 balance=10000 分' }
+  seedWallet: { params: {}, todo: 'M1-4 开发期造数：本人钱包注入 balance=10000 分' },
+  // [开发期专用] 演示商品卖家是假的 demo_seller，导致租用单据没有"物主"可验货/结算、押金永久冻结。
+  // 把演示商品与相关租用单的物主改成调用者本人，便于单人走完物主侧流程。M2 上线前移除。
+  fixDemoOwnership: { params: {}, todo: 'M2 开发期：演示商品与租用单的 owner 改成本人' },
+  // [开发期专用] 关闭本人作为租客的进行中租用单并退回押金（清理卡住的测试数据）。M2 上线前移除。
+  closeActiveRentals: { params: {}, todo: 'M2 开发期：关闭本人进行中的租用单并退押金' }
 };
 
 // F2-02 原文六分类（固定 _id，幂等）
@@ -145,6 +150,131 @@ async function seedCategories() {
 }
 
 // [开发期专用] 给调用者本人钱包注入开发余额；已存在则不动，返回当前余额
+// [开发期专用] 演示商品卖家改成调用者本人，让物主侧（拍照验货/结算）可单人走通
+async function fixDemoOwnership(openid) {
+  const ids = SEED_ITEMS.map(function (it) { return it._id; });
+  let itemsUpdated = 0;
+  let rentalsUpdated = 0;
+
+  for (let i = 0; i < ids.length; i += 1) {
+    try {
+      const snap = await db.collection('items').doc(ids[i]).get();
+      if (snap && snap.data && (snap.data.sellerId !== openid || snap.data.isDemo !== true)) {
+        await db.collection('items').doc(ids[i]).update({
+          data: { sellerId: openid, isDemo: true, updatedAt: db.serverDate() }
+        });
+        itemsUpdated += 1;
+      }
+    } catch (e) {
+      // 不存在则跳过
+    }
+  }
+
+  try {
+    const res = await db.collection('rentals')
+      .where({ _openid: db.command.exists(true) })
+      .limit(100)
+      .get();
+    const list = (res && res.data) || [];
+    for (let i = 0; i < list.length; i += 1) {
+      const r = list[i];
+      if (ids.indexOf(r.itemId) >= 0 && r.ownerId !== openid) {
+        await db.collection('rentals').doc(r._id).update({
+          data: { ownerId: openid, updatedAt: db.serverDate() }
+        });
+        rentalsUpdated += 1;
+      }
+    }
+  } catch (e) {
+    // 忽略
+  }
+
+  return { itemsUpdated: itemsUpdated, rentalsUpdated: rentalsUpdated };
+}
+
+// [开发期专用] 关闭本人作为租客的进行中单据并退回押金
+async function closeActiveRentals(openid) {
+  const ACTIVE = ['deposit_frozen', 'using', 'returned', 'inspecting', 'disputed'];
+  // 不按 openid 过滤：演示期的单据可能 renterId/ownerId 与当前账号大小写或身份不一致，
+  // 直接按演示商品 _id 捞出所有单据，逐条判断，避免"查不到→关不掉"。
+  const demoIds = SEED_ITEMS.map(function (it) { return it._id; });
+  let list = [];
+  try {
+    const res = await db.collection('rentals').where({ itemId: db.command.in(demoIds) }).limit(100).get();
+    list = (res && res.data) || [];
+  } catch (e) {
+    list = [];
+  }
+  // 兜底：按演示商品查不到就全量捞，宁可多扫也不要漏单
+  if (list.length === 0) {
+    try {
+      const resAll = await db.collection('rentals').limit(100).get();
+      list = (resAll && resAll.data) || [];
+    } catch (e2) {
+      list = [];
+    }
+  }
+  const closed = [];
+  let refunded = 0;
+  let scanned = list.length;
+
+  for (let i = 0; i < list.length; i += 1) {
+    const r = list[i];
+    if (ACTIVE.indexOf(r.status) < 0) {
+      continue;
+    }
+    const deposit = Number(r.depositAmount) || 0;
+    const renter = r.renterId || openid;
+    let stage = 'rental-update';
+    try {
+      await db.collection('rentals').doc(r._id).update({
+        data: {
+          status: 'cancelled',
+          // settleDetail 初始为 null，普通嵌套更新会报「Cannot create field in element {settleDetail: null}」，
+          // 必须用 command.set 整体替换该对象
+          settleDetail: db.command.set({ rentIncome: 0, depositRefund: deposit, platformFee: 0 }),
+          updatedAt: db.serverDate()
+        }
+      });
+      // 押金退回：depositFrozen 释放，余额加回（押金归属租客）
+      stage = 'wallet-query';
+      const wres = await db.collection('wallets').where({ userId: renter }).limit(1).get();
+      const wallet = (wres && wres.data && wres.data[0]) || null;
+      if (wallet) {
+        const frozen = Number(wallet.depositFrozen) || 0;
+        const release = Math.min(frozen, deposit);
+        stage = 'wallet-update';
+        await db.collection('wallets').doc(wallet._id).update({
+          data: {
+            depositFrozen: Math.max(0, frozen - release),
+            balance: (Number(wallet.balance) || 0) + release,
+            updatedAt: db.serverDate()
+          }
+        });
+        stage = 'txn-add';
+        await db.collection('transactions').add({
+          data: {
+            userId: renter,
+            type: 'deposit_refund',
+            direction: 'income',
+            amount: release,
+            refType: 'rental',
+            refId: r._id,
+            note: '开发期清理进行中租用单，押金退回',
+            createdAt: db.serverDate()
+          }
+        });
+        refunded += release;
+      }
+      closed.push(r._id);
+    } catch (e) {
+      closed.push({ id: r._id, error: (e && (e.errMsg || e.message)) || String(e), code: (e && e.errCode) || '', stage: stage });
+    }
+  }
+
+  return { scanned: scanned, closed: closed, closedCount: closed.length, refunded: refunded };
+}
+
 async function seedWallet(openid) {
   const DEV_BALANCE = 10000; // 100.00 元
   // 注意：wallets 的业务主键是 userId（walletSvc/orderSvc 都按 userId 查），
@@ -183,6 +313,7 @@ async function seedDemoItems() {
     const it = SEED_ITEMS[i];
     const doc = {
       sellerId: 'demo_seller',
+      isDemo: true,
       title: it.title,
       description: 'M1-2 演示数据，用于首页/市场联调；M2 前需清理。',
       categoryId: it.categoryId,
@@ -268,6 +399,18 @@ exports.main = async (event) => {
   if (action === 'seedCategories') {
     const data = await seedCategories();
     console.log('[initDb] seedCategories created=' + data.created + ' skipped=' + data.skipped);
+    return ok(data);
+  }
+
+  if (action === 'fixDemoOwnership') {
+    const data = await fixDemoOwnership(openid);
+    console.log('[initDb] fixDemoOwnership items=' + data.itemsUpdated + ' rentals=' + data.rentalsUpdated);
+    return ok(data);
+  }
+
+  if (action === 'closeActiveRentals') {
+    const data = await closeActiveRentals(openid);
+    console.log('[initDb] closeActiveRentals closed=' + data.closedCount + ' refunded=' + data.refunded);
     return ok(data);
   }
 

@@ -56,8 +56,8 @@ Page({
               amountText: formatAmount(log.amount)
             };
           }),
-          canStart: data.role === 'renter' && rental.status === 'deposit_frozen',
-          canEnd: data.role === 'renter' && rental.status === 'using'
+          canStart: (data.role === 'renter' || data.role === 'both') && rental.status === 'deposit_frozen',
+          canEnd: (data.role === 'renter' || data.role === 'both') && rental.status === 'using'
         });
       })
       .catch(() => {

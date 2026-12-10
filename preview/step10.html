@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校园循环社 · M2-3 订单全状态机</title>
+<style>
+  :root { --grass:#7FB45A; --grass-light:#C5DCA0; --cream:#F5F3D0; --text:#4A4A4A; --sub:#8A8A8A; --ink:#2F3A33; --line:rgba(74,74,74,.12); --danger:#C0392B; --blue:#A9D3E6; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#EFEDE0; color:var(--text); font-family:"PingFang SC","Microsoft YaHei",sans-serif; padding:28px 18px 60px; }
+  .wrap { max-width:1100px; margin:0 auto; }
+  header h1 { font-size:21px; }
+  header p { margin-top:6px; font-size:12px; color:var(--sub); line-height:1.8; }
+  .card { background:#fff; border-radius:12px; padding:18px; margin-bottom:14px; box-shadow:0 2px 10px rgba(74,74,74,.06); }
+  h2 { font-size:15px; margin-bottom:12px; }
+  .muted { font-size:11px; color:var(--sub); }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#F7F5E8; color:#5A5A48; }
+  code { font-family:Consolas,monospace; font-size:11px; background:#F3F2E6; padding:1px 4px; border-radius:4px; }
+  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .node { border:2px solid var(--ink); border-radius:12px; padding:9px 12px; font-size:11px; background:#FBF8EC; text-align:center; min-width:105px; }
+  .node.green { border-color:var(--grass); background:#F1F7EA; }
+  .node.blue { border-color:#6FA9C4; background:#EEF7FB; }
+  .node.gray { border-color:#B9B9B9; color:#777; }
+  .arrow { color:var(--sub); font-size:13px; }
+  .illegal { border:1px dashed var(--danger); color:var(--danger); border-radius:8px; padding:8px 12px; font-size:12px; margin-top:10px; }
+  .money { display:flex; flex-wrap:wrap; gap:10px; }
+  .m-node { flex:1; min-width:170px; border-radius:10px; background:#FAF8EC; padding:10px 12px; font-size:11px; line-height:1.8; }
+  .seq { font-size:12px; line-height:2; }
+  .seq b { color:#3F5B2A; }
+  footer { margin-top:22px; font-size:11px; color:var(--sub); line-height:1.9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>校园循环社 · M2-3 换物闭环 + 订单退款</h1>
+    <p>orderSvc 仍 5 个 action；状态机 7 条合法流转；barter 双方确认；退款 7 天窗口、同事务完成、幂等。租用接力文档未定义 → 本步不做。</p>
+  </header>
+
+  <div class="card">
+    <h2>① 订单全状态机（7 条）</h2>
+    <div class="flow">
+      <div class="node">pending_pay<br><span class="muted">待付款</span></div>
+      <span class="arrow">→ 模拟支付（buyer/buy）</span>
+      <div class="node blue">pending_meet<br><span class="muted">待面交</span></div>
+      <span class="arrow">→ buy：买家确认收货<br>barter：双方各自确认</span>
+      <div class="node green">completed<br><span class="muted">已完成</span></div>
+      <span class="arrow">→ 7 天内申请退款</span>
+      <div class="node">refunding</div>
+      <span class="arrow">→ 自动</span>
+      <div class="node gray">refunded<br><span class="muted">已退款</span></div>
+    </div>
+    <div class="flow" style="margin-top:10px;">
+      <div class="node">pending_pay</div><span class="arrow">→ 取消 →</span><div class="node gray">cancelled</div>
+      <span class="arrow">；</span>
+      <div class="node blue">pending_meet</div><span class="arrow">→ 取消（退款）→</span><div class="node gray">cancelled</div>
+      <span class="arrow">；</span>
+      <div class="node blue">pending_meet</div><span class="arrow">→ 申请退款 →</span><div class="node">refunding</div><span class="arrow">→</span><div class="node gray">refunded</div>
+    </div>
+    <div class="illegal">非法流转（2003）：refunded → 任意、cancelled → 任意、completed → pending_meet、超过 7 天申请退款；状态已达 → 2004。</div>
+  </div>
+
+  <div class="card">
+    <h2>② 退款资金流向</h2>
+    <div class="money">
+      <div class="m-node"><b>待面交退款</b><br>买家 balance +amount<br>写 <code>order_refund</code>（income）<br>卖家不动</div>
+      <div class="m-node"><b>已完成退款</b><br>卖家 balance −amount（不足 3003，不进入退款）<br>写 <code>order_refund_reverse</code>（expense）<br>买家 balance +amount，写 <code>order_refund</code></div>
+      <div class="m-node"><b>事务边界</b><br>订单状态 refunding→refunded、双方钱包、两条流水在同一 <code>db.runTransaction</code> 内；事务内只 doc 级，无 where。</div>
+    </div>
+    <p class="muted" style="margin-top:10px;">幂等：同一 orderId 已有 <code>order_refund</code> 流水 → 2004；窗口：completedAt 之后 7 × 24h。</p>
+  </div>
+
+  <div class="card">
+    <h2>③ 换物双确认时序</h2>
+    <div class="seq">
+      <div>① 买家点「确认换物」→ 写 <b>confirmBuyer=true</b>，返回 <code>{status:'pending_meet', waitingForOther:true}</code>，状态不变</div>
+      <div>② 页面提示「已确认，等待对方确认」，按钮切换为等待态</div>
+      <div>③ 卖家切「卖家视角」点「确认换物」→ 写 <b>confirmSeller=true</b></div>
+      <div>④ 双方都 true → <b>completed</b>，写 <code>completedAt=serverDate</code>，进入 7 天退款窗口</div>
+    </div>
+    <p class="muted" style="margin-top:8px;">买卖双方各自确认才算完成；金额 0，不产生资金动作。</p>
+  </div>
+
+  <div class="card">
+    <h2>④ 租用接力结论</h2>
+    <p>v2.0 的「接力」= F6-05 笔记接力 + <code>items.relayCount</code> 徽章；<code>rentals</code> 无接续/链接字段，文档未定义「同一物品连续租给不同人」的规则。<b>本步不做</b>，登记待用户拍板，未自创 rentals 字段。</p>
+  </div>
+
+  <footer>
+    <div>· 依据 TSK-M2-03@v1；A1 不新增 action；A2 退款两态 + 事务；A3 不做租用接力；A4 仅改订单页与钱包映射。</div>
+    <div>· 不接真实支付；payCallback 仍为桩。</div>
+  </footer>
+</div>
+</body>
+</html>

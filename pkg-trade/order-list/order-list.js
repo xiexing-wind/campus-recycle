@@ -55,6 +55,10 @@ Page({
     canPay: false,
     canComplete: false,
     canCancel: false,
+    canConfirmBarter: false,
+    barterWaiting: false,
+    canRefund: false,
+    refunded: false,
     acting: false
   },
 
@@ -204,6 +208,9 @@ Page({
     }
     const role = this.data.role;
     const isBuyer = role === 'buyer';
+    const isBarter = order.tradeMode === 'barter';
+    const confirmedMine = isBarter && order.status === 'pending_meet' &&
+      ((isBuyer && !!order.confirmBuyer) || (!isBuyer && !!order.confirmSeller));
     this.setData({
       order: order,
       amountText: formatAmount(order.amount),
@@ -213,7 +220,11 @@ Page({
       cancelled: order.status === 'cancelled',
       canPay: isBuyer && order.status === 'pending_pay' && order.tradeMode === 'buy',
       canComplete: isBuyer && order.status === 'pending_meet' && order.tradeMode === 'buy',
-      canCancel: order.status === 'pending_pay' || order.status === 'pending_meet'
+      canCancel: order.status === 'pending_pay' || order.status === 'pending_meet',
+      canConfirmBarter: isBarter && order.status === 'pending_meet' && !confirmedMine,
+      barterWaiting: isBarter && order.status === 'pending_meet' && confirmedMine,
+      canRefund: !!order.canRefund,
+      refunded: order.status === 'refunded' || order.status === 'refunding'
     });
   },
 
@@ -228,6 +239,22 @@ Page({
       success: (res) => {
         if (res.confirm) {
           this.doAction('updateStatus', { orderId: this.data.orderId, to: 'completed' }, '交易完成');
+        }
+      }
+    });
+  },
+
+  onBarterConfirm() {
+    this.doAction('updateStatus', { orderId: this.data.orderId, to: 'completed' }, '换物已完成');
+  },
+
+  onRefund() {
+    wx.showModal({
+      title: '申请退款',
+      content: '退款将原路退回余额；完成后 7 天内可申请。确定退款？',
+      success: (res) => {
+        if (res.confirm) {
+          this.doAction('updateStatus', { orderId: this.data.orderId, to: 'refunding' }, '退款成功');
         }
       }
     });
@@ -251,9 +278,10 @@ Page({
     }
     this.setData({ acting: true });
     request({ fn: 'orderSvc', action: action, silent: true, loading: true, data: data })
-      .then(() => {
+      .then((res) => {
+        const waiting = !!(res && res.data && res.data.waitingForOther);
         this.setData({ acting: false });
-        wx.showToast({ title: successText, icon: 'success' });
+        wx.showToast({ title: waiting ? '已确认，等待对方确认' : successText, icon: waiting ? 'none' : 'success' });
         this.loadDetail();
       })
       .catch((err) => {
