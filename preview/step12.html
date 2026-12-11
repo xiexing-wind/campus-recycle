@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校园循环社 · M3-2 评论留言与跨校流转</title>
+<style>
+  :root { --grass:#7FB45A; --note1:#E8D5B0; --note2:#D9BE94; --cream:#F5F3D0; --text:#4A4A4A; --sub:#8A8A8A; --ink:#2F3A33; --line:rgba(74,74,74,.12); --orange:#B0722F; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#EFEDE0; color:var(--text); font-family:"PingFang SC","Microsoft YaHei",sans-serif; padding:28px 18px 60px; }
+  .wrap { max-width:1080px; margin:0 auto; }
+  header h1 { font-size:21px; }
+  header p { margin-top:6px; font-size:12px; color:var(--sub); line-height:1.8; }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 20px; }
+  .stat { background:#fff; border-radius:10px; padding:10px 16px; box-shadow:0 2px 8px rgba(74,74,74,.07); }
+  .stat b { font-size:20px; color:var(--grass); }
+  .stat span { display:block; font-size:11px; color:var(--sub); margin-top:2px; }
+  .card { background:#fff; border-radius:12px; padding:18px; margin-bottom:14px; box-shadow:0 2px 10px rgba(74,74,74,.06); }
+  h2 { font-size:15px; margin-bottom:12px; }
+  h3 { font-size:13px; margin:14px 0 8px; color:#5A5A48; }
+  .muted { font-size:11px; color:var(--sub); }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#F7F5E8; color:#5A5A48; }
+  code { font-family:Consolas,monospace; font-size:11px; background:#F3F2E6; padding:1px 4px; border-radius:4px; }
+  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .node { border:2px solid var(--ink); border-radius:12px; padding:9px 12px; font-size:11px; background:#FBF8EC; text-align:center; min-width:100px; }
+  .node.green { border-color:var(--grass); background:#F1F7EA; }
+  .node.brown { border-color:#8A6D3B; background:var(--note1); color:#4A3B26; }
+  .node.red { border-color:#C0704A; background:#FBEFE6; color:#8A4B2A; }
+  .arrow { color:var(--sub); font-size:13px; }
+  .phones { display:flex; gap:18px; flex-wrap:wrap; }
+  .phone { width:250px; border:6px solid #2F2F2F; border-radius:20px; overflow:hidden; background:var(--cream); }
+  .nav { height:30px; display:flex; align-items:center; justify-content:center; font-size:11px; background:var(--cream); border-bottom:1px solid var(--line); }
+  .screen { padding:9px; min-height:300px; }
+  .note-area { background:linear-gradient(160deg,var(--note1),var(--note2)); border-radius:8px; padding:10px; margin-bottom:7px; color:#4A3B26; font-size:11px; }
+  .pcard { background:#fff; border-radius:8px; padding:9px; margin-bottom:7px; font-size:11px; }
+  .dots { display:flex; justify-content:center; gap:5px; margin-top:6px; }
+  .dot { width:5px; height:5px; border-radius:50%; background:rgba(91,74,50,.25); }
+  .dot.on { background:#7A6446; }
+  .c-item { padding:6px 0; border-bottom:1px solid var(--line); }
+  .c-head { display:flex; align-items:center; gap:5px; }
+  .c-av { width:16px; height:16px; border-radius:50%; background:rgba(122,100,70,.18); font-size:9px; text-align:center; line-height:16px; color:#5B4A32; }
+  .c-name { font-size:10px; color:#4A3B26; }
+  .c-time { font-size:9px; color:#8A7454; }
+  .c-text { font-size:10px; margin-top:2px; color:#4A3B26; }
+  .c-quote { margin-top:3px; padding:3px 5px; border-radius:4px; background:rgba(122,100,70,.1); font-size:9px; color:#7A6446; }
+  .bar { display:flex; align-items:center; gap:4px; margin-top:7px; background:#fff; border-radius:12px; padding:5px; }
+  .bar .in { flex:1; height:20px; border-radius:10px; background:rgba(122,100,70,.1); font-size:9px; color:#A9A9A9; display:flex; align-items:center; padding-left:7px; }
+  .bar .send { width:36px; height:20px; border-radius:10px; background:var(--grass); color:#fff; font-size:9px; text-align:center; line-height:20px; }
+  .tabs { display:flex; gap:5px; margin-bottom:6px; }
+  .tab { padding:3px 9px; border-radius:11px; font-size:9px; background:rgba(255,255,255,.7); color:#8A8A8A; }
+  .tab.on { background:var(--grass); color:#fff; }
+  .chip { padding:2px 8px; border-radius:10px; border:1px solid rgba(122,100,70,.3); font-size:9px; color:#7A6446; }
+  .chip.on { background:rgba(122,100,70,.14); color:#4A3B26; }
+  .ext { font-size:8px; padding:1px 4px; border:1px solid rgba(176,114,47,.45); border-radius:4px; color:var(--orange); }
+  .hint { margin-top:6px; padding:5px 7px; border-radius:5px; background:var(--cream); color:#8A6A3A; font-size:9px; }
+  footer { margin-top:22px; font-size:11px; color:var(--sub); line-height:1.9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>校园循环社 · M3-2 评论留言 + 跨校流转 + 翻页阅读</h1>
+    <p>noteSvc 7 个 action 全部实装（comment 由桩改实装）；留言走内嵌 <code>notes.comments[]</code> 整体回写、<code>commentCount</code> 恒等、笔记级限频 60 秒 ≤5 条；详情页正文改为 swiper 左右分页；广场加「全平台 / 只看本校」与外校标签。</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b>7</b><span>实装 action（全）</span></div>
+    <div class="stat"><b>1</b><span>需重部署函数</span></div>
+    <div class="stat"><b>2</b><span>改动页面</span></div>
+    <div class="stat"><b>0</b><span>新增集合 / 路由</span></div>
+    <div class="stat"><b>23</b><span>自检项全 PASS</span></div>
+  </div>
+
+  <div class="card">
+    <h2>① 留言数据流（A1~A4）</h2>
+    <div class="flow">
+      <div class="node brown">输入框<br>1~200 字</div>
+      <div class="arrow">→</div>
+      <div class="node">comment<br>noteId / text / replyTo</div>
+      <div class="arrow">→</div>
+      <div class="node">状态闸门<br>published + public/after_deal</div>
+      <div class="arrow">→</div>
+      <div class="node">replyTo 校验<br>必须是顶层留言</div>
+      <div class="arrow">→</div>
+      <div class="node red">限频<br>同笔记 60s ≤5 条</div>
+      <div class="arrow">→</div>
+      <div class="node green">comments 整体回写<br>commentCount = length</div>
+    </div>
+    <h3>为什么用整体回写而不是 inc</h3>
+    <p class="muted">并发下 <code>_.inc(1)</code> 会让 <code>commentCount</code> 与 <code>comments.length</code> 漂移（点赞已经踩过同类坑）。整体数组回写 + 长度赋值，两条永远相等，前端显示与详情返回同源。</p>
+    <h3>限频为什么是「笔记级」</h3>
+    <p class="muted">全站级计数需要新增集合或缓存，本步硬约束「不建新集合」，所以只做同一用户对同一笔记的窗口计数，标 [假设]，上线后可换 Redis / 集合计数。</p>
+  </div>
+
+  <div class="card">
+    <h2>② 详情页结构（swiper 分页 + 留言区）</h2>
+    <div class="phones">
+      <div class="phone">
+        <div class="nav">笔记详情 · 第 1 页（封面）</div>
+        <div class="screen">
+          <div class="note-area">
+            <div style="font-size:13px;font-weight:700;">头戴式降噪耳机</div>
+            <div style="margin-top:5px;">陪我考过英语四级</div>
+            <div style="margin-top:6px;font-size:9px;color:#7A6446;">2024-03-01 — 2026-06-20</div>
+            <div style="font-size:9px;color:#7A6446;">记录人 · 我</div>
+          </div>
+          <div class="note-area" style="background:#fff;">
+            <div style="font-size:9px;letter-spacing:2px;color:#8A7454;">留言 · 2</div>
+            <div class="c-item">
+              <div class="c-head"><div class="c-av">小</div><div class="c-name">小满</div><div class="c-time">3 分钟前</div></div>
+              <div class="c-text">这个耳机我也有，戴着写作业很舒服。</div>
+            </div>
+            <div class="c-item">
+              <div class="c-head"><div class="c-av">阿</div><div class="c-name">阿泽</div><div class="c-time">刚刚</div></div>
+              <div class="c-text">请问还出吗？</div>
+              <div class="c-quote">回复 小满</div>
+            </div>
+          </div>
+          <div class="bar">
+            <div class="in">回复 小满…</div>
+            <div class="send">发送</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phone">
+        <div class="nav">笔记详情 · 第 2 页（正文）</div>
+        <div class="screen">
+          <div class="note-area">
+            <div style="font-size:9px;letter-spacing:2px;color:#8A7454;">遇见</div>
+            <div style="margin-top:5px;line-height:1.8;">大二那年冬天在图书馆四楼捡到它，后来一直陪我到考研结束。</div>
+            <div style="margin-top:6px;display:flex;gap:5px;">
+              <div style="width:52px;height:52px;border-radius:5px;background:#D8CBB4;"></div>
+              <div style="width:52px;height:52px;border-radius:5px;background:#CFC0A6;"></div>
+            </div>
+          </div>
+          <div class="dots"><div class="dot on"></div><div class="dot"></div><div class="dot"></div></div>
+          <div style="text-align:center;font-size:9px;color:#8A7454;margin-top:4px;">2 / 3 · 左右滑动翻页</div>
+          <div class="hint">这件物品还没有已完成的交易，成交后才能写下接力</div>
+          <div class="note-area" style="background:#fff;">
+            <div style="font-size:9px;letter-spacing:2px;color:#8A7454;">留言 · 0</div>
+            <div style="font-size:10px;color:#8A7454;padding:6px 0;">还没有留言，来说第一句</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phone">
+        <div class="nav">笔记广场 · 只看本校</div>
+        <div class="screen">
+          <div class="tabs"><div class="tab on">最打动人</div><div class="tab">最新公开</div><div class="tab" style="margin-left:auto;">写笔记</div></div>
+          <div style="display:flex;align-items:center;gap:5px;margin-bottom:6px;">
+            <div class="chip">全平台</div>
+            <div class="chip on">只看本校</div>
+            <div style="margin-left:auto;font-size:9px;color:#8A7454;">只看本校同学的笔记</div>
+          </div>
+          <div class="note-area">
+            <div style="display:flex;justify-content:space-between;">
+              <div style="font-size:12px;font-weight:600;">机械键盘</div>
+              <div style="font-size:9px;color:#7A6446;">小满</div>
+            </div>
+            <div style="margin-top:4px;">陪我写了十万字论文</div>
+            <div style="margin-top:5px;font-size:9px;color:#7A6446;">♥ 12 &nbsp; 接力 2 &nbsp;&nbsp; 3 天前</div>
+          </div>
+          <div class="note-area">
+            <div style="display:flex;justify-content:space-between;">
+              <div style="font-size:12px;font-weight:600;">吉他</div>
+              <div style="font-size:9px;color:#7A6446;">阿泽 <span class="ext">外校</span></div>
+            </div>
+            <div style="margin-top:4px;">宿舍里的第一把琴</div>
+            <div style="margin-top:5px;font-size:9px;color:#7A6446;">♥ 7 &nbsp; 接力 0 &nbsp;&nbsp; 昨天</div>
+          </div>
+          <div class="hint" style="font-size:8px;">切「全平台」时外校笔记可见并带「外校」标签；切「只看本校」只剩本校</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>③ 跨校流转数据流（A5）</h2>
+    <div class="flow">
+      <div class="node brown">发布笔记</div>
+      <div class="arrow">→</div>
+      <div class="node">campusId<br>物品校区 &gt; 本人校区 &gt; ''</div>
+      <div class="arrow">→</div>
+      <div class="node green">notes.campusId<br>落库</div>
+    </div>
+    <div class="flow" style="margin-top:10px;">
+      <div class="node">广场切换<br>campusScope</div>
+      <div class="arrow">→</div>
+      <div class="node">all：不加条件</div>
+      <div class="arrow">/</div>
+      <div class="node red">mine：where.campusId = 我的校区<br>（本人校区为空 → 直接返回空列表）</div>
+      <div class="arrow">→</div>
+      <div class="node green">每条补 isExternal<br>有校区且 ≠ 我的</div>
+    </div>
+    <p class="muted" style="margin-top:10px;">v2.0 没有「跨校需双方校区认证」的细则，本步<b>不做认证门槛</b>，只做可见性与标签，登记为待确认项。</p>
+  </div>
+
+  <div class="card">
+    <h2>④ 接口与字段变化</h2>
+    <table>
+      <tr><th>项</th><th>M3-1</th><th>M3-2</th></tr>
+      <tr><td><code>noteSvc.comment</code></td><td>桩（返回未实装）</td><td>实装：noteId + text(1~200) + replyTo(可选)，返回 <code>{ commentId, commentCount }</code></td></tr>
+      <tr><td><code>noteSvc.detail</code></td><td>无评论</td><td>增 <code>comments[]</code>（最近 20 条、shortName 脱敏、isMine）、<code>commentCount</code>、<code>commentsTruncated</code>、<code>canComment</code></td></tr>
+      <tr><td><code>noteSvc.list</code></td><td>scope / sortType / page</td><td>增 <code>campusScope: all|mine</code>；每条增 <code>isExternal</code>；返回体回显 campusScope</td></tr>
+      <tr><td><code>noteSvc.publish/save</code></td><td>无 campusId</td><td>写 <code>campusId</code>（物品校区优先）</td></tr>
+      <tr><td>notes 集合</td><td>comments 为占位</td><td><code>comments</code> 元素结构确定：<code>{ commentId, ownerId, text, replyTo, createdAt }</code>；<code>commentCount</code> 恒等于长度</td></tr>
+      <tr><td>页面</td><td>详情为上下滚动</td><td>详情改 <code>swiper</code> 分页（封面 + 每页），删「M3-2 上线」提示；广场加校区筛选 + 外校标签</td></tr>
+      <tr><td>集合 / 路由</td><td colspan="2">均<b>无新增</b>；不新增 action</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>⑤ 自检与负向</h2>
+    <table>
+      <tr><th>项</th><th>结果</th></tr>
+      <tr><td><code>check_m3_2.py</code></td><td>23 项 PASS，退出码 0</td></tr>
+      <tr><td>neg-a 把 commentCount 改回 <code>_.inc(1)</code></td><td>FAIL「发现 commentCount 用 _.inc 自增」，exit 1</td></tr>
+      <tr><td>neg-b 去掉 campusScope 分支</td><td>FAIL「缺少 if (campusScope === 'mine' ...)」，exit 1</td></tr>
+      <tr><td>neg-c 详情 swiper 换回普通 view</td><td>FAIL「未找到 swiper / swiper-item」，exit 1</td></tr>
+      <tr><td>回归 12 个脚本</td><td>23 / 17 / 16 / 14 / 12 / 13 / 23 / 15 / 12 / 74 / 805 / 66，全部 exit 0</td></tr>
+    </table>
+  </div>
+
+  <footer>
+    部署只需重上传 <code>cloudfunctions/noteSvc</code> 一个函数；本步不新增云函数、不新增集合、不动 app.json 与安全规则。<br>
+    未做项：跨校认证门槛（v2.0 无细则）、留言分页/删除、二级嵌套回复、留言内容过 secCheck（当前只做长度与状态校验，[需核实] 上线前补）。<br>
+    预览页自包含、零外链，直接用浏览器打开即可。
+  </footer>
+</div>
+</body>
+</html>

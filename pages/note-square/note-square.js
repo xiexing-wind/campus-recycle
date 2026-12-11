@@ -14,7 +14,8 @@ function decorate(note) {
     relayCount: note.relayCount || 0,
     ownerName: (note.owner && note.owner.shortName) || '友',
     timeText: formatRelative(note.createdAt),
-    coverImage: coverImages.length > 0 ? coverImages[0] : ''
+    coverImage: coverImages.length > 0 ? coverImages[0] : '',
+    isExternal: !!note.isExternal
   };
 }
 
@@ -25,6 +26,12 @@ Page({
       { key: 'latest', label: '最新公开' }
     ],
     activeTab: 'like',
+    // 跨校流转（M3-2）：全平台 / 只看本校
+    scopeTabs: [
+      { key: 'all', label: '全平台' },
+      { key: 'mine', label: '只看本校' }
+    ],
+    activeScope: 'all',
     notes: [],
     state: 'loading', // loading | ready | empty | error
     page: 1,
@@ -61,6 +68,15 @@ Page({
     this.load(true);
   },
 
+  onScopeTap(e) {
+    const key = e.currentTarget.dataset.key;
+    if (key === this.data.activeScope) {
+      return;
+    }
+    this.setData({ activeScope: key });
+    this.load(true);
+  },
+
   load(reset) {
     const page = reset ? 1 : this.data.page + 1;
     if (reset) {
@@ -72,7 +88,13 @@ Page({
       fn: 'noteSvc',
       action: 'list',
       silent: true,
-      data: { scope: 'square', sortType: this.data.activeTab, page: page, pageSize: PAGE_SIZE }
+      data: {
+        scope: 'square',
+        sortType: this.data.activeTab,
+        campusScope: this.data.activeScope,
+        page: page,
+        pageSize: PAGE_SIZE
+      }
     }).then((res) => {
       const data = res.data || {};
       const fresh = (data.items || []).map(decorate);

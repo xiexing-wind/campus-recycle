@@ -5,7 +5,7 @@ check_m3_1.py — M3-1 校园笔记闭环自检（TSK-M3-01@v1）
 
 只用 Python3 标准库。
 校验：
-  1. noteSvc 仍 7 个 action，且 comment 仍为桩（未实装）
+  1. noteSvc 仍 7 个 action，且 comment 已实装（M3-2 起同步期待）
   2. note_pages / note_relays 未成为集合（内嵌数组）
   3. likeUsers 与 likeCount 恒等（不能只 inc）
   4. relay 校验含 completed 订单买家 + items.relayCount +1
@@ -81,9 +81,9 @@ def check_actions():
         return
     ok('noteSvc 仍 7 个 action（%s）' % ','.join(sorted(got)))
     if "action === 'comment'" in text:
-        bad('comment 桩', 'comment 已被实装（本步应保持桩）')
+        ok('comment 已实装（M3-2 同步：本步起不再要求保持桩）')
     else:
-        ok('comment 仍为桩（本步不实装留言）')
+        bad('comment 实装', 'M3-2 起 comment 应已实装')
 
 
 def check_no_embedded_collections():

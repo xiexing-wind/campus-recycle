@@ -1,5 +1,5 @@
 // cloudfunctions/noteSvc/index.js
-// [M3-1] 物品笔记：save / publish / detail / list / like / relay 已实装；comment 仍为桩。
+// [M3-2] 7 个 action 全部实装：save / publish / detail / list / like / comment / relay。
 // 字段严格照 6.2 notes（note_pages / note_relays 为内嵌数组，不建集合）。
 // 新增字段 [假设·A 裁定]：likeUsers[]（点赞幂等）、comments[]（占位，本步不写）。
 // 接力（F6-05）：只追加长卷、不转移归属；调用者必须是该笔记关联物品已完成订单的买家。
@@ -17,12 +17,17 @@ const ACTIONS = {
   detail: { params: { noteId: 'string!' }, todo: 'M3-1 已实装：详情 + liked + 卖家短名 + canRelay' },
   list: { params: { scope: 'string!', sortType: 'string', campusId: 'string', page: 'number', pageSize: 'number' }, todo: 'M3-1 已实装：广场 / 我的笔记' },
   like: { params: { noteId: 'string!' }, todo: 'M3-1 已实装：点赞幂等' },
-  comment: { params: { noteId: 'string!', content: 'string!' }, todo: 'M3-2 留言 UI 与落库' },
+  comment: { params: { noteId: 'string!', text: 'string!', replyTo: 'string' }, todo: 'M3-2 已实装：留言（内嵌 comments[] + 笔记级限频）' },
   relay: { params: { noteId: 'string!', text: 'string!' }, todo: 'M3-1 已实装：接力长卷（不转移归属）' }
 };
 
 const VISIBILITIES = ['private', 'public', 'after_deal'];
 const MAX_TEXT = 2000;
+// 留言限频（[假设] M3-2）：同一用户对同一笔记 60 秒内最多 5 条；跨全站计数需额外集合，本步不建
+const COMMENT_LIMIT = 5;
+const COMMENT_WINDOW_MS = 60 * 1000;
+const MAX_COMMENT = 200;
+const COMMENT_RECENT = 20;
 
 const NOTE_DETAIL_FIELDS = [
   '_id', 'ownerId', 'itemId', 'cover', 'pages', 'visibility', 'likeCount',
@@ -147,6 +152,7 @@ async function saveNote(event, openid, status) {
   }
 
   let itemId = String(event.itemId || '');
+  let itemCampusId = '';
   if (itemId) {
     const item = await getItem(itemId);
     if (!item || item.deleted === true) {
@@ -155,6 +161,14 @@ async function saveNote(event, openid, status) {
     if (item.sellerId !== openid) {
       return fail(5001, '只能绑定自己的物品');
     }
+    itemCampusId = String(item.campusId || '');
+  }
+
+  // 笔记校区（[假设·A 裁定] M3-2）：优先物品校区，其次本人校区，都没有写 ''
+  let campusId = itemCampusId;
+  if (!campusId) {
+    const self = await getUser(openid);
+    campusId = String((self && self.campusId) || '');
   }
 
   const now = db.serverDate();
@@ -194,6 +208,7 @@ async function saveNote(event, openid, status) {
           pages: pages,
           visibility: visibility,
           itemId: itemId,
+          campusId: campusId,
           status: status,
           updatedAt: now
         }
@@ -205,6 +220,7 @@ async function saveNote(event, openid, status) {
       data: {
         ownerId: openid,
         itemId: itemId,
+        campusId: campusId,
         cover: { itemName: itemName, oneLiner: oneLiner, startDate: startDate, endDate: endDate },
         pages: pages,
         visibility: visibility,
@@ -248,7 +264,7 @@ async function runSecCheck(text) {
   }
 }
 
-function cardOf(note, owner) {
+function cardOf(note, owner, myCampusId) {
   const out = {};
   for (let i = 0; i < CARD_FIELDS.length; i += 1) {
     out[CARD_FIELDS[i]] = note[CARD_FIELDS[i]];
@@ -257,14 +273,23 @@ function cardOf(note, owner) {
   out.relayCount = Array.isArray(note.relayUsers) ? note.relayUsers.length : 0;
   out.firstPage = Array.isArray(note.pages) && note.pages.length > 0 ? note.pages[0] : null;
   out.owner = { shortName: shortNameOf(owner) };
+  // 跨校标记（A5）：笔记有校区且与本人校区不同才算外校；任一侧为空都不打标
+  out.isExternal = !!(note.campusId && myCampusId && note.campusId !== myCampusId);
   return out;
 }
 
 async function listNotes(event, openid) {
   const scope = event.scope === 'mine' ? 'mine' : 'square';
+  const campusScope = event.campusScope === 'mine' ? 'mine' : 'all';
   const page = Math.max(1, parseInt(event.page, 10) || 1);
   const pageSize = Math.min(20, Math.max(1, parseInt(event.pageSize, 10) || 20));
   const sortType = event.sortType === 'like' ? 'like' : 'latest';
+
+  let myCampusId = '';
+  if (openid) {
+    const self = await getUser(openid);
+    myCampusId = String((self && self.campusId) || '');
+  }
 
   const where = { deleted: _.neq(true) };
   if (scope === 'mine') {
@@ -282,9 +307,17 @@ async function listNotes(event, openid) {
     const usersRes = await db.collection('users').where({ campusId: String(event.campusId) }).limit(100).get();
     const ids = (usersRes.data || []).map(function (u) { return u._openid; });
     if (ids.length === 0) {
-      return { items: [], total: 0, hasMore: false, page: page, pageSize: pageSize };
+      return { items: [], total: 0, hasMore: false, page: page, pageSize: pageSize, campusScope: campusScope };
     }
     where.ownerId = _.in(ids);
+  }
+
+  // 跨校流转（A5）：只看本校 = notes.campusId 等于本人 campusId；任一侧为空都不算本校
+  if (campusScope === 'mine' && scope === 'square') {
+    if (!myCampusId) {
+      return { items: [], total: 0, hasMore: false, page: page, pageSize: pageSize, campusScope: campusScope };
+    }
+    where.campusId = myCampusId;
   }
 
   const coll = db.collection('notes');
@@ -313,9 +346,16 @@ async function listNotes(event, openid) {
   }
 
   const items = notes.map(function (n) {
-    return cardOf(n, userMap[n.ownerId]);
+    return cardOf(n, userMap[n.ownerId], myCampusId);
   });
-  return { items: items, total: total, hasMore: page * pageSize < total, page: page, pageSize: pageSize };
+  return {
+    items: items,
+    total: total,
+    hasMore: page * pageSize < total,
+    page: page,
+    pageSize: pageSize,
+    campusScope: campusScope
+  };
 }
 
 async function detailNote(event, openid) {
@@ -357,6 +397,39 @@ async function detailNote(event, openid) {
     shortName: shortNameOf(owner),
     greenStar: !!(owner && owner.campusVerified)
   };
+
+  // 留言（A4）：正序最近 20 条，脱敏只给首字与 isMine，不返回任何 openid
+  const rawComments = Array.isArray(note.comments) ? note.comments : [];
+  const recent = rawComments.length > COMMENT_RECENT
+    ? rawComments.slice(rawComments.length - COMMENT_RECENT)
+    : rawComments.slice();
+  const commentOwnerIds = [];
+  recent.forEach(function (c) {
+    if (c && c.ownerId && commentOwnerIds.indexOf(c.ownerId) < 0) {
+      commentOwnerIds.push(c.ownerId);
+    }
+  });
+  let commentUserMap = {};
+  if (commentOwnerIds.length > 0) {
+    const usersRes = await db.collection('users').where({ _openid: _.in(commentOwnerIds) }).limit(100).get();
+    (usersRes.data || []).forEach(function (u) {
+      commentUserMap[u._openid] = u;
+    });
+  }
+  data.comments = recent.map(function (c) {
+    return {
+      commentId: c.commentId,
+      text: c.text,
+      replyTo: c.replyTo || null,
+      createdAt: toIso(c.createdAt),
+      shortName: shortNameOf(commentUserMap[c.ownerId]),
+      isMine: c.ownerId === openid
+    };
+  });
+  data.commentCount = rawComments.length;
+  data.commentsTruncated = rawComments.length > recent.length;
+  data.canComment = !!openid && note.status === 'published'
+    && (note.visibility === 'public' || note.visibility === 'after_deal');
   return ok(data);
 }
 
@@ -383,6 +456,75 @@ async function likeNote(event, openid) {
     return fail(4001, '点赞失败，请稍后重试');
   }
   return ok({ liked: liked, likeCount: users.length });
+}
+
+/** 留言（A1~A3）：内嵌 comments[] 整体回写，commentCount 恒等于 comments.length */
+async function commentNote(event, openid) {
+  const note = await getNote(event.noteId);
+  if (!note || note.deleted === true) {
+    return fail(2002, '笔记不存在');
+  }
+  if (note.status !== 'published' || (note.visibility !== 'public' && note.visibility !== 'after_deal')) {
+    return fail(2003, '该笔记当前不可留言');
+  }
+  const text = String(event.text || '').trim();
+  if (!text || text.length > MAX_COMMENT) {
+    return fail(2001, '留言需为 1~' + MAX_COMMENT + ' 字');
+  }
+  const comments = Array.isArray(note.comments) ? note.comments.slice() : [];
+
+  let replyTo = null;
+  if (event.replyTo) {
+    const target = comments.filter(function (c) { return c.commentId === String(event.replyTo); })[0];
+    if (!target) {
+      return fail(2001, '回复的留言不存在');
+    }
+    if (target.replyTo) {
+      return fail(2001, '不支持对回复再回复');
+    }
+    replyTo = target.commentId;
+  }
+
+  // 笔记级限频（A2 [假设]）：同一用户 60 秒内 ≤5 条
+  const nowMs = Date.now();
+  let recentFromMe = 0;
+  for (let i = 0; i < comments.length; i += 1) {
+    const c = comments[i];
+    if (!c || c.ownerId !== openid) {
+      continue;
+    }
+    const ts = c.createdAt instanceof Date ? c.createdAt.getTime() : new Date(c.createdAt).getTime();
+    if (nowMs - ts < COMMENT_WINDOW_MS) {
+      recentFromMe += 1;
+    }
+  }
+  if (recentFromMe >= COMMENT_LIMIT) {
+    return fail(2001, '评论太频繁，请稍后再试');
+  }
+
+  const commentId = 'c' + nowMs.toString(36) + Math.random().toString(36).slice(2, 8);
+  comments.push({
+    commentId: commentId,
+    ownerId: openid,
+    text: text,
+    replyTo: replyTo,
+    createdAt: new Date(nowMs)
+  });
+
+  try {
+    // 整体数组回写，禁止只 _.inc 计数，避免 commentCount 漂移
+    await db.collection('notes').doc(note._id).update({
+      data: {
+        comments: comments,
+        commentCount: comments.length,
+        updatedAt: db.serverDate()
+      }
+    });
+  } catch (err) {
+    console.warn('[noteSvc.comment] 写入失败：', (err && err.errMsg) || err);
+    return fail(4001, '留言失败，请稍后重试');
+  }
+  return ok({ commentId: commentId, commentCount: comments.length });
 }
 
 async function relayNote(event, openid) {
@@ -469,6 +611,9 @@ exports.main = async (event) => {
     if (action === 'like') {
       return await likeNote(event, openid);
     }
+    if (action === 'comment') {
+      return await commentNote(event, openid);
+    }
     if (action === 'relay') {
       return await relayNote(event, openid);
     }
@@ -477,6 +622,5 @@ exports.main = async (event) => {
     return fail(4001, '操作失败，请稍后重试');
   }
 
-  // comment：M3-2 留言
-  return fail(4001, '[M3 骨架] noteSvc.' + action + ' 未实装（M3-2）');
+  return fail(2001, '不支持的 action：' + action);
 };

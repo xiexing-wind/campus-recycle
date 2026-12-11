@@ -29,6 +29,47 @@
   background-color: var(--c-note-start);
 }
 
+.scopes {
+  display: flex;
+  align-items: center;
+  padding: 0 0 20rpx;
+}
+
+.scope {
+  margin-right: 14rpx;
+  padding: 6rpx 20rpx;
+  border-radius: 22rpx;
+  border: 2rpx solid rgba(122, 100, 70, 0.28);
+  font-size: 24rpx;
+  color: #7A6446;
+}
+
+.scope-on {
+  color: #4A3B26;
+  border-color: rgba(122, 100, 70, 0.35);
+  background-color: rgba(122, 100, 70, 0.14);
+}
+
+.scope-tip {
+  margin-left: auto;
+  font-size: 20rpx;
+  color: #8A7454;
+}
+
+.note-side {
+  display: flex;
+  align-items: center;
+}
+
+.ext-tag {
+  margin-right: 10rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 8rpx;
+  border: 2rpx solid rgba(176, 114, 47, 0.45);
+  color: #B0722F;
+  font-size: 20rpx;
+}
+
 .note-area {
   margin-bottom: 20rpx;
 }

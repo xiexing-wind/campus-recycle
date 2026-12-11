@@ -11,6 +11,17 @@
     <view class="write" bindtap="goCreate">写笔记</view>
   </view>
 
+  <view class="scopes">
+    <view
+      class="scope {{activeScope === item.key ? 'scope-on' : ''}}"
+      wx:for="{{scopeTabs}}"
+      wx:key="key"
+      data-key="{{item.key}}"
+      bindtap="onScopeTap"
+    >{{item.label}}</view>
+    <text class="scope-tip">{{activeScope === 'mine' ? '只看本校同学的笔记' : '全平台可见，含外校'}}</text>
+  </view>
+
   <block wx:if="{{state === 'loading'}}">
     <view class="note-area skel-card" wx:for="{{[1,2]}}" wx:key="*this">
       <view class="skel-line"></view>
@@ -38,7 +49,10 @@
     <view class="note-area note-card" wx:for="{{notes}}" wx:key="_id" data-id="{{item._id}}" bindtap="goDetail">
       <view class="note-top">
         <text class="note-item">{{item.itemName}}</text>
-        <text class="note-owner">{{item.ownerName}}</text>
+        <view class="note-side">
+          <text wx:if="{{item.isExternal}}" class="ext-tag">外校</text>
+          <text class="note-owner">{{item.ownerName}}</text>
+        </view>
       </view>
       <view class="note-line">{{item.oneLiner || '翻开看看这段陪伴'}}</view>
       <image wx:if="{{item.coverImage}}" class="note-cover" src="{{item.coverImage}}" mode="aspectFill"></image>
