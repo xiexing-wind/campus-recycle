@@ -27,6 +27,7 @@ Page({
     ],
     entries: [
       { id: 'wallet', name: '钱包', mark: '💰', url: '/pkg-user/wallet/wallet' },
+      { id: 'tasks', name: '每日任务', mark: '🎯', url: '/pkg-user/wallet/wallet?tab=tasks' },
       { id: 'my-items', name: '我的上架', mark: '📦', url: '/pkg-user/my-items/my-items' },
       { id: 'my-notes', name: '我的笔记', mark: '📖', url: '/pkg-user/my-notes/my-notes' },
       { id: 'credit', name: '信用中心', mark: '⭐', url: '/pkg-user/credit/credit' },

@@ -53,6 +53,8 @@ Page({
     growthText: '0',
     tasks: initialTasks(),
     claimingType: '',
+    focusTasks: false,
+    todayPointsText: '0',
     txns: [],
     state: 'loading',
     page: 1,
@@ -63,8 +65,41 @@ Page({
     recharging: false
   },
 
-  onLoad() {
-    this.loadAll(true);
+  onLoad(options) {
+    const focusTasks = !!(options && options.tab === 'tasks');
+    this.setData({ focusTasks: focusTasks });
+    this.loadAll(true).then(() => {
+      if (focusTasks) {
+        this.scrollToTasks();
+      }
+    });
+    this.loadTaskStatus();
+  },
+
+  /** [M4-2] 批量查今日任务状态：进页面就能显示「今日已领」 */
+  loadTaskStatus() {
+    return request({ fn: 'dailyTask', action: 'status', silent: true })
+      .then((res) => {
+        const data = res.data || {};
+        const map = {};
+        (data.tasks || []).forEach(function (t) {
+          map[t.taskType] = !!t.claimed;
+        });
+        const tasks = this.data.tasks.map(function (t) {
+          return Object.assign({}, t, { state: map[t.type] ? 'claimed' : 'todo' });
+        });
+        this.setData({
+          tasks: tasks,
+          todayPointsText: String(data.todayPoints || 0)
+        });
+      })
+      .catch(function () {
+        // 状态查询失败不打断钱包；领取时服务端仍会拦截重复
+      });
+  },
+
+  scrollToTasks() {
+    wx.pageScrollTo({ selector: '#tasks', duration: 300, offsetTop: -10 });
   },
 
   onPullDownRefresh() {
@@ -196,13 +231,15 @@ Page({
     request({ fn: 'dailyTask', action: 'claim', silent: true, data: { taskType: type } })
       .then((res) => {
         const data = res.data || {};
+        const gained = Number(data.delta) || tasks[idx].delta;
         tasks[idx] = Object.assign({}, tasks[idx], { state: 'claimed' });
         this.setData({
           tasks: tasks,
           claimingType: '',
-          pointsText: String(typeof data.points === 'number' ? data.points : this.data.pointsText)
+          pointsText: String(typeof data.points === 'number' ? data.points : this.data.pointsText),
+          todayPointsText: String((Number(this.data.todayPointsText) || 0) + gained)
         });
-        wx.showToast({ title: '已领取 +' + (data.delta || tasks[idx].delta) + ' 积分', icon: 'success' });
+        wx.showToast({ title: '已领取 +' + gained + ' 积分', icon: 'success' });
       })
       .catch((err) => {
         const code = err && err.code;

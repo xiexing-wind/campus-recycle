@@ -181,6 +181,29 @@ async function writeTxn(userId, type, direction, amount, balanceAfter, rentalId,
   await db.collection('transactions').add({ data: data });
 }
 
+/**
+ * [M4-2] 结算成功后自动加信用分与积分（服务端按单据回查当事人）。
+ * 两处调用都必须 try/catch：失败只 warn，绝不阻断结算主流程。
+ */
+async function fireSettleRewards(rentalId) {
+  try {
+    await cloud.callFunction({
+      name: 'creditSvc',
+      data: { action: 'adjust', reason: 'rental_returned_ontime', refId: rentalId }
+    });
+  } catch (err) {
+    console.warn('[rentalSvc] creditSvc.adjust 触发失败（不阻断）：', (err && err.errMsg) || err);
+  }
+  try {
+    await cloud.callFunction({
+      name: 'dailyTask',
+      data: { action: 'claim', taskType: 'rental_completed', refId: rentalId }
+    });
+  } catch (err) {
+    console.warn('[rentalSvc] dailyTask.claim 触发失败（不阻断）：', (err && err.errMsg) || err);
+  }
+}
+
 async function writeAudit(openid, rentalId, before, after) {
   try {
     const now = db.serverDate();
@@ -625,6 +648,8 @@ async function settleRental(event, openid) {
   }
 
   await writeAudit(openid, rental._id, rental.status, 'settled');
+  // [M4-2] 结算成功 → 自动加信用分 + 积分（失败不阻断，见 fireSettleRewards）
+  await fireSettleRewards(rental._id);
   return ok({ rentalId: rental._id, status: 'settled', settleDetail: settleDetail });
 }
 

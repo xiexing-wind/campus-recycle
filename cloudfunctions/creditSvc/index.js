@@ -1,6 +1,8 @@
 // cloudfunctions/creditSvc/index.js
-// [M4-1] 信用分：get（本人查分 + 分档 + 明细分页 + 权益）/ adjust（按 reason 查规则表）
-// 硬规则（A2）：adjust **绝不接受** amount / score / delta 任何分值字段，分值只由 CREDIT_RULES 决定。
+// [M4-1] 信用分：get（本人查分 + 分档 + 明细分页 + 权益）/ adjust（按规则表算分）
+// [M4-2] adjust 收紧为只收 reason + refId：按 refId 回查 orders/rentals 推导当事人（买方/卖方、租客/物主）
+//        双方各加一次分，幂等键 userId + reason + refId + 角色后缀。
+// 硬规则（A1/A2）：adjust **绝不接受** userId / refType / amount / score / delta，分值与当事人全部服务端决定。
 // 分档与规则表均为 [假设·A 裁定]，已写入 docs/云函数契约.md 与步骤13-交付说明.md。
 // 禁止：不输出 error 级日志、不接支付、不建新集合。
 
@@ -18,9 +20,9 @@ const ACTIONS = {
     todo: 'M4-1 已实装：本人信用分 + 分档 + 明细分页 + 权益说明'
   },
   adjust: {
-    // A2：只有 reason + refId（+ 内部定位用的 userId / refType），没有 delta / score / amount
-    params: { userId: 'string', reason: 'string!', refType: 'string', refId: 'string' },
-    todo: 'M4-1 已实装：按 reason 查 CREDIT_RULES，服务端算分值，幂等 userId+reason+refId'
+    // A1（M4-2）：只收 reason + refId，**不接受任何 userId / refType / 分值**
+    params: { reason: 'string!', refId: 'string' },
+    todo: 'M4-2 已实装：按 refId 回查 orders/rentals 推导当事人，双方加分；状态不符 5001'
   }
 };
 
@@ -31,6 +33,26 @@ const CREDIT_RULES = {
   order_cancelled_paid: { delta: -1, label: '付款后取消' },
   dispute_lost: { delta: -5, label: '纠纷判负' },
   rental_overdue: { delta: -3, label: '租用逾期' }
+};
+
+// [M4-2] 由 refId 回查业务单据推导当事人：当事人与分值全部服务端决定
+const REF_TRIGGERS = {
+  deal_completed: {
+    collection: 'orders',
+    needStatus: 'completed',
+    parties: [
+      { field: 'buyerId', suffix: 'buyer' },
+      { field: 'sellerId', suffix: 'seller' }
+    ]
+  },
+  rental_returned_ontime: {
+    collection: 'rentals',
+    needStatus: 'settled',
+    parties: [
+      { field: 'renterId', suffix: 'renter' },
+      { field: 'ownerId', suffix: 'owner' }
+    ]
+  }
 };
 
 const CREDIT_MIN = 0;
@@ -172,88 +194,109 @@ async function getCredit(event, openid) {
   });
 }
 
-/** adjust：按 reason 查表算分；禁收任何分值；幂等键 userId+reason+refId */
+/**
+ * adjust（M4-2）：只收 reason + refId；按 refId 回查业务单据推导当事人，双方各加分。
+ * 状态不符 / 单据不存在 → 5001，不发分；幂等键 userId + reason + refId + 角色后缀。
+ */
 async function adjustCredit(event, openid) {
   const reason = String(event.reason || '');
   const rule = CREDIT_RULES[reason];
   if (!rule) {
     return fail(2001, '不支持的信用变更原因');
   }
-
-  // 有用户上下文时只能调自己；无上下文（云函数内部调用）才允许指定 userId
-  const requested = String(event.userId || '');
-  if (openid && requested && requested !== openid) {
-    return fail(5001, '只能调整本人的信用分');
+  const trigger = REF_TRIGGERS[reason];
+  if (!trigger) {
+    // order_cancelled_paid / dispute_lost / rental_overdue 暂无可推导的单据来源
+    return fail(5001, '该原因暂无自动触发来源，待后续步骤定义');
   }
-  const targetId = requested || openid;
-  if (!targetId) {
-    return fail(1001, '缺少用户标识');
-  }
-
   const refId = String(event.refId || '');
-  const refType = String(event.refType || '');
-
-  const user = await getUserByOpenid(targetId);
-  if (!user) {
-    return fail(2002, '目标用户不存在');
+  if (!refId) {
+    return fail(2001, '缺少 refId');
   }
 
   try {
-    // 幂等：同一 userId + reason + refId 只生效一次
-    if (refId) {
+    const docRes = await db.collection(trigger.collection).where({ _id: refId }).limit(1).get();
+    const doc = docRes.data && docRes.data[0] ? docRes.data[0] : null;
+    if (!doc) {
+      return fail(5001, '业务单据不存在，不发信用分');
+    }
+    if (doc.status !== trigger.needStatus) {
+      return fail(5001, '业务单据状态不符，不发信用分');
+    }
+
+    const now = db.serverDate();
+    const results = [];
+    for (let i = 0; i < trigger.parties.length; i += 1) {
+      const party = trigger.parties[i];
+      const targetId = String(doc[party.field] || '');
+      if (!targetId) {
+        continue;
+      }
+      const recordRefId = refId + '_' + party.suffix;
+
+      // 幂等：同一当事人 + reason + refId + 角色只生效一次
       const dup = await db.collection('credit_records').where({
         userId: targetId,
         reason: reason,
-        refId: refId
+        refId: recordRefId
       }).limit(1).get();
       if (dup.data && dup.data.length > 0) {
-        return fail(2004, '该信用变更已处理');
+        results.push({ userId: targetId, role: party.suffix, applied: false, reason: 'duplicate' });
+        continue;
       }
+
+      const user = await getUserByOpenid(targetId);
+      if (!user) {
+        results.push({ userId: targetId, role: party.suffix, applied: false, reason: 'no user' });
+        continue;
+      }
+
+      const before = Number(user.creditScore);
+      const scoreAfter = clampScore((Number.isFinite(before) ? before : 80) + rule.delta);
+
+      await db.collection('users').doc(user._id).update({
+        data: { creditScore: scoreAfter, updatedAt: now }
+      });
+      await db.collection('credit_records').add({
+        data: {
+          userId: targetId,
+          delta: rule.delta,
+          reason: reason,
+          refType: trigger.collection,
+          refId: recordRefId,
+          scoreAfter: scoreAfter,
+          createdAt: now,
+          updatedAt: now,
+          deleted: false
+        }
+      });
+      // 关键操作留痕（audit_logs 为 T4，仅云函数可写）
+      await db.collection('audit_logs').add({
+        data: {
+          actorId: openid || 'system',
+          action: 'credit_adjust',
+          targetType: 'user',
+          targetId: targetId,
+          before: { creditScore: Number.isFinite(before) ? before : null },
+          after: { creditScore: scoreAfter },
+          result: 'success',
+          reason: reason,
+          refId: recordRefId,
+          createdAt: now,
+          updatedAt: now,
+          deleted: false
+        }
+      });
+      results.push({ userId: targetId, role: party.suffix, applied: true, scoreAfter: scoreAfter });
     }
 
-    const before = Number(user.creditScore);
-    const scoreAfter = clampScore((Number.isFinite(before) ? before : 80) + rule.delta);
-    const now = db.serverDate();
-
-    await db.collection('users').doc(user._id).update({
-      data: { creditScore: scoreAfter, updatedAt: now }
-    });
-    await db.collection('credit_records').add({
-      data: {
-        userId: targetId,
-        delta: rule.delta,
-        reason: reason,
-        refType: refType,
-        refId: refId,
-        scoreAfter: scoreAfter,
-        createdAt: now,
-        updatedAt: now,
-        deleted: false
-      }
-    });
-    // 关键操作留痕（audit_logs 为 T4，仅云函数可写）
-    await db.collection('audit_logs').add({
-      data: {
-        actorId: openid || 'system',
-        action: 'credit_adjust',
-        targetType: 'user',
-        targetId: targetId,
-        before: { creditScore: Number.isFinite(before) ? before : null },
-        after: { creditScore: scoreAfter },
-        result: 'success',
-        reason: reason,
-        refId: refId,
-        createdAt: now,
-        updatedAt: now,
-        deleted: false
-      }
-    });
-
     return ok({
-      scoreAfter: scoreAfter,
-      delta: rule.delta,
       reason: reason,
-      reasonText: rule.label
+      reasonText: rule.label,
+      refId: refId,
+      delta: rule.delta,
+      applied: results.filter(function (r) { return r.applied; }).length,
+      results: results
     });
   } catch (err) {
     console.warn('[creditSvc.adjust] 失败：', (err && err.errMsg) || err);

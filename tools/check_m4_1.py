@@ -40,7 +40,8 @@ WALLET_PAGE = os.path.join(ROOT, 'pkg-user', 'wallet', 'wallet.js')
 
 EXPECTED = {
     'creditSvc': {'get', 'adjust'},
-    'dailyTask': {'tick', 'claim'},
+    # M4-2 同步：dailyTask 新增 status（本步唯一新增 action），契约同步
+    'dailyTask': {'tick', 'claim', 'status'},
     'notifySvc': {'subscribe', 'wantNotify'}
 }
 
@@ -189,7 +190,7 @@ def check_claim_idempotent():
     text = read(TASK)
     need = [
         'function dateKeyOf',
-        "refId: dateKey + '_' + taskType",
+        "const refKey = dateKey + '_' + taskType",
         'function factExists',
         'points_records'
     ]
@@ -198,10 +199,11 @@ def check_claim_idempotent():
         bad('claim 幂等/回查', '缺少 %s' % ','.join(missing))
     else:
         ok('claim 有 dateKey 幂等键 + 业务事实回查')
-    if "recordId = 'pr_' + openid + '_' + dateKey + '_' + taskType" in text:
-        ok('points_records 用确定性文档 ID（每类每天 1 条）')
+    # M4-2 同步：确定性文档 ID 改用 ≤32 字符短哈希（云开发自定义 _id 长度限制）
+    if "function shortId" in text and "recordId = 'pr_' + shortId(" in text:
+        ok('points_records 用确定性短 ID（每类每天 1 条）')
     else:
-        bad('每日上限', '未找到确定性文档 ID')
+        bad('每日上限', '未找到确定性短 ID')
 
 
 def check_transaction():

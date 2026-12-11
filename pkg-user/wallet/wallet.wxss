@@ -50,6 +50,24 @@
 }
 
 /* 每日任务（M4-1） */
+.task-card {
+  margin-top: 20rpx;
+}
+
+.task-focus {
+  box-shadow: 0 0 0 4rpx rgba(127, 180, 90, 0.45);
+}
+
+.task-tip-line {
+  margin-bottom: 8rpx;
+  padding: 10rpx 14rpx;
+  border-radius: 10rpx;
+  background-color: var(--c-grass-light, #C5DCA0);
+  color: #3F5B2A;
+  font-size: 22rpx;
+  line-height: 1.6;
+}
+
 .task-head {
   display: flex;
   align-items: baseline;

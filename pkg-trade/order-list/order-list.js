@@ -162,13 +162,25 @@ Page({
     this.loadList(true);
   },
 
+  /**
+   * [M4-2] 详情改为**页内模式切换**，不再 navigateTo 到同一路由。
+   * 原因：同一路由反复 navigateTo/redirectTo 会不断建/替 webview，
+   * 真机 Console 出现 `routeDone with a webviewId ... is not found`。
+   */
   goDetail(e) {
     const id = e.currentTarget.dataset.id;
-    wx.navigateTo({ url: '/pkg-trade/order-list/order-list?orderId=' + id + '&role=' + this.data.role });
+    if (!id) {
+      return;
+    }
+    this.setData({ mode: 'detail', orderId: id, order: null, state: 'loading' });
+    wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+    this.loadDetail();
   },
 
   goOrders() {
-    wx.redirectTo({ url: '/pkg-trade/order-list/order-list?role=' + this.data.role });
+    this.setData({ mode: 'list', orderId: '', state: 'loading' });
+    wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+    this.loadList(true);
   },
 
   /* ---------------- 详情模式 ---------------- */

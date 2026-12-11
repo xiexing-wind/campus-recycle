@@ -167,6 +167,29 @@ async function writeTxn(userId, type, direction, amount, balanceAfter, orderId) 
   });
 }
 
+/**
+ * [M4-2] 订单完成后自动加信用分与积分（服务端按单据回查当事人）。
+ * 两处调用都必须 try/catch：失败只 warn，绝不阻断订单主流程。
+ */
+async function fireCompletedRewards(orderId) {
+  try {
+    await cloud.callFunction({
+      name: 'creditSvc',
+      data: { action: 'adjust', reason: 'deal_completed', refId: orderId }
+    });
+  } catch (err) {
+    console.warn('[orderSvc] creditSvc.adjust 触发失败（不阻断）：', (err && err.errMsg) || err);
+  }
+  try {
+    await cloud.callFunction({
+      name: 'dailyTask',
+      data: { action: 'claim', taskType: 'deal_completed', refId: orderId }
+    });
+  } catch (err) {
+    console.warn('[orderSvc] dailyTask.claim 触发失败（不阻断）：', (err && err.errMsg) || err);
+  }
+}
+
 async function writeAudit(openid, orderId, before, after) {
   try {
     const now = db.serverDate();
@@ -717,6 +740,10 @@ exports.main = async (event) => {
           return ok(result.data);
         }
         return result;
+      }
+      // [M4-2] 订单真正完成后自动加分（失败不阻断，见 fireCompletedRewards）
+      if (to === 'completed') {
+        await fireCompletedRewards(event.orderId);
       }
       return ok({ orderId: event.orderId, status: to === 'refunding' ? 'refunded' : to });
     }

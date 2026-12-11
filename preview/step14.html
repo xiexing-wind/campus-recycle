@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校园循环社 · M4-2 成交自动加分 + 任务入口 + routeDone 修复</title>
+<style>
+  :root { --grass:#7FB45A; --note1:#E8D5B0; --note2:#D9BE94; --cream:#F5F3D0; --text:#4A4A4A; --sub:#8A8A8A; --ink:#2F3A33; --line:rgba(74,74,74,.12); --warm:#B0722F; --danger:#C0704A; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#EFEDE0; color:var(--text); font-family:"PingFang SC","Microsoft YaHei",sans-serif; padding:28px 18px 60px; }
+  .wrap { max-width:1080px; margin:0 auto; }
+  header h1 { font-size:21px; }
+  header p { margin-top:6px; font-size:12px; color:var(--sub); line-height:1.8; }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 20px; }
+  .stat { background:#fff; border-radius:10px; padding:10px 16px; box-shadow:0 2px 8px rgba(74,74,74,.07); }
+  .stat b { font-size:20px; color:var(--grass); }
+  .stat span { display:block; font-size:11px; color:var(--sub); margin-top:2px; }
+  .card { background:#fff; border-radius:12px; padding:18px; margin-bottom:14px; box-shadow:0 2px 10px rgba(74,74,74,.06); }
+  h2 { font-size:15px; margin-bottom:12px; }
+  h3 { font-size:13px; margin:14px 0 8px; color:#5A5A48; }
+  .muted { font-size:11px; color:var(--sub); line-height:1.8; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#F7F5E8; color:#5A5A48; }
+  code { font-family:Consolas,monospace; font-size:11px; background:#F3F2E6; padding:1px 4px; border-radius:4px; }
+  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .node { border:2px solid var(--ink); border-radius:12px; padding:9px 12px; font-size:11px; background:#FBF8EC; text-align:center; min-width:104px; }
+  .node.green { border-color:var(--grass); background:#F1F7EA; }
+  .node.brown { border-color:#8A6D3B; background:var(--note1); color:#4A3B26; }
+  .node.red { border-color:var(--danger); background:#FBEFE6; color:#8A4B2A; }
+  .node.warm { border-color:var(--warm); background:#FBF1E2; color:#7A5222; }
+  .arrow { color:var(--sub); font-size:13px; }
+  .codebox { font-family:Consolas,monospace; font-size:11px; background:#2F2F2F; color:#E8E8E8; border-radius:8px; padding:12px 14px; line-height:1.7; overflow-x:auto; white-space:pre; }
+  .codebox .k { color:#8FD3A8; }
+  .codebox .r { color:#F09A8A; }
+  .phone { width:250px; border:6px solid #2F2F2F; border-radius:20px; overflow:hidden; background:#F7F5E8; }
+  .phones { display:flex; gap:18px; flex-wrap:wrap; }
+  .nav { height:30px; display:flex; align-items:center; justify-content:center; font-size:11px; background:#F7F5E8; border-bottom:1px solid var(--line); }
+  .screen { padding:9px; min-height:280px; }
+  .pcard { background:#fff; border-radius:8px; padding:9px; margin-bottom:7px; font-size:11px; }
+  .trow { display:flex; align-items:center; padding:6px 0; border-bottom:1px solid var(--line); }
+  .trow:last-child { border-bottom:none; }
+  .tmark { width:22px; text-align:center; }
+  .tmain { flex:1; font-size:10px; }
+  .tbtn { padding:3px 10px; border-radius:11px; background:var(--grass); color:#fff; font-size:9px; }
+  .tbtn.done { background:rgba(74,74,74,.1); color:#8A8A8A; }
+  .entry { display:inline-block; width:64px; text-align:center; font-size:9px; margin-right:6px; }
+  .entry i { display:block; font-size:20px; font-style:normal; margin-bottom:2px; }
+  footer { margin-top:22px; font-size:11px; color:var(--sub); line-height:1.9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>校园循环社 · M4-2 成交自动加分 + 任务入口 + routeDone 修复</h1>
+    <p>三条用户实测反馈：积分不涨（自动触发未接）、找不到每日任务入口、Console 两条 <code>routeDone with a webviewId ... is not found</code>。本步把自动触发接通、入口补到「我的」首屏、并把订单详情的同页跳转改成页内模式切换。</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b>4</b><span>需重部署函数</span></div>
+    <div class="stat"><b>+1</b><span>新增 action（dailyTask.status）</span></div>
+    <div class="stat"><b>0</b><span>新增集合 / 路由</span></div>
+    <div class="stat"><b>2</b><span>自动触发点</span></div>
+    <div class="stat"><b>23</b><span>自检项全 PASS</span></div>
+  </div>
+
+  <div class="card">
+    <h2>① 自动加分链路（服务端事实驱动）</h2>
+    <div class="flow">
+      <div class="node green">买家点「确认收货」<br>（或租用结算）</div>
+      <div class="arrow">→</div>
+      <div class="node brown">orderSvc / rentalSvc<br>状态真正改成 completed / settled</div>
+      <div class="arrow">→</div>
+      <div class="node warm">fireCompletedRewards /<br>fireSettleRewards</div>
+      <div class="arrow">→</div>
+      <div class="node">creditSvc.adjust<br>reason + refId</div>
+      <div class="arrow">→</div>
+      <div class="node red">回查单据 status<br>不符 5001 不发分</div>
+      <div class="arrow">→</div>
+      <div class="node green">buyer +2 / seller +2<br>renter +1 / owner +1</div>
+    </div>
+    <div class="flow" style="margin-top:12px;">
+      <div class="node warm">同一处再调<br>dailyTask.claim</div>
+      <div class="arrow">→</div>
+      <div class="node">refId = 订单/租用单 id</div>
+      <div class="arrow">→</div>
+      <div class="node red">回查双方<br>幂等 refId+taskType</div>
+      <div class="arrow">→</div>
+      <div class="node green">积分 +20 / +15<br>（双方各一次）</div>
+    </div>
+    <h3>为什么 adjust 把 userId 也删掉</h3>
+    <p class="muted">只收 <code>reason</code> + <code>refId</code>，当事人由单据推导（buyer/seller、renter/owner）。这样即使有人从客户端直接调 <code>adjust</code>，也只能对「已完成的真实单据」触发，拿不到不该拿的加分；状态不符一律 5001。</p>
+    <h3>为什么两处调用都必须 try/catch</h3>
+    <p class="muted">加分是「附属动作」——信用分服务挂了，不能让用户收不到货。所以触发段失败只 <code>console.warn</code>，主流程照常返回成功；幂等键保证重试不会重复加分。</p>
+  </div>
+
+  <div class="card">
+    <h2>② routeDone 报错：定位与改法</h2>
+    <div class="codebox"><span class="r">routeDone with a webviewId 53 is not found</span>
+（SystemError · appServiceSDKScriptError）
+
+定位：pkg-trade/order-list 有两个跳转都指向<span class="k">自己</span>
+  goDetail() → wx.navigateTo('/pkg-trade/order-list/order-list?orderId=...')
+  goOrders() → wx.redirectTo('/pkg-trade/order-list/order-list?role=...')
+同一路由反复建/替 webview → 旧 webview 被回收 → routeDone 找不到它</div>
+    <table style="margin-top:12px;">
+      <tr><th>改法</th><th>结果</th></tr>
+      <tr><td><code>goDetail</code> 改为 <code>setData({mode:'detail'})</code> + <code>loadDetail()</code></td><td>不再新建页面栈，列表→详情同页切换</td></tr>
+      <tr><td><code>goOrders</code> 改为 <code>setData({mode:'list'})</code> + <code>loadList()</code></td><td>不再 redirect 到自己</td></tr>
+      <tr><td><code>onLoad(orderId)</code> 仍进详情模式</td><td>分享/直达链接不受影响</td></tr>
+      <tr><td>全量扫 <code>redirectTo</code> 目标</td><td>5 处目标均非 tabBar 页，无 <code>redirectTo</code> 误用</td></tr>
+      <tr><td>5 处 <code>setTimeout</code> 后跳转</td><td>均为「toast 后单次跳转」，不是本次成因；文件不在本步允许清单，未改，登记待确认</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>③ 入口与状态可见</h2>
+    <div class="phones">
+      <div class="phone">
+        <div class="nav">我的</div>
+        <div class="screen">
+          <div class="pcard">
+            <div class="entry"><i>💰</i>钱包</div>
+            <div class="entry" style="outline:2px solid var(--grass);border-radius:6px;padding:2px 0;"><i>🎯</i>每日任务</div>
+            <div class="entry"><i>📦</i>我的上架</div>
+            <div class="entry"><i>📖</i>我的笔记</div>
+          </div>
+          <div class="pcard">
+            <div class="entry"><i>⭐</i>信用中心</div>
+            <div class="entry"><i>🎓</i>身份认证</div>
+            <div class="entry"><i>⚙️</i>设置</div>
+            <div class="entry"><i>🔖</i>想要清单</div>
+          </div>
+          <div class="muted" style="font-size:9px;">点「每日任务」直接打开钱包页并定位/高亮任务板块</div>
+        </div>
+      </div>
+
+      <div class="phone">
+        <div class="nav">钱包 · 每日任务（tab=tasks）</div>
+        <div class="screen">
+          <div class="pcard" style="outline:2px solid rgba(127,180,90,.5);">
+            <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:600;">
+              <span>每日任务</span><span style="color:#8A8A8A;font-weight:400;font-size:9px;">今日已得 20 积分</span>
+            </div>
+            <div style="margin:5px 0;padding:4px 6px;border-radius:5px;background:var(--grass);color:#fff;font-size:8px;line-height:1.5;">完成交易 / 完成租用会自动到账；签到、发布物品、写笔记需手动领取。</div>
+            <div class="trow"><div class="tmark">📅</div><div class="tmain">每日签到<div style="font-size:9px;color:#8A8A8A;">+5 积分</div></div><div class="tbtn">签到</div></div>
+            <div class="trow"><div class="tmark">🤝</div><div class="tmain">完成交易<div style="font-size:9px;color:#8A8A8A;">+20 积分</div></div><div class="tbtn done">今日已领</div></div>
+            <div class="trow"><div class="tmark">🔁</div><div class="tmain">完成租用<div style="font-size:9px;color:#8A8A8A;">+15 积分</div></div><div class="tbtn done">今日已领</div></div>
+            <div class="trow"><div class="tmark">📖</div><div class="tmain">写笔记<div style="font-size:9px;color:#8A8A8A;">+10 积分</div></div><div class="tbtn">领取</div></div>
+          </div>
+          <div class="muted" style="font-size:9px;">状态来自 <code>dailyTask.status</code>，进页面即可显示，不必先点一次</div>
+        </div>
+      </div>
+
+      <div class="phone">
+        <div class="nav">信用中心 · 自动流水</div>
+        <div class="screen">
+          <div class="pcard">
+            <div><span style="font-size:30px;font-weight:700;color:var(--grass);">84</span> <span style="padding:1px 8px;border-radius:10px;background:rgba(127,180,90,.18);color:#3F5B2A;font-size:9px;">正常</span></div>
+          </div>
+          <div class="pcard">
+            <div style="font-size:10px;font-weight:600;margin-bottom:4px;">信用明细（自动）</div>
+            <div class="trow"><div class="tmain">完成一笔交易<div style="font-size:9px;color:#8A8A8A;">今天 · 变动后 82 分</div></div><div style="color:var(--grass);font-weight:700;">+2</div></div>
+            <div class="trow"><div class="tmain">完成一笔交易<div style="font-size:9px;color:#8A8A8A;">今天 · 变动后 84 分</div></div><div style="color:var(--grass);font-weight:700;">+2</div></div>
+            <div class="trow"><div class="tmain">按时归还<div style="font-size:9px;color:#8A8A8A;">今天 · 变动后 85 分</div></div><div style="color:var(--grass);font-weight:700;">+1</div></div>
+          </div>
+          <div class="muted" style="font-size:9px;">买卖双方各一条；refId 带 _buyer/_seller 后缀保证不重复</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>④ 接口变化</h2>
+    <table>
+      <tr><th>接口</th><th>M4-2 变化</th></tr>
+      <tr><td><code>creditSvc.adjust</code></td><td>入参收紧为 <code>reason + refId</code>；回查 orders/rentals 推导当事人；双方各加分；状态不符 5001</td></tr>
+      <tr><td><code>dailyTask.claim</code></td><td>新增可选 <code>refId</code>：带单号时服务端回查当事人自动给双方入账；不带时仍是手动领取</td></tr>
+      <tr><td><code>dailyTask.status</code></td><td><b>新增</b>：批量查今日 5 类任务领取状态 + 今日已得积分</td></tr>
+      <tr><td><code>orderSvc.updateStatus</code></td><td>completed 成功后触发 creditSvc + dailyTask（try/catch，不阻断）</td></tr>
+      <tr><td><code>rentalSvc.settle</code></td><td>settled 成功后触发 creditSvc + dailyTask（try/catch，不阻断）</td></tr>
+      <tr><td>页面</td><td>order-list 页内模式切换；mine 加「每日任务」入口；wallet 支持 <code>tab=tasks</code> 与状态显示</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>⑤ 自检与负向</h2>
+    <table>
+      <tr><th>项</th><th>结果</th></tr>
+      <tr><td><code>check_m4_2.py</code></td><td>23 项 PASS，退出码 0</td></tr>
+      <tr><td>neg-a order-list 加回 self redirectTo</td><td>FAIL「仍存在指向自身路由的 redirectTo」，exit 1</td></tr>
+      <tr><td>neg-b adjust 加 userId 入参</td><td>FAIL「入参含 userId」，exit 1</td></tr>
+      <tr><td>neg-c 触发调用去掉 try/catch</td><td>FAIL「try=1 catch=1 warn=1（都要 ≥2）」，exit 1</td></tr>
+      <tr><td>回归</td><td>14 个脚本全部 exit 0</td></tr>
+    </table>
+  </div>
+
+  <footer>
+    部署顺序：<code>creditSvc</code> → <code>dailyTask</code> → <code>orderSvc</code> → <code>rentalSvc</code>（先被调用方后调用方），再编译。<br>
+    未做项：优惠券业务、真实订阅消息、5 处 <code>setTimeout</code> 后跳转（文件不在允许清单）、三条无单据来源的信用规则（取消/纠纷/逾期）。<br>
+    本页自包含、零外链，浏览器直接打开。
+  </footer>
+</div>
+</body>
+</html>

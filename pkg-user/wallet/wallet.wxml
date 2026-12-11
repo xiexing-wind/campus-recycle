@@ -29,12 +29,13 @@
     <view class="t-sub points-tip">积分来自每日任务与交易，只读；成长值随笔记与接力累积。</view>
   </view>
 
-  <!-- 每日任务（M4-1，规则为 [假设·A 裁定]，待用户确认） -->
-  <view class="card">
+  <!-- 每日任务（M4-1 实装 / M4-2 入口可达 + 状态可见；规则为 [假设·A 裁定]，待用户确认） -->
+  <view class="card task-card {{focusTasks ? 'task-focus' : ''}}" id="tasks">
     <view class="task-head">
       <text class="t-title">每日任务</text>
-      <text class="t-sub">每项每天 1 次</text>
+      <text class="t-sub">今日已得 {{todayPointsText}} 积分</text>
     </view>
+    <view class="task-tip-line">完成交易 / 完成租用会自动到账；签到、发布物品、写笔记需手动领取。</view>
     <view class="task" wx:for="{{tasks}}" wx:key="type">
       <view class="task-mark">{{item.mark}}</view>
       <view class="task-main">
