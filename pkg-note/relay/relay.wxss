@@ -1,45 +1,68 @@
-/* 占位页样式：M0 统一占位 */
+/* 接力页：M3-1 */
 
-.ph {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 140rpx 32rpx 60rpx;
+.intro {
+  padding: 32rpx 28rpx;
+}
+
+.intro-title {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #4A3B26;
+}
+
+.intro-line {
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  color: #5B4A32;
+}
+
+.intro-tip {
+  margin-top: 18rpx;
+  font-size: 22rpx;
+  color: #7A6446;
+}
+
+.textarea {
+  width: 100%;
+  height: 240rpx;
+  padding: 16rpx 18rpx;
+  box-sizing: border-box;
+  border-radius: 10rpx;
+  background-color: #FAF8EC;
+  font-size: 26rpx;
+  line-height: 1.7;
+}
+
+.counter {
+  display: block;
+  margin-top: 8rpx;
+  text-align: right;
+  font-size: 20rpx;
+  color: var(--c-text-sub);
+}
+
+.submit {
+  margin-top: 24rpx;
+}
+
+.tip {
+  margin-top: 14rpx;
   text-align: center;
 }
 
-.ph-stage {
-  margin-bottom: 20rpx;
-  padding: 6rpx 20rpx;
-  border-radius: 20rpx;
-  background-color: var(--c-grass-light);
-  color: #3F5B2A;
-  font-size: 22rpx;
+.skel-line {
+  height: 28rpx;
+  border-radius: 14rpx;
+  background-color: rgba(74, 74, 74, 0.08);
+  margin-bottom: 16rpx;
 }
 
-.ph-route {
-  margin-top: 16rpx;
-  font-size: 22rpx;
-  color: var(--c-text-sub);
-  font-family: monospace;
+.skel-line.short {
+  width: 55%;
 }
 
-.ph-actions {
-  display: flex;
-  justify-content: center;
-  padding: 0 32rpx;
-}
-
-.ph-actions .btn-ghost {
-  flex: 1;
-  margin-right: 20rpx;
-}
-
-.ph-actions .btn-primary {
-  flex: 1;
-}
-
-.ph-hover {
-  opacity: 0.7;
+.retry-btn {
+  width: 60%;
+  margin-top: 28rpx;
+  font-size: 26rpx;
 }

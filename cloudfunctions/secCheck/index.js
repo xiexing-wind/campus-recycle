@@ -1,28 +1,25 @@
 // cloudfunctions/secCheck/index.js
-// [M0 骨架] 依据 TSK-M0-02@v1 与 docs/云函数契约.md 生成：只做 action 路由 + 参数校验 + 统一响应。
-// 鉴权：登录
-// 幂等：幂等：同内容重复检测结果一致
-// 说明：6.5 只写「文本 / 图片内容安全」，两个 action 名为补全；具体接口 [需核实]。
-// 禁止：不连数据库、不写业务逻辑、不输出 error 级日志。
+// [M3-1] 内容安全：text 实装本地基础校验 + 敏感词表；image 保持桩。
+// [需核实] 正式接入微信 msgSecCheck（cloud.openapi.security.msgSecCheck）需云调用权限；
+// 本步只留调用口注释，不真调外部 API，命中敏感词直接返回 pass:false。
 
 const cloud = require('wx-server-sdk');
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
-// action → { 参数规则, M1 实装点 }
-// 参数规则：'type' 可选，'type!' 必填；类型仅 string / number / integer / boolean / array / object
 const ACTIONS = {
-  text: {
-    params: { content: 'string!', scene: 'string' },
-    todo: 'M1 实装 secCheck.text：content / scene；访问 无'
-  },
-  image: {
-    params: { fileID: 'string!', scene: 'string' },
-    todo: 'M1 实装 secCheck.image：fileID / scene；访问 无'
-  }
+  text: { params: { content: 'string!', scene: 'string' }, todo: 'M3-1 已实装：本地敏感词校验 + msgSecCheck 调用口' },
+  image: { params: { fileID: 'string!', scene: 'string' }, todo: 'M3-2 接入图片安全检测' }
 };
 
-// 统一响应（≤12 行）
+// 基础敏感词（[假设·A 裁定] 先覆盖明显违规；正式风控接 msgSecCheck）
+const SENSITIVE_WORDS = [
+  '代写', '代考', '替考', '博彩', '赌博', '贷款', '刷单', '色情', '毒品',
+  '枪支', '诈骗', '传销', '办证', '发票', '私下转账', '加微信转账', '裸聊'
+];
+
+const MAX_LEN = 2000;
+
 function ok(data) {
   return { code: 0, data: data === undefined ? null : data, msg: 'ok' };
 }
@@ -31,7 +28,6 @@ function fail(code, msg) {
   return { code: code, data: null, msg: msg || '操作失败' };
 }
 
-// 最小参数校验：类型 + 必填，不判业务
 function validate(params, rules) {
   const keys = Object.keys(rules);
   for (let i = 0; i < keys.length; i += 1) {
@@ -45,14 +41,18 @@ function validate(params, rules) {
       if (required) return fail(2001, '缺少参数：' + key);
       continue;
     }
-    if (type === 'array' && !Array.isArray(val)) return fail(2001, '参数类型错误：' + key);
-    if (type === 'object' && (typeof val !== 'object' || Array.isArray(val))) return fail(2001, '参数类型错误：' + key);
     if (type === 'string' && typeof val !== 'string') return fail(2001, '参数类型错误：' + key);
-    if (type === 'number' && typeof val !== 'number') return fail(2001, '参数类型错误：' + key);
-    if (type === 'integer' && (!Number.isInteger(val) || val < 0)) return fail(2001, '参数类型错误：' + key);
-    if (type === 'boolean' && typeof val !== 'boolean') return fail(2001, '参数类型错误：' + key);
   }
   return null;
+}
+
+function hitWord(content) {
+  for (let i = 0; i < SENSITIVE_WORDS.length; i += 1) {
+    if (content.indexOf(SENSITIVE_WORDS[i]) >= 0) {
+      return SENSITIVE_WORDS[i];
+    }
+  }
+  return '';
 }
 
 exports.main = async (event) => {
@@ -61,13 +61,28 @@ exports.main = async (event) => {
     return fail(2001, '不支持的 action：' + (action || '(空)'));
   }
 
-  // 鉴权占位：TODO M1 按契约校验 OPENID 与资源归属（本步只取不判）
-  const wxContext = cloud.getWXContext();
-  const openid = wxContext.OPENID;
-
   const invalid = validate(event, ACTIONS[action].params);
   if (invalid) return invalid;
 
-  // TODO M1：secCheck.{action} —— 见 ACTIONS[action].todo
-  return fail(4001, '[M0 骨架] secCheck.' + action + ' 未实装');
+  if (action === 'text') {
+    const content = String(event.content || '');
+    if (!content.trim()) {
+      return fail(2001, '内容不能为空');
+    }
+    if (content.length > MAX_LEN) {
+      return fail(2001, '内容不能超过 ' + MAX_LEN + ' 字');
+    }
+
+    // [需核实] 正式接入：
+    // const res = await cloud.openapi.security.msgSecCheck({ content: content });
+    // 现在只做本地敏感词校验，不调用外部 API
+    const word = hitWord(content);
+    if (word) {
+      return ok({ pass: false, reason: '内容包含敏感词：' + word, mode: 'local' });
+    }
+    return ok({ pass: true, reason: '', mode: 'local' });
+  }
+
+  // image：M3-2 接入图片安全检测
+  return fail(4001, '[M3 骨架] secCheck.image 未实装（M3-2）');
 };

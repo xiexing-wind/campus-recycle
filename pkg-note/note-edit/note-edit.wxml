@@ -1,13 +1,88 @@
 <view class="page">
-  <view class="ph">
-    <view class="ph-stage">{{stage}}</view>
-    <view class="t-title">{{title}}</view>
-    <view class="t-sub">本页待 {{stage}} 实现</view>
-    <view class="ph-route">路由 {{route}}</view>
-  </view>
 
-  <view class="ph-actions">
-    <navigator class="btn-ghost" open-type="navigateBack" hover-class="ph-hover">返回</navigator>
-    <navigator class="btn-primary" url="/pages/index/index" open-type="switchTab">回首页</navigator>
-  </view>
+  <block wx:if="{{loading}}">
+    <view class="card"><view class="skel-line"></view><view class="skel-line short"></view></view>
+  </block>
+
+  <block wx:else>
+    <view class="card">
+      <view class="t-title section-title">封面页 · 模板填空</view>
+      <view class="field">
+        <text class="label">物品名</text>
+        <input class="input" maxlength="40" placeholder="例如：降噪耳机" value="{{itemName}}" bindinput="onItemNameInput" />
+      </view>
+      <view class="field">
+        <text class="label">一句话</text>
+        <input class="input" maxlength="60" placeholder="例如：陪我熬过三个期末" value="{{oneLiner}}" bindinput="onOneLinerInput" />
+      </view>
+      <view class="field">
+        <text class="label">遇见时间</text>
+        <picker mode="date" value="{{startDate}}" bindchange="onStartDateChange">
+          <view class="picker">{{startDate || '选择日期'}} ›</view>
+        </picker>
+      </view>
+      <view class="field">
+        <text class="label">告别时间</text>
+        <picker mode="date" value="{{endDate}}" bindchange="onEndDateChange">
+          <view class="picker">{{endDate || '暂不填写'}} ›</view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="t-title section-title">正文</view>
+      <textarea
+        class="textarea"
+        maxlength="2000"
+        placeholder="第一次遇见它是在……（可写正文，也可只发照片）"
+        value="{{text}}"
+        bindinput="onTextInput"
+      ></textarea>
+      <text class="counter">{{textLen}}/2000</text>
+    </view>
+
+    <view class="card">
+      <view class="head">
+        <text class="t-title section-title">照片</text>
+        <text class="t-sub">{{images.length}}/9 · 首图为封面</text>
+      </view>
+      <view class="grid">
+        <view class="cell" wx:for="{{images}}" wx:key="fileID">
+          <image class="thumb" src="{{item.fileID}}" mode="aspectFill" data-index="{{index}}" bindtap="onPreviewImage"></image>
+          <view class="del" data-index="{{index}}" catchtap="onDeleteImage">×</view>
+        </view>
+        <view wx:if="{{images.length < 9}}" class="cell add" bindtap="onChooseImage">＋</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="field">
+        <text class="label">绑定物品</text>
+        <picker mode="selector" range="{{itemNames}}" value="{{itemIndex}}" bindchange="onItemChange">
+          <view class="picker">{{itemNames[itemIndex]}} ›</view>
+        </picker>
+      </view>
+      <view class="field col">
+        <text class="label">可见范围</text>
+        <view class="vis">
+          <view
+            class="chip {{visibility === item.key ? 'chip-on' : ''}}"
+            wx:for="{{visibilities}}"
+            wx:key="key"
+            data-key="{{item.key}}"
+            bindtap="onVisibilityTap"
+          >{{item.label}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="actions">
+      <button class="btn-ghost act" bindtap="onSaveDraft" disabled="{{saving}}">保存草稿</button>
+      <button class="btn-primary act" bindtap="onPublish" loading="{{saving}}" disabled="{{saving}}">
+        {{editing ? '保存并发布' : '发布'}}
+      </button>
+    </view>
+    <view class="t-sub tip">发布前会做内容安全检测；接力需该物品有已完成订单。</view>
+  </block>
+
 </view>

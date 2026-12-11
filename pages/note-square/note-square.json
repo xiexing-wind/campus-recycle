@@ -1,3 +1,5 @@
 {
-  "navigationBarTitleText": "笔记广场"
+  "navigationBarTitleText": "笔记广场",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark"
 }

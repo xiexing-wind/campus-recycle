@@ -1,45 +1,140 @@
-/* 占位页样式：M0 统一占位 */
+/* 笔记详情：M3-1（棕色系翻页阅读，动效 M3-2） */
 
-.ph {
+.cover {
+  padding: 40rpx 28rpx;
+}
+
+.cover-top {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 140rpx 32rpx 60rpx;
+  justify-content: space-between;
+}
+
+.cover-name {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #4A3B26;
+}
+
+.star {
+  font-size: 28rpx;
+  color: var(--c-grass);
+}
+
+.cover-line {
+  margin-top: 16rpx;
+  font-size: 28rpx;
+  line-height: 1.7;
+  color: #5B4A32;
+}
+
+.cover-date {
+  margin-top: 20rpx;
+  font-size: 22rpx;
+  color: #7A6446;
+}
+
+.cover-owner {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: #7A6446;
+}
+
+.body {
+  margin-top: 20rpx;
+  padding: 28rpx;
+}
+
+.body-kicker {
+  font-size: 22rpx;
+  letter-spacing: 4rpx;
+  color: #8A7454;
+  margin-bottom: 14rpx;
+}
+
+.body-text {
+  font-size: 28rpx;
+  line-height: 1.9;
+  color: #4A3B26;
+}
+
+.images {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 20rpx;
+  padding: 20rpx;
+}
+
+.photo {
+  width: 200rpx;
+  height: 200rpx;
+  margin: 6rpx;
+  border-radius: 8rpx;
+}
+
+.relay-list {
+  margin-top: 20rpx;
+  padding: 28rpx;
+}
+
+.relay-item {
+  padding: 18rpx 0;
+  border-bottom: 2rpx solid rgba(91, 74, 50, 0.12);
+}
+
+.relay-item:last-child {
+  border-bottom: none;
+}
+
+.relay-text {
+  font-size: 26rpx;
+  line-height: 1.8;
+  color: #4A3B26;
+}
+
+.relay-date {
+  margin-top: 8rpx;
+  font-size: 20rpx;
+  color: #8A7454;
+}
+
+.ops {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 24rpx;
+}
+
+.op {
+  flex: 1;
+  min-width: 200rpx;
+  height: 80rpx;
+  margin: 0 8rpx 12rpx;
+  font-size: 26rpx;
+}
+
+.liked {
+  border-color: var(--c-orange);
+  color: #B0722F;
+}
+
+.flip-tip {
+  margin-top: 10rpx;
   text-align: center;
 }
 
-.ph-stage {
-  margin-bottom: 20rpx;
-  padding: 6rpx 20rpx;
-  border-radius: 20rpx;
-  background-color: var(--c-grass-light);
-  color: #3F5B2A;
-  font-size: 22rpx;
+.skel-line {
+  height: 28rpx;
+  border-radius: 14rpx;
+  background-color: rgba(91, 74, 50, 0.18);
+  margin-bottom: 16rpx;
 }
 
-.ph-route {
-  margin-top: 16rpx;
-  font-size: 22rpx;
-  color: var(--c-text-sub);
-  font-family: monospace;
+.skel-line.short {
+  width: 55%;
 }
 
-.ph-actions {
-  display: flex;
-  justify-content: center;
-  padding: 0 32rpx;
-}
-
-.ph-actions .btn-ghost {
-  flex: 1;
-  margin-right: 20rpx;
-}
-
-.ph-actions .btn-primary {
-  flex: 1;
-}
-
-.ph-hover {
-  opacity: 0.7;
+.retry-btn {
+  width: 60%;
+  margin-top: 28rpx;
+  font-size: 26rpx;
 }

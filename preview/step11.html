@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校园循环社 · M3-1 校园笔记</title>
+<style>
+  :root { --grass:#7FB45A; --grass-light:#C5DCA0; --note1:#E8D5B0; --note2:#D9BE94; --cream:#F5F3D0; --text:#4A4A4A; --sub:#8A8A8A; --ink:#2F3A33; --line:rgba(74,74,74,.12); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#EFEDE0; color:var(--text); font-family:"PingFang SC","Microsoft YaHei",sans-serif; padding:28px 18px 60px; }
+  .wrap { max-width:1080px; margin:0 auto; }
+  header h1 { font-size:21px; }
+  header p { margin-top:6px; font-size:12px; color:var(--sub); line-height:1.8; }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 20px; }
+  .stat { background:#fff; border-radius:10px; padding:10px 16px; box-shadow:0 2px 8px rgba(74,74,74,.07); }
+  .stat b { font-size:20px; color:var(--grass); }
+  .stat span { display:block; font-size:11px; color:var(--sub); margin-top:2px; }
+  .card { background:#fff; border-radius:12px; padding:18px; margin-bottom:14px; box-shadow:0 2px 10px rgba(74,74,74,.06); }
+  h2 { font-size:15px; margin-bottom:12px; }
+  .muted { font-size:11px; color:var(--sub); }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#F7F5E8; color:#5A5A48; }
+  code { font-family:Consolas,monospace; font-size:11px; background:#F3F2E6; padding:1px 4px; border-radius:4px; }
+  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .node { border:2px solid var(--ink); border-radius:12px; padding:9px 12px; font-size:11px; background:#FBF8EC; text-align:center; min-width:100px; }
+  .node.green { border-color:var(--grass); background:#F1F7EA; }
+  .node.brown { border-color:#8A6D3B; background:var(--note1); color:#4A3B26; }
+  .arrow { color:var(--sub); font-size:13px; }
+  .phones { display:flex; gap:18px; flex-wrap:wrap; }
+  .phone { width:240px; border:6px solid #2F2F2F; border-radius:20px; overflow:hidden; background:var(--cream); }
+  .nav { height:30px; display:flex; align-items:center; justify-content:center; font-size:11px; background:var(--cream); border-bottom:1px solid var(--line); }
+  .screen { padding:9px; min-height:280px; }
+  .note-area { background:linear-gradient(160deg,var(--note1),var(--note2)); border-radius:8px; padding:10px; margin-bottom:7px; color:#4A3B26; font-size:11px; }
+  .pcard { background:#fff; border-radius:8px; padding:9px; margin-bottom:7px; font-size:11px; }
+  .row { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid var(--line); }
+  .btn { margin-top:6px; text-align:center; padding:7px 0; border-radius:13px; font-size:10px; background:var(--grass); color:#fff; }
+  .btn.ghost { background:#fff; border:1px solid var(--grass); color:var(--grass); }
+  .field { margin-top:6px; height:24px; border-radius:5px; background:#FAF8EC; display:flex; align-items:center; padding:0 8px; color:#A9A9A9; font-size:10px; }
+  footer { margin-top:22px; font-size:11px; color:var(--sub); line-height:1.9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>校园循环社 · M3-1 校园笔记闭环</h1>
+    <p>noteSvc 实装 6 个 action（comment 仍桩）；笔记由草稿→发布→广场→点赞→接力长卷；note_pages / note_relays 内嵌不建集合。</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b>6</b><span>实装 action</span></div>
+    <div class="stat"><b>7</b><span>总 action（comment 桩）</span></div>
+    <div class="stat"><b>5</b><span>页面</span></div>
+    <div class="stat"><b>0</b><span>新增集合</span></div>
+    <div class="stat"><b>17</b><span>自检项全 PASS</span></div>
+  </div>
+
+  <div class="card">
+    <h2>① 笔记生命周期</h2>
+    <div class="flow">
+      <div class="node">草稿<br><span class="muted">status=draft</span></div>
+      <span class="arrow">→ 发布</span>
+      <div class="node green">已发布<br><span class="muted">published</span></div>
+      <span class="arrow">→ 广场</span>
+      <div class="node brown">笔记广场<br><span class="muted">public / after_deal</span></div>
+      <span class="arrow">→ 点赞</span>
+      <div class="node">likeUsers ↔ likeCount</div>
+      <span class="arrow">→ 接力</span>
+      <div class="node brown">长卷 pages[]<br><span class="muted">type=relay</span></div>
+    </div>
+    <p class="muted" style="margin-top:10px;">接力条件：笔记绑定物品 + 调用者是该物品<b>已完成订单买家</b>；只追加长卷，<b>不转移 ownerId</b>；同时 items.relayCount +1。</p>
+  </div>
+
+  <div class="card">
+    <h2>② 页面结构</h2>
+    <div class="phones">
+      <div class="phone">
+        <div class="nav">笔记广场</div>
+        <div class="screen">
+          <div class="pcard"><div class="row"><span>最打动人</span><span>最新公开</span></div></div>
+          <div class="note-area"><b>降噪耳机</b><div class="muted" style="color:#6B5638;">陪我熬过三个期末</div><div class="muted" style="color:#7A6446;margin-top:4px;">♥ 5 · 接力 2</div></div>
+          <div class="note-area"><b>民谣吉他</b><div class="muted" style="color:#6B5638;">第一首完整的曲子</div></div>
+        </div>
+      </div>
+      <div class="phone">
+        <div class="nav">笔记详情</div>
+        <div class="screen">
+          <div class="note-area"><b>降噪耳机</b><div class="muted" style="color:#6B5638;">陪我熬过三个期末</div><div class="muted" style="color:#7A6446;margin-top:4px;">2024-09 — 2026-06</div></div>
+          <div class="note-area">遇见<br><span class="muted" style="color:#5B4A32;">在二手市场第一眼看到它。</span></div>
+          <div class="btn">写下我接手了</div>
+        </div>
+      </div>
+      <div class="phone">
+        <div class="nav">笔记编辑器</div>
+        <div class="screen">
+          <div class="pcard"><div class="field">物品名</div><div class="field">一句话</div><div class="field">遇见 / 告别时间</div></div>
+          <div class="pcard"><div class="field" style="height:56px;">正文（≤2000 字）</div></div>
+          <div class="pcard"><div class="row"><span>照片 1~9</span><span>首图封面</span></div></div>
+          <div class="btn ghost">保存草稿</div><div class="btn">发布</div>
+        </div>
+      </div>
+      <div class="phone">
+        <div class="nav">接力页</div>
+        <div class="screen">
+          <div class="note-area"><b>降噪耳机</b><div class="muted" style="color:#6B5638;">你现在是它的新主人</div></div>
+          <div class="pcard"><div class="field" style="height:70px;">我接手了……（≤200）</div></div>
+          <div class="btn">写入接力长卷</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>③ 字段与安全</h2>
+    <table>
+      <thead><tr><th>项</th><th>规则</th></tr></thead>
+      <tbody>
+        <tr><td>notes 新字段</td><td><code>likeUsers[]</code>（点赞幂等）、<code>comments[]</code>（占位）——[假设·A 裁定]，均非必填</td></tr>
+        <tr><td>点赞</td><td>首次 push、再点移除；<code>likeCount = likeUsers.length</code> 同步写入</td></tr>
+        <tr><td>内嵌数组</td><td><code>note_pages</code> / <code>note_relays</code> 不是集合，未出现在 initDb 与数据模型集合清单</td></tr>
+        <tr><td>内容安全</td><td>publish 先调 <code>secCheck.text</code>；命中敏感词 3001；调用异常降级本地校验不阻断（[需核实] msgSecCheck 调用口预留）</td></tr>
+        <tr><td>图片</td><td>0~9 张；cloud:// 必须含本人 openid；复用 <code>utils/upload.js</code></td></tr>
+        <tr><td>私密</td><td>private 非作者不可见（1002）；广场只列 public / after_deal</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>
+    <div>· 依据 TSK-M3-01@v1；A1 comment 仍桩；A2 likeUsers 幂等；A3 接力只追加长卷；A5 5 页实装。</div>
+    <div>· 不做：留言 UI、真实翻页动画、浏览量字段、成交自动接力（均登记未做项）。</div>
+  </footer>
+</div>
+</body>
+</html>
