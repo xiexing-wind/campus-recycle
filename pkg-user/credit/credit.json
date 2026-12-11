@@ -1,3 +1,5 @@
 {
-  "navigationBarTitleText": "信用中心"
+  "navigationBarTitleText": "信用中心",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark"
 }

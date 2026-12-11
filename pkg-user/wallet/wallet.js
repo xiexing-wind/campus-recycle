@@ -2,6 +2,22 @@ const { request } = require('../../utils/request');
 const { formatAmount, yuanToFen, formatTime } = require('../../utils/format');
 
 const PAGE_SIZE = 20;
+
+// [假设·A 裁定] 每日任务清单：与 cloudfunctions/dailyTask 的 TASK_RULES 一一对应，
+// 分值以服务端为准（此处只用于展示），文档未定义签到，待用户确认。
+const TASK_LIST = [
+  { type: 'sign_in', label: '每日签到', delta: 5, mark: '📅' },
+  { type: 'publish_item', label: '发布物品', delta: 10, mark: '📦' },
+  { type: 'deal_completed', label: '完成交易', delta: 20, mark: '🤝' },
+  { type: 'write_note', label: '写笔记', delta: 10, mark: '📖' },
+  { type: 'rental_completed', label: '完成租用', delta: 15, mark: '🔁' }
+];
+
+function initialTasks() {
+  return TASK_LIST.map(function (t) {
+    return { type: t.type, label: t.label, delta: t.delta, mark: t.mark, state: 'todo' };
+  });
+}
 const TYPE_LABEL = {
   recharge: '充值',
   order_pay: '订单支付',
@@ -34,6 +50,9 @@ Page({
     frozenText: '¥0.00',
     incomeText: '¥0.00',
     pointsText: '0',
+    growthText: '0',
+    tasks: initialTasks(),
+    claimingType: '',
     txns: [],
     state: 'loading',
     page: 1,
@@ -77,7 +96,8 @@ Page({
           balanceText: formatAmount(data.balance),
           frozenText: formatAmount(data.depositFrozen),
           incomeText: formatAmount(data.rentIncome),
-          pointsText: String(data.points || 0)
+          pointsText: String(data.points || 0),
+          growthText: String(data.growth || 0)
         });
       })
       .catch(function () {
@@ -155,5 +175,45 @@ Page({
       }
       wx.showToast({ title: msg, icon: 'none' });
     });
+  },
+
+  /** 每日任务领取：状态完全来自 claim 返回（2004 = 今日已领） */
+  onClaimTask(e) {
+    const type = String((e.currentTarget.dataset && e.currentTarget.dataset.type) || '');
+    if (!type || this.data.claimingType) {
+      return;
+    }
+    const tasks = this.data.tasks.slice();
+    const idx = tasks.map(function (t) { return t.type; }).indexOf(type);
+    if (idx < 0) {
+      return;
+    }
+    if (tasks[idx].state === 'claimed') {
+      wx.showToast({ title: '今日已领', icon: 'none' });
+      return;
+    }
+    this.setData({ claimingType: type });
+    request({ fn: 'dailyTask', action: 'claim', silent: true, data: { taskType: type } })
+      .then((res) => {
+        const data = res.data || {};
+        tasks[idx] = Object.assign({}, tasks[idx], { state: 'claimed' });
+        this.setData({
+          tasks: tasks,
+          claimingType: '',
+          pointsText: String(typeof data.points === 'number' ? data.points : this.data.pointsText)
+        });
+        wx.showToast({ title: '已领取 +' + (data.delta || tasks[idx].delta) + ' 积分', icon: 'success' });
+      })
+      .catch((err) => {
+        const code = err && err.code;
+        if (code === 2004) {
+          tasks[idx] = Object.assign({}, tasks[idx], { state: 'claimed' });
+        }
+        this.setData({ tasks: tasks, claimingType: '' });
+        wx.showToast({
+          title: code === 2004 ? '今日已领' : ((err && err.msg) || '领取失败'),
+          icon: 'none'
+        });
+      });
   }
 });

@@ -14,10 +14,42 @@
       <view class="board-num">{{incomeText}}</view>
       <view class="t-sub">租金收益</view>
     </view>
-    <view class="board-cell">
-      <view class="board-num">{{pointsText}}</view>
-      <view class="t-sub">积分</view>
+  </view>
+
+  <!-- 积分与成长值（M4-1） -->
+  <view class="card points-card">
+    <view class="points-cell">
+      <view class="points-num">{{pointsText}}</view>
+      <view class="t-sub">碳积分</view>
     </view>
+    <view class="points-cell">
+      <view class="points-num">{{growthText}}</view>
+      <view class="t-sub">成长值</view>
+    </view>
+    <view class="t-sub points-tip">积分来自每日任务与交易，只读；成长值随笔记与接力累积。</view>
+  </view>
+
+  <!-- 每日任务（M4-1，规则为 [假设·A 裁定]，待用户确认） -->
+  <view class="card">
+    <view class="task-head">
+      <text class="t-title">每日任务</text>
+      <text class="t-sub">每项每天 1 次</text>
+    </view>
+    <view class="task" wx:for="{{tasks}}" wx:key="type">
+      <view class="task-mark">{{item.mark}}</view>
+      <view class="task-main">
+        <view class="task-label">{{item.label}}</view>
+        <view class="t-sub">+{{item.delta}} 积分</view>
+      </view>
+      <button
+        class="task-btn {{item.state === 'claimed' ? 'task-done' : ''}}"
+        data-type="{{item.type}}"
+        bindtap="onClaimTask"
+        loading="{{claimingType === item.type}}"
+        disabled="{{item.state === 'claimed' || claimingType === item.type}}"
+      >{{item.state === 'claimed' ? '今日已领' : (item.type === 'sign_in' ? '签到' : '领取')}}</button>
+    </view>
+    <view class="t-sub task-tip">任务奖励规则为 [假设]（文档未定义签到）；服务端会回查当天事实，未达成会提示原因。</view>
   </view>
 
   <!-- 模拟充值 -->

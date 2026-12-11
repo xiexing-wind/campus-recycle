@@ -1,45 +1,153 @@
-/* 占位页样式：M0 统一占位 */
+/* 信用中心（M4-1）：分数大数字 + 分档 + 权益 + 明细分页 */
 
-.ph {
+.score-card {
+  padding: 32rpx 28rpx;
+}
+
+.score-head {
   display: flex;
-  flex-direction: column;
+  align-items: baseline;
+}
+
+.score-num {
+  font-size: 88rpx;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--c-grass);
+}
+
+.score-level {
+  margin-left: 18rpx;
+  padding: 4rpx 18rpx;
+  border-radius: 20rpx;
+  font-size: 22rpx;
+  color: #4A4A4A;
+  background-color: rgba(74, 74, 74, 0.08);
+}
+
+.level-good {
+  color: #3F5B2A;
+  background-color: var(--c-grass-light);
+}
+
+.level-low {
+  color: #8A4B2A;
+  background-color: #FBEFE6;
+}
+
+.score-bar {
+  height: 14rpx;
+  margin-top: 20rpx;
+  border-radius: 7rpx;
+  background-color: rgba(74, 74, 74, 0.1);
+  overflow: hidden;
+}
+
+.score-bar-in {
+  height: 100%;
+  border-radius: 7rpx;
+  background-color: var(--c-grass);
+}
+
+.score-range {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: var(--c-text-sub);
+}
+
+.score-note {
+  margin-top: 10rpx;
+  line-height: 1.7;
+}
+
+.benefit {
+  display: flex;
+  align-items: baseline;
+  padding: 10rpx 0;
+}
+
+.benefit-dot {
+  margin-right: 10rpx;
+  color: var(--c-grass);
+  font-weight: 700;
+}
+
+.benefit-text {
+  flex: 1;
+  font-size: 26rpx;
+  color: #4A4A4A;
+}
+
+.benefit-min {
+  font-size: 22rpx;
+  color: var(--c-text-sub);
+}
+
+.record {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 140rpx 32rpx 60rpx;
+  justify-content: space-between;
+}
+
+.record-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.record-reason {
+  font-size: 28rpx;
+  color: #4A4A4A;
+}
+
+.record-delta {
+  margin-left: 18rpx;
+  font-size: 32rpx;
+  font-weight: 700;
+}
+
+.record-delta.up {
+  color: var(--c-grass);
+}
+
+.record-delta.down {
+  color: #C0704A;
+}
+
+.load-more {
+  padding: 24rpx 0 40rpx;
   text-align: center;
 }
 
-.ph-stage {
+.skel-line {
+  height: 28rpx;
+  border-radius: 14rpx;
+  background-color: rgba(74, 74, 74, 0.12);
+  margin-bottom: 16rpx;
+}
+
+.skel-line.big {
+  height: 80rpx;
+  width: 40%;
+}
+
+.skel-line.short {
+  width: 55%;
+}
+
+.retry-btn {
+  width: 60%;
+  margin-top: 28rpx;
+  font-size: 26rpx;
+}
+
+.empty-mark {
+  width: 110rpx;
+  height: 110rpx;
   margin-bottom: 20rpx;
-  padding: 6rpx 20rpx;
-  border-radius: 20rpx;
-  background-color: var(--c-grass-light);
-  color: #3F5B2A;
-  font-size: 22rpx;
-}
-
-.ph-route {
-  margin-top: 16rpx;
-  font-size: 22rpx;
-  color: var(--c-text-sub);
-  font-family: monospace;
-}
-
-.ph-actions {
+  border-radius: 50%;
+  background-color: var(--c-note-start, #E8D5B0);
   display: flex;
+  align-items: center;
   justify-content: center;
-  padding: 0 32rpx;
-}
-
-.ph-actions .btn-ghost {
-  flex: 1;
-  margin-right: 20rpx;
-}
-
-.ph-actions .btn-primary {
-  flex: 1;
-}
-
-.ph-hover {
-  opacity: 0.7;
+  font-size: 48rpx;
 }

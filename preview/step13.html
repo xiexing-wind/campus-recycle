@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校园循环社 · M4-1 信用 · 积分 · 每日任务 · 通知</title>
+<style>
+  :root { --grass:#7FB45A; --note1:#E8D5B0; --note2:#D9BE94; --cream:#F5F3D0; --text:#4A4A4A; --sub:#8A8A8A; --ink:#2F3A33; --line:rgba(74,74,74,.12); --warm:#B0722F; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#EFEDE0; color:var(--text); font-family:"PingFang SC","Microsoft YaHei",sans-serif; padding:28px 18px 60px; }
+  .wrap { max-width:1080px; margin:0 auto; }
+  header h1 { font-size:21px; }
+  header p { margin-top:6px; font-size:12px; color:var(--sub); line-height:1.8; }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 20px; }
+  .stat { background:#fff; border-radius:10px; padding:10px 16px; box-shadow:0 2px 8px rgba(74,74,74,.07); }
+  .stat b { font-size:20px; color:var(--grass); }
+  .stat span { display:block; font-size:11px; color:var(--sub); margin-top:2px; }
+  .card { background:#fff; border-radius:12px; padding:18px; margin-bottom:14px; box-shadow:0 2px 10px rgba(74,74,74,.06); }
+  h2 { font-size:15px; margin-bottom:12px; }
+  h3 { font-size:13px; margin:14px 0 8px; color:#5A5A48; }
+  .muted { font-size:11px; color:var(--sub); line-height:1.8; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#F7F5E8; color:#5A5A48; }
+  code { font-family:Consolas,monospace; font-size:11px; background:#F3F2E6; padding:1px 4px; border-radius:4px; }
+  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .node { border:2px solid var(--ink); border-radius:12px; padding:9px 12px; font-size:11px; background:#FBF8EC; text-align:center; min-width:104px; }
+  .node.green { border-color:var(--grass); background:#F1F7EA; }
+  .node.brown { border-color:#8A6D3B; background:var(--note1); color:#4A3B26; }
+  .node.red { border-color:#C0704A; background:#FBEFE6; color:#8A4B2A; }
+  .node.warm { border-color:var(--warm); background:#FBF1E2; color:#7A5222; }
+  .arrow { color:var(--sub); font-size:13px; }
+  .lanes { display:flex; gap:14px; flex-wrap:wrap; margin-top:8px; }
+  .lane { flex:1; min-width:240px; border:1px dashed rgba(74,74,74,.2); border-radius:10px; padding:12px; }
+  .lane h4 { font-size:12px; margin-bottom:8px; color:#5A5A48; }
+  .phone { width:250px; border:6px solid #2F2F2F; border-radius:20px; overflow:hidden; background:#F7F5E8; }
+  .phones { display:flex; gap:18px; flex-wrap:wrap; }
+  .nav { height:30px; display:flex; align-items:center; justify-content:center; font-size:11px; background:#F7F5E8; border-bottom:1px solid var(--line); }
+  .screen { padding:9px; min-height:300px; }
+  .pcard { background:#fff; border-radius:8px; padding:9px; margin-bottom:7px; font-size:11px; }
+  .score { font-size:34px; font-weight:700; color:var(--grass); line-height:1.1; }
+  .chip { display:inline-block; padding:1px 8px; border-radius:10px; font-size:9px; background:rgba(127,180,90,.18); color:#3F5B2A; }
+  .bar { height:6px; border-radius:3px; background:rgba(74,74,74,.1); margin-top:6px; }
+  .bar i { display:block; height:100%; border-radius:3px; background:var(--grass); }
+  .trow { display:flex; align-items:center; padding:6px 0; border-bottom:1px solid var(--line); }
+  .trow:last-child { border-bottom:none; }
+  .tmark { width:22px; text-align:center; }
+  .tmain { flex:1; font-size:10px; }
+  .tbtn { padding:3px 10px; border-radius:11px; background:var(--grass); color:#fff; font-size:9px; }
+  .tbtn.done { background:rgba(74,74,74,.1); color:#8A8A8A; }
+  .big { font-size:20px; font-weight:700; color:var(--grass); }
+  footer { margin-top:22px; font-size:11px; color:var(--sub); line-height:1.9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>校园循环社 · M4-1 信用 + 积分 + 每日任务 + 通知</h1>
+    <p>业务事件 → 服务端规则表 → 三类流水（credit_records / points_records / wallets）。<b>分值、积分、任务奖励全部由服务端决定</b>，前端只传 reason / taskType；签到与任务奖励 <b>[假设·A 裁定]</b>（v2.0 的 dailyTask 原文是「定时：过期单、结算、统计」，未定义签到），待用户确认。</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b>6</b><span>实装 action（2+2+2）</span></div>
+    <div class="stat"><b>3</b><span>需部署函数</span></div>
+    <div class="stat"><b>2</b><span>改动页面</span></div>
+    <div class="stat"><b>0</b><span>新增集合 / 路由</span></div>
+    <div class="stat"><b>24</b><span>自检项全 PASS</span></div>
+  </div>
+
+  <div class="card">
+    <h2>① 三者关系：事件 → 规则 → 流水</h2>
+    <div class="flow">
+      <div class="node green">业务事件<br>完成交易 / 按时归还<br>取消 / 纠纷 / 逾期</div>
+      <div class="arrow">→</div>
+      <div class="node warm">creditSvc.adjust<br>只收 reason + refId<br><b>不收任何分值</b></div>
+      <div class="arrow">→</div>
+      <div class="node">CREDIT_RULES<br>+2 / +1 / −1 / −5 / −3</div>
+      <div class="arrow">→</div>
+      <div class="node brown">users.creditScore<br>钳制 0~150</div>
+      <div class="arrow">→</div>
+      <div class="node green">credit_records<br>+ audit_logs</div>
+    </div>
+    <div class="flow" style="margin-top:12px;">
+      <div class="node green">每日任务<br>签到 / 发布 / 成交<br>写笔记 / 完成租用</div>
+      <div class="arrow">→</div>
+      <div class="node warm">dailyTask.claim<br>回查当天业务事实</div>
+      <div class="arrow">→</div>
+      <div class="node">幂等键<br>userId + taskType + dateKey</div>
+      <div class="arrow">→</div>
+      <div class="node brown">同一事务<br>wallets.points + points_records</div>
+      <div class="arrow">→</div>
+      <div class="node green">钱包页积分 +N</div>
+    </div>
+    <h3>为什么 adjust 不收 delta</h3>
+    <p class="muted">如果云函数接收入参分值，任何能调用该函数的人（或前端被篡改的请求）都能给自己加分。所以只收 <code>reason</code>，分值查表；<code>userId</code> 只在无用户上下文的内部调用里才允许指定，有 OPENID 时传他人直接 5001。</p>
+    <h3>为什么积分与流水要同事务</h3>
+    <p class="muted">只加 <code>wallets.points</code> 不写流水，用户看不到积分来源；只写流水不加余额，积分不生效。两者在同一 <code>runTransaction</code> 内用 <code>doc().set()</code> 落一条确定性 ID 的流水（<code>pr_&lt;openid&gt;_&lt;dateKey&gt;_&lt;taskType&gt;</code>），既保证原子，又天然做到「每类每天 1 条」。</p>
+  </div>
+
+  <div class="card">
+    <h2>② 规则表（全部服务端常量）</h2>
+    <div class="lanes">
+      <div class="lane">
+        <h4>信用分规则 CREDIT_RULES [假设·A 裁定]</h4>
+        <table>
+          <tr><th>reason</th><th>delta</th><th>含义</th></tr>
+          <tr><td><code>deal_completed</code></td><td>+2</td><td>完成一笔交易</td></tr>
+          <tr><td><code>rental_returned_ontime</code></td><td>+1</td><td>按时归还</td></tr>
+          <tr><td><code>order_cancelled_paid</code></td><td>−1</td><td>付款后取消</td></tr>
+          <tr><td><code>dispute_lost</code></td><td>−5</td><td>纠纷判负</td></tr>
+          <tr><td><code>rental_overdue</code></td><td>−3</td><td>租用逾期</td></tr>
+        </table>
+        <p class="muted" style="margin-top:8px;">分档：0–59 受限 / 60–89 正常 / 90–150 优质（[假设]）；区间钳制 0~150。</p>
+      </div>
+      <div class="lane">
+        <h4>每日任务 TASK_RULES [假设·A 裁定]</h4>
+        <table>
+          <tr><th>taskType</th><th>次数</th><th>积分</th><th>回查事实</th></tr>
+          <tr><td><code>sign_in</code></td><td>1</td><td>+5</td><td>无需事实</td></tr>
+          <tr><td><code>publish_item</code></td><td>1</td><td>+10</td><td>当天本人 items</td></tr>
+          <tr><td><code>deal_completed</code></td><td>1</td><td>+20</td><td>当天 completed 订单</td></tr>
+          <tr><td><code>write_note</code></td><td>1</td><td>+10</td><td>当天 published 笔记</td></tr>
+          <tr><td><code>rental_completed</code></td><td>1</td><td>+15</td><td>当天 settled 租用</td></tr>
+        </table>
+        <p class="muted" style="margin-top:8px;">同一天重复领取 → 2004「今日已领取该任务」；事实未达成 → 2003。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>③ 定时任务 tick（A1：定时语义，不是签到）</h2>
+    <div class="flow">
+      <div class="node">定时触发器<br>每天 03:00</div>
+      <div class="arrow">→</div>
+      <div class="node red">当日已跑？<br>audit_logs 查 daily_tick</div>
+      <div class="arrow">→ 否</div>
+      <div class="node">待付款 &gt;24h<br>→ cancelled</div>
+      <div class="arrow">→</div>
+      <div class="node">待面交 &gt;7 天<br>→ completed</div>
+      <div class="arrow">→</div>
+      <div class="node">当日统计<br>orders / rentals / notes</div>
+      <div class="arrow">→</div>
+      <div class="node green">写 audit_logs<br>（兼当日幂等标记）</div>
+    </div>
+    <p class="muted" style="margin-top:10px;">「待面交超 7 天自动完成」是 [假设·A 裁定]，避免演示数据永远卡在待面交；真实业务应由双方确认或平台仲裁。</p>
+  </div>
+
+  <div class="card">
+    <h2>④ 页面结构</h2>
+    <div class="phones">
+      <div class="phone">
+        <div class="nav">信用中心</div>
+        <div class="screen">
+          <div class="pcard">
+            <div><span class="score">80</span> <span class="chip">正常</span></div>
+            <div class="bar"><i style="width:53%"></i></div>
+            <div style="font-size:9px;color:#8A8A8A;margin-top:5px;">0 — 150 分 · 可正常发布、下单与租用</div>
+          </div>
+          <div class="pcard">
+            <div style="font-size:10px;font-weight:600;margin-bottom:4px;">信用权益</div>
+            <div style="font-size:9px;line-height:1.8;color:#5A5A48;">· 租用押金可减免（优质档） <span style="float:right;color:#8A8A8A;">90 分起</span><br>
+            · 可发起租用与发布物品 <span style="float:right;color:#8A8A8A;">80 分起</span><br>
+            · 正常参与交易与笔记接力 <span style="float:right;color:#8A8A8A;">60 分起</span></div>
+          </div>
+          <div class="pcard">
+            <div style="font-size:10px;font-weight:600;margin-bottom:4px;">信用明细</div>
+            <div class="trow"><div class="tmain">完成一笔交易<div style="color:#8A8A8A;font-size:9px;">2026-12-11 03:12 · 变动后 82 分</div></div><div style="color:var(--grass);font-weight:700;">+2</div></div>
+            <div class="trow"><div class="tmain">租用逾期<div style="color:#8A8A8A;font-size:9px;">2026-12-09 20:41 · 变动后 80 分</div></div><div style="color:#C0704A;font-weight:700;">−3</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phone">
+        <div class="nav">钱包 · 积分与任务</div>
+        <div class="screen">
+          <div class="pcard" style="display:flex;text-align:center;">
+            <div style="flex:1;"><div class="big">125</div><div style="font-size:9px;color:#8A8A8A;">碳积分</div></div>
+            <div style="flex:1;"><div class="big">18</div><div style="font-size:9px;color:#8A8A8A;">成长值</div></div>
+          </div>
+          <div class="pcard">
+            <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:600;margin-bottom:4px;">
+              <span>每日任务</span><span style="color:#8A8A8A;font-weight:400;font-size:9px;">每项每天 1 次</span>
+            </div>
+            <div class="trow"><div class="tmark">📅</div><div class="tmain">每日签到<div style="font-size:9px;color:#8A8A8A;">+5 积分</div></div><div class="tbtn">签到</div></div>
+            <div class="trow"><div class="tmark">📦</div><div class="tmain">发布物品<div style="font-size:9px;color:#8A8A8A;">+10 积分</div></div><div class="tbtn done">今日已领</div></div>
+            <div class="trow"><div class="tmark">🤝</div><div class="tmain">完成交易<div style="font-size:9px;color:#8A8A8A;">+20 积分</div></div><div class="tbtn">领取</div></div>
+            <div class="trow"><div class="tmark">📖</div><div class="tmain">写笔记<div style="font-size:9px;color:#8A8A8A;">+10 积分</div></div><div class="tbtn">领取</div></div>
+            <div class="trow"><div class="tmark">🔁</div><div class="tmain">完成租用<div style="font-size:9px;color:#8A8A8A;">+15 积分</div></div><div class="tbtn">领取</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phone">
+        <div class="nav">通知 · 订阅（只做服务端准备）</div>
+        <div class="screen">
+          <div class="pcard">
+            <div style="font-size:10px;font-weight:600;margin-bottom:4px;">事件模板清单</div>
+            <div style="font-size:9px;line-height:1.9;color:#5A5A48;">
+              · <code>item_on_shelf</code> 心愿物品上新<br>
+              · <code>order_status</code> 订单状态变更<br>
+              · <code>rental_due</code> 租用到期提醒<br>
+              · <code>note_relay</code> 笔记接力提醒<br>
+              · <code>task_reward</code> 任务奖励到账
+            </div>
+          </div>
+          <div class="pcard" style="background:var(--cream);color:#8A6A3A;font-size:9px;line-height:1.7;">
+            subscribe 把授权状态写入 <code>users.notifySubscriptions</code>；真实推送 <b>sendStub</b> 只 console.warn，不调任何外部 API。<br>
+            [需核实] 真发需要真实 AppID 与订阅消息模板 ID。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>⑤ 接口与文档变化</h2>
+    <table>
+      <tr><th>项</th><th>M4-1 变化</th></tr>
+      <tr><td><code>creditSvc.get</code></td><td>实装：信用分 + 分档 + 权益 + 明细分页（20/页）</td></tr>
+      <tr><td><code>creditSvc.adjust</code></td><td>实装：只收 <code>reason</code>（+refId/refType/内部 userId），分值查表，钳制 0~150，幂等 userId+reason+refId，写 credit_records + audit_logs</td></tr>
+      <tr><td><code>dailyTask.tick</code></td><td>实装定时语义：超时取消 / 超 7 天完成 / 统计留痕，按日期键幂等</td></tr>
+      <tr><td><code>dailyTask.claim</code></td><td><b>新增</b>：5 类每日任务，回查业务事实，积分与流水同事务，每类每天 1 次</td></tr>
+      <tr><td><code>notifySvc.subscribe</code></td><td>改为 <code>templates:string[]</code> 白名单 + accept，写 users.notifySubscriptions</td></tr>
+      <tr><td><code>notifySvc.wantNotify</code></td><td>保持桩（M4-2）</td></tr>
+      <tr><td>数据模型</td><td>users 补 <code>notifySubscriptions</code> [假设·A 裁定]</td></tr>
+      <tr><td>页面</td><td>credit 页实装；wallet 页增「积分 / 成长值」与「每日任务」两块，<b>不新增路由</b></td></tr>
+      <tr><td>集合</td><td>无新增（credit_records / points_records / audit_logs 已存在）</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>⑥ 自检与负向</h2>
+    <table>
+      <tr><th>项</th><th>结果</th></tr>
+      <tr><td><code>check_m4_1.py</code></td><td>24 项 PASS，退出码 0</td></tr>
+      <tr><td>neg-a adjust 加 <code>score</code> 入参</td><td>FAIL「入参含 score」，exit 1</td></tr>
+      <tr><td>neg-b claim 去掉 dateKey 幂等</td><td>FAIL「缺少 refId: dateKey + '_' + taskType」，exit 1</td></tr>
+      <tr><td>neg-c notifySvc 写真实发送调用</td><td>FAIL「出现 subscribeMessage,cloud.openapi」，exit 1</td></tr>
+      <tr><td>回归</td><td>13 个脚本全部 exit 0</td></tr>
+    </table>
+  </div>
+
+  <footer>
+    部署：<code>creditSvc</code> → <code>dailyTask</code> → <code>notifySvc</code>（3 个函数），再编译。<br>
+    未做项：优惠券业务（F7-03 无发放/核销规则）、真实订阅消息发送（无模板 ID）、任务历史已领状态查询（无查询 action，M4-2 可补）。<br>
+    本页自包含、零外链，浏览器直接打开。
+  </footer>
+</div>
+</body>
+</html>

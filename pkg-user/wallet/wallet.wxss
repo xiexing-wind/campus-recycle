@@ -22,6 +22,90 @@
   margin-bottom: 8rpx;
 }
 
+/* 积分（M4-1） */
+.points-card {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 24rpx;
+  margin-top: 20rpx;
+}
+
+.points-cell {
+  flex: 1;
+  text-align: center;
+}
+
+.points-num {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: var(--c-grass);
+  margin-bottom: 6rpx;
+}
+
+.points-tip {
+  flex-basis: 100%;
+  margin-top: 14rpx;
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* 每日任务（M4-1） */
+.task-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10rpx;
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 0;
+  border-bottom: 2rpx solid rgba(74, 74, 74, 0.08);
+}
+
+.task:last-child {
+  border-bottom: none;
+}
+
+.task-mark {
+  width: 64rpx;
+  font-size: 34rpx;
+  text-align: center;
+}
+
+.task-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.task-label {
+  font-size: 28rpx;
+  color: var(--c-text);
+}
+
+.task-btn {
+  width: 150rpx;
+  height: 60rpx;
+  line-height: 60rpx;
+  margin: 0;
+  padding: 0;
+  border-radius: 30rpx;
+  font-size: 22rpx;
+  background-color: var(--c-grass);
+  color: #FFFFFF;
+}
+
+.task-done {
+  background-color: rgba(74, 74, 74, 0.1);
+  color: var(--c-text-sub);
+}
+
+.task-tip {
+  margin-top: 12rpx;
+  line-height: 1.6;
+}
+
 .recharge {
   margin-top: 20rpx;
   padding: 24rpx;
