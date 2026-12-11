@@ -76,9 +76,8 @@ Page({
       const orderId = res.data && res.data.orderId;
       this.setData({ submitting: false });
       wx.showToast({ title: '下单成功', icon: 'success' });
-      setTimeout(function () {
-        wx.redirectTo({ url: '/pkg-trade/pay-result/pay-result?orderId=' + orderId });
-      }, 600);
+      // [M5-1] 去掉 setTimeout，直接跳转（toast 跨页保留）
+      wx.redirectTo({ url: '/pkg-trade/pay-result/pay-result?orderId=' + orderId });
     }).catch((err) => {
       this.setData({ submitting: false });
       const code = err && err.code;

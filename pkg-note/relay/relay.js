@@ -66,9 +66,8 @@ Page({
       .then(() => {
         this.setData({ submitting: false });
         wx.showToast({ title: '已写下接力', icon: 'success' });
-        setTimeout(function () {
-          wx.navigateBack();
-        }, 700);
+        // [M5-1] 去掉 setTimeout，直接返回（toast 跨页保留）
+        wx.navigateBack();
       })
       .catch((err) => {
         this.setData({ submitting: false });

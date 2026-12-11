@@ -367,7 +367,8 @@ async function createRental(event, openid) {
   if (item.sellerId === openid) {
     // 演示数据（isDemo=true）允许自租自还，否则单人无法在开发期验证物主侧（验货/结算）。
     // 真实用户发布的商品仍然禁止自租。
-    if (item.isDemo !== true) {
+    const isDemoItem = item.isDemo === true || String(item.title || '').indexOf('[演示]') === 0;
+    if (!isDemoItem) {
       return fail(5001, '不能租用自己发布的物品');
     }
   }

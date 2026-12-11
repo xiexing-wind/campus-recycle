@@ -1,45 +1,138 @@
-/* 占位页样式：M0 统一占位 */
+/* 分类列表（M5-1 实装）：首页金刚区落地页 */
 
-.ph {
+.cat-head {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 140rpx 32rpx 60rpx;
-  text-align: center;
+  padding: 8rpx 0 24rpx;
 }
 
-.ph-stage {
-  margin-bottom: 20rpx;
-  padding: 6rpx 20rpx;
-  border-radius: 20rpx;
+.cat-mark {
+  width: 88rpx;
+  height: 88rpx;
+  margin-right: 18rpx;
+  border-radius: 50%;
   background-color: var(--c-grass-light);
   color: #3F5B2A;
-  font-size: 22rpx;
-}
-
-.ph-route {
-  margin-top: 16rpx;
-  font-size: 22rpx;
-  color: var(--c-text-sub);
-  font-family: monospace;
-}
-
-.ph-actions {
+  font-size: 36rpx;
   display: flex;
+  align-items: center;
   justify-content: center;
-  padding: 0 32rpx;
+  overflow: hidden;
 }
 
-.ph-actions .btn-ghost {
+.cat-icon {
+  width: 64rpx;
+  height: 64rpx;
+}
+
+.cat-meta {
   flex: 1;
+  min-width: 0;
+}
+
+.cat-pub {
+  padding: 10rpx 26rpx;
+  border-radius: 28rpx;
+  font-size: 24rpx;
+  color: #FFFFFF;
+  background-color: var(--c-grass);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+}
+
+.thumb {
+  width: 150rpx;
+  height: 150rpx;
   margin-right: 20rpx;
+  border-radius: 10rpx;
+  background-color: rgba(74, 74, 74, 0.08);
+  color: #8A8A8A;
+  font-size: 44rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
-.ph-actions .btn-primary {
+.cover {
+  width: 100%;
+  height: 100%;
+}
+
+.body {
   flex: 1;
+  min-width: 0;
 }
 
-.ph-hover {
-  opacity: 0.7;
+.title {
+  font-size: 30rpx;
+  color: var(--c-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  margin-top: 8rpx;
+}
+
+.price {
+  margin-top: 12rpx;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--c-orange, #B0722F);
+}
+
+.empty-ops {
+  display: flex;
+  margin-top: 28rpx;
+}
+
+.empty-ops button {
+  flex: 1;
+  margin: 0 10rpx;
+  font-size: 26rpx;
+}
+
+.retry-btn {
+  width: 60%;
+  margin-top: 28rpx;
+  font-size: 26rpx;
+}
+
+.skel {
+  background-color: rgba(74, 74, 74, 0.06);
+}
+
+.skel-line {
+  height: 26rpx;
+  border-radius: 13rpx;
+  background-color: rgba(74, 74, 74, 0.08);
+  margin-bottom: 14rpx;
+}
+
+.skel-line.short {
+  width: 50%;
+  margin-bottom: 0;
+}
+
+.empty-mark {
+  width: 110rpx;
+  height: 110rpx;
+  margin-bottom: 20rpx;
+  border-radius: 50%;
+  background-color: var(--c-note-start, #E8D5B0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48rpx;
+}
+
+.load-more {
+  padding: 24rpx 0 40rpx;
+  text-align: center;
 }

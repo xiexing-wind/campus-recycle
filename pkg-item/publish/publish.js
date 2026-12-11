@@ -374,13 +374,12 @@ Page({
         const id = res.data && res.data._id;
         this.setData({ submitting: false });
         wx.showToast({ title: '发布成功', icon: 'success' });
-        setTimeout(function () {
-          if (id) {
-            wx.redirectTo({ url: '/pkg-item/detail/detail?id=' + id });
-          } else {
-            wx.switchTab({ url: '/pages/index/index' });
-          }
-        }, 800);
+        // [M5-1] 去掉 setTimeout：toast 会跨页面继续显示，直接跳转更稳（避免定时器触发时页面已销毁）
+        if (id) {
+          wx.redirectTo({ url: '/pkg-item/detail/detail?id=' + id });
+        } else {
+          wx.switchTab({ url: '/pages/index/index' });
+        }
       })
       .catch((err) => {
         this.setData({ submitting: false });

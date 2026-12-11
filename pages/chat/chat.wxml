@@ -3,9 +3,9 @@
   <view class="card">
     <view class="empty">
       <view class="empty-mark">💬</view>
-      <text>还没有会话</text>
-      <text>在物品详情页点「聊一聊」发起咨询</text>
-      <text class="t-sub">M2 接入 chatSvc.conversationList</text>
+      <text>站内私聊将在后续版本开放</text>
+      <text class="t-sub">当前可以先通过订单与笔记留言互动</text>
+      <text class="t-sub">物品详情页的「留言 / 下单」不影响正常交易</text>
     </view>
   </view>
 

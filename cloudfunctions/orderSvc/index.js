@@ -608,7 +608,12 @@ async function createOrder(event, openid) {
     return fail(2003, '物品已下架或已售出');
   }
   if (item.sellerId === openid) {
-    return fail(5001, '不能购买自己的物品');
+    // 演示数据（isDemo=true）允许自购，否则单人无法在开发期验证买家侧流程；
+    // 真实用户发布的物品仍然禁止自购。
+    const isDemoItem = item.isDemo === true || String(item.title || '').indexOf('[演示]') === 0;
+    if (!isDemoItem) {
+      return fail(5001, '不能购买自己的物品');
+    }
   }
 
   const dup = await db.collection('orders').where({

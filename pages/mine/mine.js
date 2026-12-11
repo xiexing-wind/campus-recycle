@@ -26,14 +26,14 @@ Page({
       { key: 'points', label: '积分', value: '0' }
     ],
     entries: [
+      { id: 'orders', name: '我的订单', mark: '🧾', url: '/pkg-trade/order-list/order-list' },
       { id: 'wallet', name: '钱包', mark: '💰', url: '/pkg-user/wallet/wallet' },
       { id: 'tasks', name: '每日任务', mark: '🎯', url: '/pkg-user/wallet/wallet?tab=tasks' },
       { id: 'my-items', name: '我的上架', mark: '📦', url: '/pkg-user/my-items/my-items' },
       { id: 'my-notes', name: '我的笔记', mark: '📖', url: '/pkg-user/my-notes/my-notes' },
       { id: 'credit', name: '信用中心', mark: '⭐', url: '/pkg-user/credit/credit' },
-      { id: 'auth', name: '身份认证', mark: '🎓', url: '/pkg-user/auth/auth' },
-      { id: 'settings', name: '设置与注销', mark: '⚙️', url: '/pkg-user/settings/settings' },
-      { id: 'wants', name: '想要清单', mark: '🔖', url: '/pkg-user/wants/wants' }
+      { id: 'auth', name: '身份认证', mark: '🎓', url: '/pkg-user/auth/auth' }
+      // [M5-1] 「设置与注销」「想要清单」目标页仍是 M0 骨架，先从入口撤掉，避免演示点到空页
     ]
   },
 

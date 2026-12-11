@@ -210,13 +210,12 @@ Page({
         const noteId = res.data && res.data.noteId;
         this.setData({ saving: false, noteId: noteId || this.data.noteId });
         wx.showToast({ title: successText, icon: 'success' });
-        setTimeout(function () {
-          if (action === 'publish' && noteId) {
-            wx.redirectTo({ url: '/pkg-note/note-detail/note-detail?noteId=' + noteId });
-          } else {
-            wx.navigateBack();
-          }
-        }, 700);
+        // [M5-1] 去掉 setTimeout，直接跳转（toast 跨页保留）
+        if (action === 'publish' && noteId) {
+          wx.redirectTo({ url: '/pkg-note/note-detail/note-detail?noteId=' + noteId });
+        } else {
+          wx.navigateBack();
+        }
       })
       .catch((err) => {
         this.setData({ saving: false });

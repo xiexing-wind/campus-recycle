@@ -74,9 +74,8 @@ Page({
       const rentalId = res.data && res.data.rentalId;
       this.setData({ submitting: false });
       wx.showToast({ title: '租用单已创建', icon: 'success' });
-      setTimeout(function () {
-        wx.redirectTo({ url: '/pkg-trade/rental-detail/rental-detail?rentalId=' + rentalId });
-      }, 600);
+      // [M5-1] 去掉 setTimeout，直接跳转（toast 跨页保留）
+      wx.redirectTo({ url: '/pkg-trade/rental-detail/rental-detail?rentalId=' + rentalId });
     }).catch((err) => {
       this.setData({ submitting: false });
       const code = err && err.code;
