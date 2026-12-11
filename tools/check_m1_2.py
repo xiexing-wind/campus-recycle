@@ -114,13 +114,13 @@ def check_actions():
 
 
 def check_initdb_actions():
-    """initDb 新增 seedCategories / seedDemo（M1-4 再加 seedWallet）：代码与契约必须同时包含这 5 个 action。"""
-    expected = {'init', 'ping', 'seedCategories', 'seedDemo', 'seedWallet', 'fixDemoOwnership', 'closeActiveRentals'}
+    """M5-2 上架版同步：initDb 只剩 init（6 个开发期动作已删除）；代码与契约必须一致。"""
+    expected = {'init'}
     path = os.path.join(CF, 'initDb', 'index.js')
     got = code_actions(path)
     want = doc_actions('initDb')
     if got == expected and want == expected:
-        ok('initDb action 齐全（init/ping/seedCategories/seedDemo）')
+        ok('initDb 只剩 init（开发期动作已删除）')
     else:
         bad('initDb action', '代码=%s；契约=%s' % (sorted(got or []), sorted(want or [])))
 
@@ -180,10 +180,12 @@ def check_categories():
     else:
         bad('CATEGORY_ICON_MAP', '未找到 6 个 cat_* 键')
 
-    init_js = read(os.path.join(CF, 'initDb', 'index.js'))
-    seed = re.search(r'const SEED_CATEGORIES\s*=\s*\[(.*?)\];', init_js, re.S)
+    # M5-2 上架版同步：seedCategories 已从 initDb 删除，六分类种子迁到开发期说明文档
+    dev_doc = os.path.join(ROOT, 'tools', 'dev', 'initDb-dev-actions.md')
+    seed_src = read(dev_doc) if os.path.exists(dev_doc) else ''
+    seed = re.search(r'const SEED_CATEGORIES\s*=\s*\[(.*?)\];', seed_src, re.S)
     if not seed:
-        bad('种子分类', '未找到 SEED_CATEGORIES')
+        bad('种子分类', 'initDb 已无种子动作，但 tools/dev/initDb-dev-actions.md 未保留 SEED_CATEGORIES')
         return
     names = re.findall(r"name: '([^']+)'", seed.group(1))
     if names == F2_02:

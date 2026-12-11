@@ -244,6 +244,34 @@ async function detailItem(event) {
   return ok(data);
 }
 
+/**
+ * [M5-2] 内容安全（fail-closed）：调 secCheck（真实 msgSecCheck）。
+ * 命中 → 3001；接口异常/不可用（含 secCheck 返回 4002）→ 直接拒绝 4002，绝不降级放行。
+ * 注意：`itemSvc.update` 目前仍是 M0 骨架（未实装）；**将来实装编辑时必须在写库前复用本函数**。
+ */
+async function runContentCheck(text, openid) {
+  if (!text || !String(text).trim()) {
+    return { blocked: false };
+  }
+  try {
+    const res = await cloud.callFunction({
+      name: 'secCheck',
+      data: { action: 'text', content: String(text), scene: 3, openid: openid }
+    });
+    const body = (res && res.result) || {};
+    if (body.code === 0 && body.data) {
+      if (body.data.pass === true) {
+        return { blocked: false };
+      }
+      return { blocked: true, code: 3001, reason: '内容含有敏感信息，请修改后再提交' };
+    }
+    return { blocked: true, code: 4002, reason: '内容安全检测暂时不可用，请稍后重试' };
+  } catch (err) {
+    console.warn('[itemSvc] secCheck 调用失败，已拒绝发布：', (err && err.errMsg) || err);
+    return { blocked: true, code: 4002, reason: '内容安全检测暂时不可用，请稍后重试' };
+  }
+}
+
 async function createItem(event, openid) {
   const title = String(event.title || '').trim();
   if (title.length < 2 || title.length > 40) {
@@ -293,6 +321,12 @@ async function createItem(event, openid) {
   const barterWanted = String(event.barterWanted || '').trim();
   if (barterWanted.length > 100) {
     return fail(2001, '换物期望不能超过 100 字');
+  }
+
+  // [M5-2] 内容安全（fail-closed）：标题 / 描述 / 换物期望一起送检
+  const secResult = await runContentCheck([title, description, barterWanted].join(' '), openid);
+  if (secResult.blocked) {
+    return fail(secResult.code, secResult.reason);
   }
 
   let rentConfig = {};

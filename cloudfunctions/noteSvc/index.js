@@ -242,25 +242,32 @@ async function saveNote(event, openid, status) {
   }
 }
 
-/** 发布前内容安全：云函数调用 secCheck.text；异常降级为本地基础校验 */
-async function runSecCheck(text) {
+/**
+ * [M5-2] 内容安全（fail-closed）：调 secCheck（真实 msgSecCheck）。
+ * 命中 → 3001；接口异常/不可用（含 secCheck 返回 4002）→ 直接拒绝 4002，**绝不降级放行**。
+ * @returns {Promise<{blocked:boolean, code?:number, reason?:string}>}
+ */
+async function runSecCheck(text, openid) {
   if (!text) {
-    return { pass: true };
+    return { blocked: false };
   }
   try {
     const res = await cloud.callFunction({
       name: 'secCheck',
-      data: { action: 'text', content: text, scene: 'note' }
+      data: { action: 'text', content: text, scene: 2, openid: openid }
     });
     const body = (res && res.result) || {};
     if (body.code === 0 && body.data) {
-      return body.data;
+      if (body.data.pass === true) {
+        return { blocked: false };
+      }
+      return { blocked: true, code: 3001, reason: '内容含有敏感信息，请修改后再提交' };
     }
-    return { pass: true, reason: '', mode: 'degraded' };
+    return { blocked: true, code: 4002, reason: '内容安全检测暂时不可用，请稍后重试' };
   } catch (err) {
-    // [需核实] secCheck 异常时降级为本地基础校验，不阻断发布
-    console.warn('[noteSvc.publish] secCheck 调用失败，降级本地校验：', (err && err.errMsg) || err);
-    return { pass: text.length <= MAX_TEXT, reason: '', mode: 'local-fallback' };
+    // 上架红线：检测失败必须拒绝（旧的「降级成本地校验并放行」已移除）
+    console.warn('[noteSvc] secCheck 调用失败，已拒绝发布：', (err && err.errMsg) || err);
+    return { blocked: true, code: 4002, reason: '内容安全检测暂时不可用，请稍后重试' };
   }
 }
 
@@ -471,6 +478,13 @@ async function commentNote(event, openid) {
   if (!text || text.length > MAX_COMMENT) {
     return fail(2001, '留言需为 1~' + MAX_COMMENT + ' 字');
   }
+
+  // [M5-2] 留言同样过内容安全（fail-closed）
+  const check = await runSecCheck(text, openid);
+  if (check.blocked) {
+    return fail(check.code, check.reason);
+  }
+
   const comments = Array.isArray(note.comments) ? note.comments.slice() : [];
 
   let replyTo = null;
@@ -602,9 +616,12 @@ exports.main = async (event) => {
       return await saveNote(event, openid, 'draft');
     }
     if (action === 'publish') {
-      const check = await runSecCheck(String(event.text || '') + ' ' + String((event.cover || {}).itemName || ''));
-      if (check && check.pass === false) {
-        return fail(3001, (check && check.reason) || '内容未通过安全检测');
+      const check = await runSecCheck(
+        String(event.text || '') + ' ' + String((event.cover || {}).itemName || ''),
+        openid
+      );
+      if (check.blocked) {
+        return fail(check.code, check.reason);
       }
       return await saveNote(event, openid, 'published');
     }

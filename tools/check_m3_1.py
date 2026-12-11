@@ -131,7 +131,10 @@ def check_relay():
 
 def check_publish():
     text = read(NOTE_SVC)
-    if "name: 'secCheck'" in text and 'fail(3001' in text:
+    # M5-2 同步：publish 走 runSecCheck（fail-closed），3001 以 code 形式返回后再 fail(code, reason)
+    has_call = "name: 'secCheck'" in text
+    has_3001 = 'fail(3001' in text or 'code: 3001' in text
+    if has_call and has_3001:
         ok('publish 调用 secCheck 且有 3001 分支')
     else:
         bad('publish 内容安全', '未找到 secCheck 调用或 3001')
