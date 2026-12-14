@@ -162,14 +162,15 @@ def strip_comments(text):
 def check_write_entries():
     note = read(NOTE_JS)
     note_code = strip_comments(note)
+    # M5-5 同步：写入口不再 callFunction 调 secCheck，改为本地 require('./content_check').checkText
     publish = block_of(note, r"if \(action === 'publish'\)")
-    if publish and 'runSecCheck(' in publish:
-        ok('noteSvc.publish 调内容安全')
+    if publish and 'runSecCheck(' in publish and "require('./content_check')" in note_code and 'checkText(' in note_code:
+        ok('noteSvc.publish 走本地 checkText（runSecCheck → checkText）')
     else:
-        bad('noteSvc.publish', '未调 runSecCheck')
+        bad('noteSvc.publish', '未走本地 checkText（或仍缺 require）')
     comment = block_of(note, r'async function commentNote\(')
     if comment and 'runSecCheck(' in comment:
-        ok('noteSvc.comment 调内容安全')
+        ok('noteSvc.comment 走本地内容安全')
     else:
         bad('noteSvc.comment', '未调 runSecCheck')
     # publish / comment 都必须按 blocked 拒绝
@@ -180,10 +181,10 @@ def check_write_entries():
 
     item = read(ITEM_JS)
     create = block_of(item, r'async function createItem\(')
-    if create and 'runContentCheck(' in create:
-        ok('itemSvc.create 调内容安全')
+    if create and 'runContentCheck(' in create and "require('./content_check')" in strip_comments(item) and 'checkText(' in strip_comments(item):
+        ok('itemSvc.create 走本地 checkText（runContentCheck → checkText）')
     else:
-        bad('itemSvc.create', '未调 runContentCheck')
+        bad('itemSvc.create', '未走本地 checkText（或仍缺 require）')
     # update 是否已实装：实装则必须调用
     if 'async function updateItem(' in item:
         upd = block_of(item, r'async function updateItem\(')
@@ -193,6 +194,17 @@ def check_write_entries():
             bad('itemSvc.update', '已实装但未调 runContentCheck')
     else:
         ok('itemSvc.update 仍为骨架（未实装，故无需检测；代码内已留言：实装时必须复用 runContentCheck）')
+
+    # M5-5 新增：两个函数内不得再有 callFunction 嵌套（secCheck 已降级为保留不调用）
+    nested = []
+    if 'callFunction' in note_code:
+        nested.append('noteSvc')
+    if 'callFunction' in strip_comments(item):
+        nested.append('itemSvc')
+    if nested:
+        bad('内容检测嵌套调用', '仍存在 callFunction：%s' % ','.join(nested))
+    else:
+        ok('itemSvc / noteSvc 无 callFunction 嵌套（内容检测已本地内联）')
 
     # 旧的降级放行痕迹必须清零（只看代码，不看注释）
     item_code = strip_comments(item)

@@ -131,13 +131,13 @@ def check_relay():
 
 def check_publish():
     text = read(NOTE_SVC)
-    # M5-2 同步：publish 走 runSecCheck（fail-closed），3001 以 code 形式返回后再 fail(code, reason)
-    has_call = "name: 'secCheck'" in text
+    # M5-5 同步：publish 不再 callFunction 调 secCheck，改为本地 require('./content_check').checkText
+    has_call = "require('./content_check')" in text and 'checkText(' in text
     has_3001 = 'fail(3001' in text or 'code: 3001' in text
     if has_call and has_3001:
-        ok('publish 调用 secCheck 且有 3001 分支')
+        ok('publish 走本地内容安全且有 3001 分支')
     else:
-        bad('publish 内容安全', '未找到 secCheck 调用或 3001')
+        bad('publish 内容安全', '未找到本地 checkText 或 3001')
     checks = [
         ('物品名长度', 'itemName.length > 40' in text),
         ('正文长度', 'text.length > MAX_TEXT' in text),

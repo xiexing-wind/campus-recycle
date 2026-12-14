@@ -10,6 +10,7 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
 const _ = db.command;
+const { checkText } = require('./content_check');
 
 const ACTIONS = {
   save: { params: { noteId: 'string', cover: 'object!', text: 'string', images: 'array', itemId: 'string', visibility: 'string' }, todo: 'M3-1 已实装：草稿' },
@@ -243,8 +244,8 @@ async function saveNote(event, openid, status) {
 }
 
 /**
- * [M5-2] 内容安全（fail-closed）：调 secCheck（真实 msgSecCheck）。
- * 命中 → 3001；接口异常/不可用（含 secCheck 返回 4002）→ 直接拒绝 4002，**绝不降级放行**。
+ * [M5-5] 内容安全（fail-closed）：改为本地 require('./content_check').checkText（不再 callFunction 调 secCheck）。
+ * 命中 → 3001；服务暂不可用/异常 → 4002，绝不降级放行。
  * @returns {Promise<{blocked:boolean, code?:number, reason?:string}>}
  */
 async function runSecCheck(text, openid) {
@@ -252,21 +253,18 @@ async function runSecCheck(text, openid) {
     return { blocked: false };
   }
   try {
-    const res = await cloud.callFunction({
-      name: 'secCheck',
-      data: { action: 'text', content: text, scene: 2, openid: openid }
-    });
-    const body = (res && res.result) || {};
-    if (body.code === 0 && body.data) {
-      if (body.data.pass === true) {
-        return { blocked: false };
-      }
-      return { blocked: true, code: 3001, reason: '内容含有敏感信息，请修改后再提交' };
+    const result = await checkText(String(text));
+    if (result && result.pass === true) {
+      return { blocked: false };
     }
-    return { blocked: true, code: 4002, reason: '内容安全检测暂时不可用，请稍后重试' };
+    const reason = (result && result.reason) || '';
+    if (reason.indexOf('服务暂不可用') >= 0) {
+      return { blocked: true, code: 4002, reason: '内容安全检测暂时不可用，请稍后重试' };
+    }
+    return { blocked: true, code: 3001, reason: '内容含有敏感信息，请修改后再提交' };
   } catch (err) {
     // 上架红线：检测失败必须拒绝（旧的「降级成本地校验并放行」已移除）
-    console.warn('[noteSvc] secCheck 调用失败，已拒绝发布：', (err && err.errMsg) || err);
+    console.warn('[noteSvc] 内容安全检查异常，已拒绝发布：', (err && err.errMsg) || err);
     return { blocked: true, code: 4002, reason: '内容安全检测暂时不可用，请稍后重试' };
   }
 }
