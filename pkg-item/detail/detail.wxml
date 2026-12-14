@@ -90,8 +90,8 @@
   <!-- 底部固定操作条 -->
   <view wx:if="{{state === 'ready'}}" class="action-bar">
     <button class="btn-ghost action-ghost" bindtap="onWant">想要</button>
-    <button wx:if="{{canRent}}" class="btn-ghost action-ghost" bindtap="onRent">按次租</button>
-    <button class="btn-primary action-primary" bindtap="onBuy">立即购买</button>
+    <button wx:if="{{canRent}}" class="btn-ghost action-ghost" bindtap="onRent">预约租用</button>
+    <button class="btn-primary action-primary" bindtap="onBuy">预约联系</button>
   </view>
 
 </view>

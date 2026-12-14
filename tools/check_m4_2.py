@@ -126,29 +126,37 @@ def check_ref_lookup():
         bad('refId 回查', '未找到按 _id 查询单据')
 
 
-def check_trigger(svc_name, path, reason_token, task_token):
+def check_trigger(svc_name, path, kind_token):
+    """[M5-4 期望同步] 原断言「各有 creditSvc + dailyTask 两个嵌套调用」已废止：
+    成交/结算加分改为本地内联 credit_reward.js 的 grantRewards（消除 3s 嵌套超时），
+    现在要求：index.js 代码内无 callFunction、fire*Rewards 内有 grantRewards 且包在 try/catch。"""
     text = read(path)
+    code = strip_comments(text)
+    if 'callFunction' in code:
+        bad(svc_name + ' 嵌套调用', '代码内仍有 callFunction（成交/结算必须本地内联）')
+    else:
+        ok(svc_name + ' 无嵌套云调用（callFunction 已清除）')
     block = block_of(text, r'async function fire[A-Za-z]*Rewards\(')
     if not block:
         bad(svc_name + ' 触发函数', '未找到 fire*Rewards 函数')
         return
-    has_credit = "name: 'creditSvc'" in block
-    has_task = "name: 'dailyTask'" in block
-    if has_credit and has_task:
-        ok(svc_name + ' 同时触发 creditSvc 与 dailyTask')
+    block_code = strip_comments(block)
+    if 'grantRewards(' in block_code:
+        ok(svc_name + ' 本地调用 grantRewards')
     else:
-        bad(svc_name + ' 触发', '缺少 creditSvc=%s dailyTask=%s' % (has_credit, has_task))
-    if reason_token in block and task_token in block:
-        ok(svc_name + ' 触发参数正确（%s / %s）' % (reason_token, task_token))
+        bad(svc_name + ' 触发', 'fire*Rewards 内未调用 grantRewards')
+    if kind_token in block_code:
+        ok(svc_name + ' 触发类型正确（%s）' % kind_token)
     else:
-        bad(svc_name + ' 触发参数', '未找到 reason / taskType')
-    try_n = block.count('try {')
-    catch_n = block.count('catch (err)')
-    warn_n = block.count('console.warn')
-    if try_n >= 2 and catch_n >= 2 and warn_n >= 2:
-        ok(svc_name + ' 两处调用都在 try/catch 内且只 warn（不阻断）')
+        bad(svc_name + ' 触发类型', '未找到 %s' % kind_token)
+    if 'parties:' in block_code and 'refId' in block_code:
+        ok(svc_name + ' 传 parties 与 refId')
     else:
-        bad(svc_name + ' 容错', 'try=%d catch=%d warn=%d（都要 ≥2）' % (try_n, catch_n, warn_n))
+        bad(svc_name + ' 触发参数', '缺少 parties / refId')
+    if 'try {' in block_code and 'catch (err)' in block_code and 'console.warn' in block_code:
+        ok(svc_name + ' 触发包在 try/catch 内且只 warn（不阻断主流程）')
+    else:
+        bad(svc_name + ' 容错', '缺少 try/catch + console.warn')
 
 
 def check_daily_task():
@@ -247,8 +255,8 @@ def check_no_error():
 def main():
     check_adjust_params()
     check_ref_lookup()
-    check_trigger('orderSvc', ORDER, 'deal_completed', 'deal_completed')
-    check_trigger('rentalSvc', RENTAL, 'rental_returned_ontime', 'rental_completed')
+    check_trigger('orderSvc', ORDER, "kind: 'deal'")
+    check_trigger('rentalSvc', RENTAL, "kind: 'rental'")
     check_daily_task()
     check_order_list()
     check_redirect_targets()

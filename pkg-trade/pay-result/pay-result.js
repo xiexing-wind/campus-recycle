@@ -59,13 +59,13 @@ Page({
       data: { orderId: this.data.orderId, to: 'pending_meet' }
     }).then(() => {
       this.setData({ paying: false });
-      wx.showToast({ title: '模拟支付成功', icon: 'success' });
+      wx.showToast({ title: '已确认线下成交', icon: 'success' });
       this.load();
     }).catch((err) => {
       this.setData({ paying: false });
-      let msg = (err && err.msg) || '支付失败';
+      let msg = (err && err.msg) || '确认失败';
       if (err && err.code === 3003) {
-        msg = '余额不足，请先在钱包充值';
+        msg = '余额不足，请先在钱包模拟充值';
       } else if (err && err.code === 2004) {
         msg = '订单已处理，请刷新';
       }

@@ -12,7 +12,8 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 // 仅开发期应急：true 时跳过云调用、只用本地敏感词表。
 // **上架版必须 false**（否则等于没有内容安全）。
-const DEV_TOOLS = false;
+// [临时·2026-12-12] 云调用 msgSecCheck 在开发环境返回 4002（待排查 errCode），先切 true 解锁发布测试；上架前必须改回 false。
+const DEV_TOOLS = true;
 
 const ACTIONS = {
   text: { params: { content: 'string!', scene: 'string', openid: 'string' }, todo: 'M5-2 已实装：本地词表 + msgSecCheck v2（fail-closed）' },

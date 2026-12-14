@@ -30,15 +30,15 @@
       <view class="icon {{order.status === 'pending_pay' ? 'wait' : 'ok'}}">
         {{order.status === 'pending_pay' ? '!' : '✓'}}
       </view>
-      <view class="t-title result-title">{{order.status === 'pending_pay' ? '订单待支付' : '支付已完成'}}</view>
+      <view class="t-title result-title">{{order.status === 'pending_pay' ? '订单待确认' : '成交已确认'}}</view>
       <view class="t-sub">当前状态：{{statusText}}</view>
       <view class="amount">{{amountText}}</view>
       <view class="t-sub">订单号 {{order.orderNo}}</view>
-      <view class="mock-tag">模拟支付，未接真实微信支付</view>
+      <view class="mock-tag">当前为模拟流程，未接入真实收款</view>
     </view>
 
     <view class="card steps-tip">
-      <view class="t-sub">下单后进入待支付；点「模拟支付」将订单流转到待面交，并完成记账式扣款（不产生真实资金流）。</view>
+      <view class="t-sub">提交预约后进入待确认；点「确认线下成交」将订单流转到待面交，并完成记账（不产生真实资金流）。</view>
     </view>
 
     <button
@@ -47,7 +47,7 @@
       bindtap="onPay"
       loading="{{paying}}"
       disabled="{{paying}}"
-    >{{paying ? '处理中…' : '模拟支付'}}</button>
+    >{{paying ? '处理中…' : '确认线下成交'}}</button>
 
     <button class="btn-ghost main-btn" bindtap="onViewOrders">查看订单</button>
   </block>

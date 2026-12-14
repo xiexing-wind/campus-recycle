@@ -108,10 +108,10 @@ Page({
     wx.showToast({ title: 'M2 开放', icon: 'none' });
   },
 
-  // M1-4：立即购买 → 确认订单页（本步只支持 buy / barter，rent 在 M2）
+  // M5-3：预约联系 → 确认预约页（本步只支持 buy / barter，rent 在 M2）
   onBuy() {
     if (!this.data.canBuy) {
-      wx.showToast({ title: '该物品暂不支持下单', icon: 'none' });
+      wx.showToast({ title: '该物品暂不支持预约', icon: 'none' });
       return;
     }
     wx.navigateTo({
@@ -119,7 +119,7 @@ Page({
     });
   },
 
-  // M2-1：按次租 / 拼货入口（仅当物品支持 rent）
+  // M2-1：预约租用 / 拼货入口（仅当物品支持 rent）
   onRent() {
     wx.navigateTo({ url: '/pkg-trade/rental-create/rental-create?itemId=' + this.data.id });
   },

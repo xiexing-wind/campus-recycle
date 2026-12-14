@@ -57,7 +57,7 @@
   <view class="card recharge">
     <view class="recharge-head">
       <text class="t-title">模拟充值</text>
-      <text class="mock-tag">模拟充值，未接微信支付</text>
+      <text class="mock-tag">模拟充值，未接入真实收款</text>
     </view>
     <view class="recharge-row">
       <input
@@ -67,9 +67,9 @@
         value="{{rechargeYuan}}"
         bindinput="onRechargeInput"
       />
-      <button class="btn-primary recharge-btn" bindtap="onRecharge" loading="{{recharging}}" disabled="{{recharging}}">充值</button>
+      <button class="btn-primary recharge-btn" bindtap="onRecharge" loading="{{recharging}}" disabled="{{recharging}}">模拟充值</button>
     </view>
-    <view class="t-sub tip">开发期记账：写入一条 recharge 流水并增加余额，M5 前替换为真实微信支付。</view>
+    <view class="t-sub tip">开发期记账：写入一条 recharge 流水并增加余额；当前为模拟流程，未接入真实收款。</view>
   </view>
 
   <!-- 流水 -->
@@ -101,7 +101,7 @@
       <view class="empty">
         <view class="empty-mark">🧾</view>
         <text>暂无资金流水</text>
-        <text class="t-sub">充值或完成一笔交易后会显示在这里</text>
+        <text class="t-sub">模拟充值或完成一笔交易后会显示在这里</text>
       </view>
     </view>
   </block>

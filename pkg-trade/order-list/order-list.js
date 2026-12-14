@@ -4,7 +4,7 @@ const { ORDER_STATUS_LABEL, TRADE_MODE_LABEL } = require('../../utils/constant')
 
 const PAGE_SIZE = 20;
 const STEPS = [
-  { key: 'pending_pay', label: '待付款' },
+  { key: 'pending_pay', label: '待确认' },
   { key: 'pending_meet', label: '待面交' },
   { key: 'completed', label: '已完成' }
 ];
@@ -33,7 +33,7 @@ Page({
     orderId: '',
     tabs: [
       { key: '', label: '全部' },
-      { key: 'pending_pay', label: '待付款' },
+      { key: 'pending_pay', label: '待确认' },
       { key: 'pending_meet', label: '待面交' },
       { key: 'completed', label: '已完成' }
     ],
@@ -241,7 +241,7 @@ Page({
   },
 
   onPay() {
-    this.doAction('updateStatus', { orderId: this.data.orderId, to: 'pending_meet' }, '模拟支付成功');
+    this.doAction('updateStatus', { orderId: this.data.orderId, to: 'pending_meet' }, '已确认线下成交');
   },
 
   onComplete() {
@@ -300,7 +300,7 @@ Page({
         this.setData({ acting: false });
         let msg = (err && err.msg) || '操作失败';
         if (err && err.code === 3003) {
-          msg = '余额不足，请先在钱包充值';
+          msg = '余额不足，请先在钱包模拟充值';
         }
         wx.showToast({ title: msg, icon: 'none' });
         this.loadDetail();

@@ -83,13 +83,13 @@ Page({
       const code = err && err.code;
       let msg = (err && err.msg) || '下单失败，请重试';
       if (code === 3003) {
-        msg = '余额不足，请先在钱包充值';
+        msg = '余额不足，请先在钱包模拟充值';
       } else if (code === 2003) {
         msg = '物品已下架或已售出';
       } else if (code === 2004) {
-        msg = '你已有一笔未完成的订单';
+        msg = '你已有一笔未完成的预约';
       } else if (code === 5001) {
-        msg = '不能购买自己的物品';
+        msg = '不能预约自己发布的物品';
       }
       wx.showToast({ title: msg, icon: 'none' });
     });

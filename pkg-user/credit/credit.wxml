@@ -27,7 +27,7 @@
       </view>
       <view class="score-bar"><view class="score-bar-in" style="width: {{percent}}%"></view></view>
       <view class="score-range">{{min}} — {{max}} 分 · {{levelDesc}}</view>
-      <view class="t-sub score-note">完成交易与按时归还会加分；付款后取消、租用逾期、纠纷判负会扣分。</view>
+      <view class="t-sub score-note">完成交易与按时归还会加分；确认后取消、租用逾期、纠纷判负会扣分。</view>
     </view>
 
     <view class="card">

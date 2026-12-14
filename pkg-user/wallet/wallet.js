@@ -19,9 +19,9 @@ function initialTasks() {
   });
 }
 const TYPE_LABEL = {
-  recharge: '充值',
-  order_pay: '订单支付',
-  order_income: '订单收入',
+  recharge: '模拟充值',
+  order_pay: '交易支出',
+  order_income: '交易收入',
   refund: '退款',
   order_refund: '订单退款',
   order_refund_reverse: '退款回扣',

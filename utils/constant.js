@@ -27,7 +27,7 @@ const TRADE_MODE = {
 };
 
 const TRADE_MODE_LABEL = {
-  buy: '购买',
+  buy: '交易',
   barter: '换物',
   rent: '拼货租用'
 };
@@ -81,7 +81,7 @@ const ORDER_STATUS = {
 };
 
 const ORDER_STATUS_LABEL = {
-  pending_pay: '待付款',
+  pending_pay: '待确认',
   pending_meet: '待面交',
   completed: '已完成',
   cancelled: '已取消',

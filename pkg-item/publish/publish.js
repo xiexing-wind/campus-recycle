@@ -34,7 +34,7 @@ Page({
     ],
     condition: 'good',
     modes: [
-      { key: 'buy', label: '购买', checked: true },
+      { key: 'buy', label: '交易', checked: true },
       { key: 'barter', label: '换物', checked: false },
       { key: 'rent', label: '拼货租用', checked: false }
     ],

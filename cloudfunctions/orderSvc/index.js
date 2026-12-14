@@ -10,6 +10,7 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
 const _ = db.command;
+const { grantRewards } = require('./credit_reward');
 
 const ACTIONS = {
   create: { params: { itemId: 'string!', tradeMode: 'string!', remark: 'string' }, todo: 'M1-4 已实装：下单' },
@@ -168,25 +169,26 @@ async function writeTxn(userId, type, direction, amount, balanceAfter, orderId) 
 }
 
 /**
- * [M4-2] 订单完成后自动加信用分与积分（服务端按单据回查当事人）。
- * 两处调用都必须 try/catch：失败只 warn，绝不阻断订单主流程。
+ * [M5-4] 订单完成后自动加信用分与积分：**本地内联**（credit_reward.js），不再嵌套调用 creditSvc / dailyTask。
+ * 原因：云函数默认超时 3s，嵌套两次 callFunction 必超时。失败只 warn，绝不阻断订单主流程。
  */
 async function fireCompletedRewards(orderId) {
   try {
-    await cloud.callFunction({
-      name: 'creditSvc',
-      data: { action: 'adjust', reason: 'deal_completed', refId: orderId }
+    const res = await db.collection('orders').where({ _id: orderId }).limit(1).get();
+    const order = res.data && res.data[0] ? res.data[0] : null;
+    if (!order) {
+      return;
+    }
+    await grantRewards({
+      kind: 'deal',
+      refId: orderId,
+      parties: [
+        { userId: order.buyerId, role: 'buyer' },
+        { userId: order.sellerId, role: 'seller' }
+      ]
     });
   } catch (err) {
-    console.warn('[orderSvc] creditSvc.adjust 触发失败（不阻断）：', (err && err.errMsg) || err);
-  }
-  try {
-    await cloud.callFunction({
-      name: 'dailyTask',
-      data: { action: 'claim', taskType: 'deal_completed', refId: orderId }
-    });
-  } catch (err) {
-    console.warn('[orderSvc] dailyTask.claim 触发失败（不阻断）：', (err && err.errMsg) || err);
+    console.warn('[orderSvc] 自动加分失败（不阻断）：', (err && err.errMsg) || err);
   }
 }
 

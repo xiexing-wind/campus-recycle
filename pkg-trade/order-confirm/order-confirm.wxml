@@ -35,7 +35,7 @@
         <text class="value">{{modeText}}</text>
       </view>
       <view class="row">
-        <text class="label">订单金额</text>
+        <text class="label">预约金额</text>
         <text class="value">{{amountText}}</text>
       </view>
       <view class="row">
@@ -55,10 +55,10 @@
       <text class="counter">{{remarkLen}}/100</text>
     </view>
 
-    <view class="t-sub tip">下单后进入待支付；本阶段为记账式流程，未接真实微信支付。</view>
+    <view class="t-sub tip">提交预约后进入待确认；当前为模拟流程，未接入真实收款。</view>
 
     <button class="btn-primary submit" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting}}">
-      {{submitting ? '提交中…' : '提交订单'}}
+      {{submitting ? '提交中…' : '提交预约'}}
     </button>
   </block>
 

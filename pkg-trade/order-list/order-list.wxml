@@ -132,7 +132,7 @@
         </view>
         <view class="body">
           <view class="title">{{order.itemSnapshot.title}}</view>
-          <view class="t-sub">{{order.tradeMode === 'buy' ? '购买' : '换物'}}</view>
+          <view class="t-sub">{{order.tradeMode === 'buy' ? '交易' : '换物'}}</view>
         </view>
       </view>
 
@@ -156,9 +156,9 @@
         <button wx:if="{{canRefund}}" class="btn-ghost act" bindtap="onRefund" disabled="{{acting}}">申请退款</button>
         <button wx:if="{{canConfirmBarter}}" class="btn-primary act" bindtap="onBarterConfirm" disabled="{{acting}}">确认换物</button>
         <button wx:if="{{canComplete}}" class="btn-primary act" bindtap="onComplete" disabled="{{acting}}">确认收货</button>
-        <button wx:if="{{canPay}}" class="btn-primary act" bindtap="onPay" loading="{{acting}}" disabled="{{acting}}">模拟支付</button>
+        <button wx:if="{{canPay}}" class="btn-primary act" bindtap="onPay" loading="{{acting}}" disabled="{{acting}}">确认线下成交</button>
       </view>
-      <view wx:if="{{canPay}}" class="t-sub pay-tip">当前为模拟支付，未接真实微信支付</view>
+      <view wx:if="{{canPay}}" class="t-sub pay-tip">当前为模拟流程，未接入真实收款</view>
 
     </block>
   </block>

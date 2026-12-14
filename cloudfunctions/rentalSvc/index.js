@@ -12,6 +12,7 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
 const _ = db.command;
+const { grantRewards } = require('./credit_reward');
 
 const ACTIONS = {
   detail: { params: { rentalId: 'string', itemId: 'string' }, todo: 'M2-1 已实装：单据/物品可租聚合' },
@@ -182,25 +183,26 @@ async function writeTxn(userId, type, direction, amount, balanceAfter, rentalId,
 }
 
 /**
- * [M4-2] 结算成功后自动加信用分与积分（服务端按单据回查当事人）。
- * 两处调用都必须 try/catch：失败只 warn，绝不阻断结算主流程。
+ * [M5-4] 结算成功后自动加信用分与积分：**本地内联**（credit_reward.js），不再嵌套调用 creditSvc / dailyTask。
+ * 原因：云函数默认超时 3s，嵌套两次 callFunction 必超时。失败只 warn，绝不阻断结算主流程。
  */
 async function fireSettleRewards(rentalId) {
   try {
-    await cloud.callFunction({
-      name: 'creditSvc',
-      data: { action: 'adjust', reason: 'rental_returned_ontime', refId: rentalId }
+    const res = await db.collection('rentals').where({ _id: rentalId }).limit(1).get();
+    const rental = res.data && res.data[0] ? res.data[0] : null;
+    if (!rental) {
+      return;
+    }
+    await grantRewards({
+      kind: 'rental',
+      refId: rentalId,
+      parties: [
+        { userId: rental.renterId, role: 'renter' },
+        { userId: rental.ownerId, role: 'owner' }
+      ]
     });
   } catch (err) {
-    console.warn('[rentalSvc] creditSvc.adjust 触发失败（不阻断）：', (err && err.errMsg) || err);
-  }
-  try {
-    await cloud.callFunction({
-      name: 'dailyTask',
-      data: { action: 'claim', taskType: 'rental_completed', refId: rentalId }
-    });
-  } catch (err) {
-    console.warn('[rentalSvc] dailyTask.claim 触发失败（不阻断）：', (err && err.errMsg) || err);
+    console.warn('[rentalSvc] 自动加分失败（不阻断）：', (err && err.errMsg) || err);
   }
 }
 
