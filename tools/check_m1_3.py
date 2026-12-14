@@ -5,7 +5,7 @@ check_m1_3.py — M1-3 详情 + 发布 + 我的上架自检（TSK-M1-03@v1 第�
 
 只用 Python3 标准库，零第三方依赖。
 校验：
-  1. itemSvc 的 7 个 action 与契约一致，且不存在同义 action `mine`
+  1. itemSvc 的 action 与契约一致（M6-1 起 8 个，含 hotList），且不存在同义 action `mine`
   2. detail / myItems 返回字段白名单不含敏感字段
   3. create 含 title 长度 / condition 枚举 / tradeModes 枚举 / images 1~9 / 整数分 校验
   4. create 含「cloud fileID 必须含本人 openid，否则 1002」校验
@@ -101,7 +101,7 @@ def check_actions():
         bad('itemSvc action', '代码或契约解析失败')
         return
     if got == want:
-        ok('itemSvc 7 个 action 与契约一致（%s）' % ','.join(sorted(want)))
+        ok('itemSvc %d 个 action 与契约一致（%s）' % (len(want), ','.join(sorted(want))))
     else:
         bad('itemSvc action', '代码多=%s；契约多=%s' % (sorted(got - want) or '无', sorted(want - got) or '无'))
     if 'mine:' in text or "'mine'" in text:

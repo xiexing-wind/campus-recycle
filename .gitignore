@@ -1,0 +1,5 @@
+﻿
+# 本地快照与临时文件
+_snapshots/
+project.private.config.json
+

@@ -10,6 +10,8 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 const _ = db.command;
 const { checkText } = require('./content_check');
+// [M6-1] 哈希表倒排索引（关键词搜索）与手写小顶堆 Top-K（热榜）见下文
+const searchIndex = require('./search_index');
 
 const ACTIONS = {
   create: {
@@ -39,6 +41,10 @@ const ACTIONS = {
   myItems: {
     params: { page: 'number', pageSize: 'number' },
     todo: 'M1-3 已实装：本人上架（含已下架）'
+  },
+  hotList: {
+    params: { k: 'number' },
+    todo: 'M6-1 新增：热度前 K 的在架物品（小顶堆 Top-K，权重 = view*1 + want*3 + like*2）'
   }
 };
 
@@ -193,12 +199,78 @@ async function listItems(event) {
   if (event.campusId) {
     where.campusId = String(event.campusId);
   }
-  const keyword = event.keyword ? String(event.keyword).trim() : '';
-  if (keyword) {
-    where.title = db.RegExp({ regexp: escapeRegExp(keyword), options: 'i' });
-  }
 
   const coll = db.collection('items');
+  const keyword = event.keyword ? String(event.keyword).trim() : '';
+
+  if (keyword) {
+    // [M6-1] 关键词搜索：哈希表倒排索引（2-gram）现场构建 + 交集查询
+    const baseWhere = {
+      status: 'on_sale',
+      deleted: _.neq(true)
+    };
+    if (event.categoryId) {
+      baseWhere.categoryId = String(event.categoryId);
+    }
+    if (event.campusId) {
+      baseWhere.campusId = String(event.campusId);
+    }
+    const countRes = await coll.where(baseWhere).count();
+    const candidateTotal = countRes.total || 0;
+
+    if (candidateTotal > searchIndex.FALLBACK_THRESHOLD || candidateTotal > searchIndex.INDEX_LIMIT) {
+      // 回退：候选总数超过索引上限/回退阈值 → 回退数据库正则（与旧行为一致，并打 warn 说明）
+      console.warn('[itemSvc.list] 候选 ' + candidateTotal + ' 条超过索引上限（' + searchIndex.INDEX_LIMIT + '）/回退阈值（' + searchIndex.FALLBACK_THRESHOLD + '），关键词搜索回退数据库正则');
+      where.title = db.RegExp({ regexp: escapeRegExp(keyword), options: 'i' });
+    } else {
+      // 分批（每批 100，最多 INDEX_LIMIT 条）拉候选，现场建倒排索引
+      const candidates = [];
+      for (let skip = 0; skip < candidateTotal && skip < searchIndex.INDEX_LIMIT; skip += 100) {
+        const batchRes = await coll.where(baseWhere).orderBy('createdAt', 'desc').skip(skip).limit(100).get();
+        const batch = batchRes.data || [];
+        for (let i = 0; i < batch.length; i += 1) {
+          candidates.push(batch[i]);
+        }
+        if (batch.length < 100) {
+          break;
+        }
+      }
+      const index = searchIndex.buildIndex(candidates);
+      const matchedIds = searchIndex.query(index, keyword);
+      if (matchedIds.length === 0) {
+        // 命中为空：返回空列表，不报错
+        return { items: [], total: 0, hasMore: false, page: page, pageSize: pageSize };
+      }
+      const matchedSet = new Set(matchedIds);
+      const matched = candidates.filter(function (c) {
+        return matchedSet.has(String(c._id));
+      });
+      // 本地排序，规则与数据库排序一致（latest：createdAt 降序；priceAsc / priceDesc：buyPrice）
+      matched.sort(function (a, b) {
+        if (sortType === 'priceAsc' || sortType === 'priceDesc') {
+          const pa = Number(a.buyPrice) || 0;
+          const pb = Number(b.buyPrice) || 0;
+          if (pa !== pb) {
+            return sortType === 'priceAsc' ? pa - pb : pb - pa;
+          }
+        }
+        const ta = new Date(a.createdAt || 0).getTime();
+        const tb = new Date(b.createdAt || 0).getTime();
+        return tb - ta;
+      });
+      const total = matched.length;
+      const start = (page - 1) * pageSize;
+      const pageItems = matched.slice(start, start + pageSize).map(pickPublic);
+      return {
+        items: pageItems,
+        total: total,
+        hasMore: start + pageSize < total,
+        page: page,
+        pageSize: pageSize
+      };
+    }
+  }
+
   let query = coll.where(where);
   if (sortType === 'priceAsc') {
     query = query.orderBy('buyPrice', 'asc');
@@ -221,6 +293,145 @@ async function listItems(event) {
     hasMore: page * pageSize < total,
     page: page,
     pageSize: pageSize
+  };
+}
+
+/* ==========================================================================
+ * [M6-1] 热榜 Top-K：手写小顶堆（数据结构课程 T03 落地）
+ * 权重 = viewCount*1 + wantCount*3 + likeCount*2
+ * 复杂度：遍历 N 个元素，每个 push/替换 O(log K) → 总计 O(N log K)，输出 O(K log K)；
+ *         对比全排序 O(N log N)。堆内只保留 K 个元素，堆顶是当前 Top-K 中最小的（最易被淘汰）。
+ * 注意：本段不使用 Array.sort，只用 siftUp / siftDown / heapPush / heapPop 维护堆序。
+ * ========================================================================== */
+
+const HOT_DEFAULT_K = 10;
+const HOT_MAX_K = 20;
+const HOT_SCAN_MAX = 1000; // 热榜扫描上限（每批 100 × 最多 10 批）
+
+function hotScoreOf(item) {
+  const view = Number(item && item.viewCount) || 0;
+  const want = Number(item && item.wantCount) || 0;
+  const like = Number(item && item.likeCount) || 0;
+  return view * 1 + want * 3 + like * 2;
+}
+
+/** 小顶堆比较：a 是否应排在 b 之上（权重小者在上；权重相同按 _id 字典序稳定） */
+function heapLess(a, b) {
+  if (a.score !== b.score) {
+    return a.score < b.score;
+  }
+  return a.id < b.id;
+}
+
+function heapSwap(heap, i, j) {
+  const tmp = heap[i];
+  heap[i] = heap[j];
+  heap[j] = tmp;
+}
+
+/** 上浮：新元素从 idx 向上维护小顶堆 */
+function siftUp(heap, idx) {
+  let i = idx;
+  while (i > 0) {
+    const parent = (i - 1) >> 1;
+    if (heapLess(heap[i], heap[parent])) {
+      heapSwap(heap, i, parent);
+      i = parent;
+    } else {
+      break;
+    }
+  }
+}
+
+/** 下沉：从 idx 向下维护小顶堆 */
+function siftDown(heap, idx) {
+  const n = heap.length;
+  let i = idx;
+  while (true) {
+    const left = i * 2 + 1;
+    const right = left + 1;
+    let smallest = i;
+    if (left < n && heapLess(heap[left], heap[smallest])) {
+      smallest = left;
+    }
+    if (right < n && heapLess(heap[right], heap[smallest])) {
+      smallest = right;
+    }
+    if (smallest === i) {
+      break;
+    }
+    heapSwap(heap, i, smallest);
+    i = smallest;
+  }
+}
+
+function heapPush(heap, node) {
+  heap.push(node);
+  siftUp(heap, heap.length - 1);
+}
+
+function heapPop(heap) {
+  if (heap.length === 0) {
+    return null;
+  }
+  const top = heap[0];
+  const last = heap.pop();
+  if (heap.length > 0) {
+    heap[0] = last;
+    siftDown(heap, 0);
+  }
+  return top;
+}
+
+/** 取前 K：堆未满则 push；满了且新元素比堆顶「大」则替换堆顶并 siftDown */
+function topKByHotScore(items, k) {
+  const heap = [];
+  for (let i = 0; i < items.length; i += 1) {
+    const item = items[i] || {};
+    const node = { id: String(item._id || ''), score: hotScoreOf(item), item: item };
+    if (heap.length < k) {
+      heapPush(heap, node);
+    } else if (heapLess(heap[0], node)) {
+      heap[0] = node;
+      siftDown(heap, 0);
+    }
+  }
+  // 降序输出：从堆顶循环 pop 到空（小顶堆先弹出最小），再反转
+  const out = [];
+  while (heap.length > 0) {
+    out.push(heapPop(heap));
+  }
+  out.reverse();
+  return out;
+}
+
+async function hotListItems(event) {
+  const rawK = parseInt(event && event.k, 10);
+  const k = (rawK > 0) ? Math.min(rawK, HOT_MAX_K) : HOT_DEFAULT_K;
+  const where = { status: 'on_sale', deleted: _.neq(true) };
+  const coll = db.collection('items');
+  const all = [];
+  for (let skip = 0; skip < HOT_SCAN_MAX; skip += 100) {
+    const res = await coll.where(where).orderBy('createdAt', 'desc').skip(skip).limit(100).get();
+    const batch = res.data || [];
+    for (let i = 0; i < batch.length; i += 1) {
+      all.push(batch[i]);
+    }
+    if (batch.length < 100) {
+      break;
+    }
+  }
+  const picked = topKByHotScore(all, k);
+  const items = picked.map(function (node) {
+    const out = pickPublic(node.item);
+    out.hotScore = node.score;
+    return out;
+  });
+  return {
+    items: items,
+    total: items.length,
+    k: k,
+    weights: { view: 1, want: 3, like: 2 }
   };
 }
 
@@ -425,6 +636,9 @@ exports.main = async (event) => {
   try {
     if (action === 'list') {
       return ok(await listItems(event));
+    }
+    if (action === 'hotList') {
+      return ok(await hotListItems(event));
     }
     if (action === 'detail') {
       return await detailItem(event);
