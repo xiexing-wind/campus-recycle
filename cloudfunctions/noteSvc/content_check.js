@@ -2,7 +2,7 @@
 // [M5-5] 内容安全本地内联：不再 cloud.callFunction 调 secCheck（跨函数链路在真机不稳定 + 默认 3s 超时）。
 // 云函数目录独立部署、不能跨目录 require，所以两份副本必须保持逐字一致（tools/check_m5_5.py 校 sha256）。
 //
-// 开关：const DEV_TOOLS = true;  → 只用本地敏感词表（当前阶段，不调微信接口）。
+// 开关：DEV_TOOLS=true 时只用本地敏感词表（不调微信接口）；false 时调微信 msgSecCheck（当前上架版）。
 //       **上架前三处 DEV_TOOLS 必须一起改成 false**：secCheck/index.js、itemSvc/content_check.js、noteSvc/content_check.js。
 //       改 false 后走微信 msgSecCheck v2；云调用权限已预先声明在本目录 config.json 的 permissions.openapi。
 // 硬规则：DEV_TOOLS=false 时接口异常/超时一律 fail-closed（pass:false），绝不伪装成 pass，也不抛错。
@@ -10,7 +10,7 @@
 const cloud = require('wx-server-sdk');
 
 // true = 只用本地词表；false = 调微信 msgSecCheck（上架版必须 false，三处开关同值）
-const DEV_TOOLS = true;
+const DEV_TOOLS = false;
 
 // 本地敏感词表（与 secCheck/index.js 的 17 词逐字一致，不得增删）
 const SENSITIVE_WORDS = [
