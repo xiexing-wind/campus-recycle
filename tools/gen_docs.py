@@ -712,6 +712,21 @@ def build_doc1(functions, action_total, checks, run_total, git_commits):
         ('页面状态', '已实装 22 / 说明型空态 1 / 骨架 4', 'docs/验收报告.md')
     ])
 
+    b.h2('5.4 素材来源清单（T06）')
+    b.p('对应老师模板 T06「素材收集」：图片、图标、字体、文案等素材包及来源清单。完整清单另见仓库 docs/素材来源清单.md。')
+    b.table(['类别', '文件 / 位置', '来源', '授权说明'], [
+        ('页面图标', 'assets/icons/*.png（tabBar 5×2、分类 6、备选 2）', '本组用代码绘制（tools/gen_icons.py，Pillow 4 倍超采样）', '原创，无外部素材'),
+        ('绿星徽章', 'assets/icons/badge_green_star.png（96/192）', '本组用代码绘制', '原创'),
+        ('小程序头像', 'assets/icons/app_avatar_144.png（另 256/512）', '本组按参考构图重画（三箭头 + 三叶）', '原创，未用网络原图像素'),
+        ('演示商品图', 'assets/demo/demo_item_01~06.jpg', '组长提供的实拍照片，压缩至最长边 ≤800', '本组自有照片，仅开发期演示'),
+        ('字体', '系统字体 PingFang SC / 微软雅黑 / 宋体', '系统内置，未打包字体文件', '系统授权'),
+        ('文案', '页面文案、状态机文案、笔记示例', '本组原创', '原创'),
+        ('风格参考', '用户提供的 7 张风格参考图', '仅作风格分析，未放入项目目录', '不进入成品、不分发'),
+        ('第三方依赖', 'wx-server-sdk；Pillow / python-docx（仅开发工具）', '官方 SDK 与开源库', '不上传小程序包'),
+        ('开发期占位', 'M0 使用系统 emoji 文本占位', '已在 M1-2 全部替换为原创 PNG', '成品不含 emoji 图标')
+    ])
+    b.shot('素材来源清单 / assets 目录截图', '资源管理器展开 assets/icons 与 assets/demo，截一张目录树或图标总览（可选）')
+
     out = os.path.join(OUT_DIR, '小组编号_校园循环社_工程文档.docx')
     b.save(out)
     return out, b
