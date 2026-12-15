@@ -258,18 +258,7 @@ class DocBuilder:
         sec.right_margin = Cm(2.4)
         sec.top_margin = Cm(2.4)
         sec.bottom_margin = Cm(2.2)
-        # 页脚页码
-        footer = sec.footer
-        p = footer.paragraphs[0]
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        run = p.add_run('第 ')
-        self._cn(run, '宋体', 9)
-        fld = p.add_run()
-        fld.font.size = Pt(9)
-        self._cn(fld, '宋体', 9)
-        fld._r.append(self._fld('PAGE'))
-        run2 = p.add_run(' 页')
-        self._cn(run2, '宋体', 9)
+        # 页脚页码：按用户要求移除（后续插图会改变分页，页码容易对不上）
 
     @staticmethod
     def _fld(instr):
@@ -353,14 +342,14 @@ class DocBuilder:
         for i, h in enumerate(headers):
             hdr[i].text = ''
             run = hdr[i].paragraphs[0].add_run(str(h))
-            self._cn(run, '宋体', 9.5, True)
+            self._cn(run, '宋体', 11, True)
             self._shade(hdr[i], header_fill)
         for row in rows:
             cells = t.add_row().cells
             for i, val in enumerate(row):
                 cells[i].text = ''
                 run = cells[i].paragraphs[0].add_run(str(val))
-                self._cn(run, '宋体', 9)
+                self._cn(run, '宋体', 10.5)
         # 跨页时重复表头；行内不拆分，避免一行被撕成两页
         from docx.oxml import OxmlElement
         trPr = t.rows[0]._tr.get_or_add_trPr()
